@@ -14,7 +14,7 @@ import { engineEnv } from "@/engine/config";
 import { failureEmail, summaryEmail } from "@/engine/notify/digest";
 import { sesMailer, signV4 } from "@/engine/notify/ses";
 import { OUT_OF_CREDIT } from "@/engine/draft/drafter";
-import { AUTO_EDITOR, autoApprovable, heldLessons, likedQuestions, publishApproved, runCycle, type CycleReport, type StoryDecision } from "@/engine/pipeline";
+import { AUTO_EDITOR, autoApprovable, heldLessons, rewriteReasons, likedQuestions, publishApproved, runCycle, type CycleReport, type StoryDecision } from "@/engine/pipeline";
 import { approve, newItem } from "@/engine/review";
 import { reviewToken, reviewUrl, verifyReviewToken } from "@/engine/notify/review-link";
 import { applyReviewAction, renderReviewPage, waiting } from "@/engine/notify/review-page";
@@ -586,6 +586,79 @@ describe("feeding the writers (zack, 2026-11-25: an easier way to feed the engin
     expect(await ideaNotice({ ...report({ storyId: "idea-x", headline: "h", heat: 100, decision: "queued", itemId: "i1", flags: [], why: "" }), published: ["idea-x-2026"] }, store)).toMatchObject({ ok: true, message: expect.stringContaining("live on the site") });
     expect(await ideaNotice(report({ storyId: "idea-x", headline: "h", heat: 100, decision: "skipped", reason: "no official source" }), store)).toMatchObject({ ok: false });
     expect(await ideaNotice({ ...report({ storyId: "idea-x", headline: "h", heat: 100, decision: "skipped", reason: "x" }), draftAllowance: 0 }, store)).toMatchObject({ ok: false, message: expect.stringContaining("limit") });
+  });
+});
+
+describe("a second chance after the checker (2026-11-29: about 4 of 24 tries went live)", () => {
+  const item = (over: Parameters<typeof goodDraft>[0] = {}, flags: Parameters<typeof newItem>[0]["flags"] = []) =>
+    newItem({ id: "q-1", storyId: "s-1", draft: goodDraft(over), flags, provenance: [], priority: 50, drafter: "fake", at: NOW });
+  const rated = (scores: [number, number, number, number, number]) => ({
+    ok: true as const,
+    result: toCheckResult({ scores: Object.fromEntries((["legal", "gambling", "accuracy", "sensitive", "french"] as const).map((a, i) => [a, { score: scores[i]!, reason: `why ${a}` }])) as CheckOutput["scores"], summary: "s" }, "c", NOW),
+  });
+  const risk = { code: "check-risk", severity: "review" as const, detail: "d" };
+
+  it("rewrites only drafts held over wording, never over the subject", () => {
+    expect(rewriteReasons(item({}, [risk]), rated([1, 1, 8, 1, 2]), 7)).toEqual(["Accuracy and how it settles rated 8/10: why accuracy"]);
+    expect(rewriteReasons(item({}, [risk]), rated([1, 1, 2, 1, 7]), 7)).toEqual(["French quality rated 7/10: why french"]);
+    expect(rewriteReasons(item({}, [{ code: "longResultGap", severity: "review", detail: "Long gap." }]), rated(clean), 7)).toEqual(["Long gap."]);
+    // Legal, gambling feel and sensitive topics are about the subject: a person decides.
+    expect(rewriteReasons(item({}, [risk]), rated([5, 1, 8, 1, 2]), 7)).toEqual([]);
+    expect(rewriteReasons(item({}, [risk]), rated([1, 8, 2, 1, 2]), 7)).toEqual([]);
+    expect(rewriteReasons(item({}, [risk]), rated([1, 1, 8, 5, 2]), 7)).toEqual([]);
+    expect(rewriteReasons(item({ category: "sports" }, [{ code: "sports", severity: "review", detail: "d" }, risk]), rated([1, 3, 8, 1, 2]), 7)).toEqual([]);
+    // Any flag a rule raised for a person, a block, no rating, or a draft that's already fine: no rewrite.
+    expect(rewriteReasons(item({}, [risk, { code: "elections", severity: "review", detail: "d" }]), rated([1, 1, 8, 1, 2]), 7)).toEqual([]);
+    expect(rewriteReasons(item({}, [{ code: "closesTooSoon", severity: "block", detail: "d" }]), rated(clean), 7)).toEqual([]);
+    expect(rewriteReasons(item({}, [risk]), { ok: false, reason: "down" }, 7)).toEqual([]);
+    expect(rewriteReasons(item(), rated(clean), 7)).toEqual([]);
+  });
+
+  const writer = (first: ReturnType<typeof uniqueDraft>, second: ReturnType<typeof uniqueDraft>, seen: (string[] | undefined)[]): Drafter => ({
+    id: "w",
+    draft: async (_s, ctx) => (seen.push(ctx.repair ? [...ctx.repair.problems] : undefined), { status: "draft", drafter: "w", draft: ctx.repair ? second : first }),
+  });
+  const one = { thinBelow: 0, maxDrafts: 2, lanesPerDesk: 1, perDesk: 1, deskAttempts: 1, autoApprove: true };
+
+  it("gives a draft the checker held for unclear settling one rewrite, rated again, and it goes live", async () => {
+    const seen: (string[] | undefined)[] = [];
+    const store = new MemoryStore();
+    const report = await runCycle({ ...base(store, writer(uniqueDraft("vague", 1), uniqueDraft("vague", 2), seen), feed(newsFor(["culture"]))), checker: scriptedChecker([[1, 1, 8, 1, 2], clean]), desks: [CULTURE_EVEN], config: one });
+    expect(seen).toEqual([undefined, ["Accuracy and how it settles rated 8/10: scored 8"]]);
+    const items = await store.items();
+    expect(items.map((i) => [i.draft.slug, i.status])).toEqual([[uniqueDraft("vague", 2).slug, "approved"]]);
+    expect(report.decisions.find((d) => d.decision === "queued")).toMatchObject({ autoApproved: true });
+    // Both writer calls count toward the spend caps.
+    expect(await store.draftedSince(new Date(NOW.getTime() - 1000))).toBe(2);
+  });
+
+  it("keeps the first draft, held for a person, when the rewrite comes back blocked", async () => {
+    const seen: (string[] | undefined)[] = [];
+    const store = new MemoryStore();
+    const broken = { ...uniqueDraft("vague", 2), closesAt: new Date(NOW.getTime() + 3_600_000).toISOString() };
+    await runCycle({ ...base(store, writer(uniqueDraft("vague", 1), broken, seen), feed(newsFor(["culture"]))), checker: scriptedChecker([[1, 1, 8, 1, 2]]), desks: [CULTURE_EVEN], config: one });
+    expect(seen).toHaveLength(2);
+    expect((await store.items()).map((i) => [i.draft.slug, i.status])).toEqual([[uniqueDraft("vague", 1).slug, "pending"]]);
+  });
+
+  it("spends no extra call when auto-approve is off, or when the topic itself is risky", async () => {
+    for (const [scores, autoApprove] of [[[1, 1, 8, 1, 2], false], [[1, 1, 2, 6, 2], true]] as const) {
+      const seen: (string[] | undefined)[] = [];
+      await runCycle({ ...base(new MemoryStore(), writer(uniqueDraft("vague", 1), uniqueDraft("vague", 2), seen), feed(newsFor(["culture"]))), checker: scriptedChecker([[...scores]]), desks: [CULTURE_EVEN], config: { ...one, autoApprove } });
+      expect(seen).toEqual([undefined]);
+    }
+  });
+
+  it("counts live questions toward a desk's target, so a desk whose drafts were held keeps writing", async () => {
+    const run = async (autoApprove: boolean) => {
+      const drafter = drafting();
+      const report = await runCycle({ ...base(new MemoryStore(), drafter, feed(newsFor(["culture"]))), checker: scriptedChecker([[1, 1, 2, 6, 1], clean]), desks: [CULTURE_EVEN], config: { thinBelow: 0, lanesPerDesk: 1, perDesk: 1, deskAttempts: 3, maxDrafts: 3, autoApprove } });
+      return [drafter.seen.length, report.decisions.filter((d) => "autoApproved" in d && d.autoApproved).length];
+    };
+    // Held first, so the desk tries again and gets one live; then its target is met.
+    expect(await run(true)).toEqual([2, 1]);
+    // Without auto-approve every queued draft waits for a person, and the desk stops at its target as before.
+    expect(await run(false)).toEqual([1, 0]);
   });
 });
 

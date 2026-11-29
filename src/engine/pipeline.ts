@@ -20,7 +20,7 @@
  */
 import type { Question } from "@/lib/question";
 import { duplicateFlag, findDuplicate, type Comparable } from "@/engine/dedup";
-import { AREA_NAMES, checkFlag, DEFAULT_THRESHOLD, describeCheck, type CheckOutcome, type Checker } from "@/engine/check/checker";
+import { AREA_NAMES, checkFlag, DEFAULT_THRESHOLD, describeCheck, hotAreas, type CheckOutcome, type Checker } from "@/engine/check/checker";
 import { calendarStories, deskFor, DESKS, type Desk } from "@/engine/draft/desks";
 import { OUT_OF_CREDIT, type DraftUsage, type Drafter } from "@/engine/draft/drafter";
 import { explainItem } from "@/engine/explain";
@@ -43,7 +43,7 @@ export interface CycleConfig {
   minHeat: number;
   /** Most writer calls per cycle, across all desks. The hard cost cap. */
   maxDrafts: number;
-  /** Supply target: each desk stops once it has queued this many questions in a cycle. */
+  /** Supply target: each desk stops once it has this many questions in a cycle (live ones when auto-approve is on). */
   perDesk: number;
   /** Most stories one desk tries per cycle (declines count), so one desk can't spend the whole budget. */
   deskAttempts: number;
@@ -85,7 +85,7 @@ const AUTO_OK_FLAGS = new Set(["manualResolver"]);
  * different numbers, a question over the length limit. The writer gets them back once, like the blocks below, so a
  * good question isn't left waiting for a person over a phrasing slip. The approval rule itself doesn't change.
  */
-const FIXABLE_REVIEW = new Set(["frRuleOpening", "enRuleOpening", "numbersDiffer.question", "numbersDiffer.rule", "long.en", "long.fr", "thresholdNotInRule"]);
+const FIXABLE_REVIEW = new Set(["frRuleOpening", "enRuleOpening", "numbersDiffer.question", "numbersDiffer.rule", "long.en", "long.fr", "thresholdNotInRule", "longResultGap"]);
 const FIXABLE = new Set(["seasonClosesLate", "sportsLive", "closesTooSoon", "closesTooLate", "closesAfterResult", "sportsNoStart", "sportsClosesAfterStart", "sportsStartsAfterResult", "sourceNotOfficial", "sourceNotHttps", "frTypography", "resolverAfterResult", "resolverRange", "thresholdNotInRule"]);
 /**
  * Sports (zack, 2026-11-25: "yes auto approve"): a sports draft may go live by itself when its only extra flag is the
@@ -94,6 +94,37 @@ const FIXABLE = new Set(["seasonClosesLate", "sportsLive", "closesTooSoon", "clo
  * (the sports word list flags it for a person), official result sources only.
  */
 export const SPORTS_STRICT = 2;
+
+/**
+ * Checker areas a rewrite can fix (2026-11-29: runs put about 4 of 24 tries live). A draft the checker held only for
+ * unclear settling or clumsy French is a good subject in rough words, so the writer gets the checker's reasons back
+ * once. Legal, gambling feel and sensitive topics are about the subject, not the words: those are never rewritten.
+ */
+const REWRITABLE_AREAS = new Set<CheckArea>(["accuracy", "french"]);
+
+/**
+ * Whether a held draft gets one rewrite after the checker. All of these must hold: nothing blocks it; the checker
+ * rated it; it isn't already approvable; legal, gambling and sensitive are inside the auto-approve lines (so the
+ * subject is fine); and everything holding it is wording a writer can fix (a checker area above, or a fixable review
+ * flag). The rewrite goes through every check again, and the approval rule doesn't change.
+ */
+export function rewriteReasons(item: QueueItem, check: CheckOutcome | undefined, threshold: number): string[] {
+  if (item.status !== "pending" || !check?.ok || autoApprovable(item, check, threshold)) return [];
+  const sports = item.draft.category === "sports";
+  const { scores } = check.result;
+  if (scores.legal.score > AUTO_STRICT || scores.gambling.score > (sports ? SPORTS_STRICT : AUTO_STRICT) || scores.sensitive.score > AUTO_STRICT) return [];
+  const reasons: string[] = [];
+  for (const f of item.flags) {
+    if (f.severity === "block") return [];
+    if (AUTO_OK_FLAGS.has(f.code) || (sports && f.code === "sports") || f.code === "check-risk") continue;
+    if (!FIXABLE_REVIEW.has(f.code)) return [];
+    reasons.push(f.detail);
+  }
+  const hot = hotAreas(check.result, threshold);
+  if (hot.some((a) => !REWRITABLE_AREAS.has(a))) return [];
+  for (const a of hot) reasons.push(`${AREA_NAMES[a]} rated ${scores[a].score}/10: ${scores[a].reason}`);
+  return reasons;
+}
 
 /**
  * Whether the engine may approve a draft without a person (only when zack's switch is on). All of these must hold:
@@ -404,8 +435,11 @@ export async function runCycle(deps: CycleDeps): Promise<CycleReport> {
       try {
         if (story.trending) trending.inflight++;
         try {
-          if (await draftOne(desk, story, fast, category)) {
-            st.queued++;
+          const kept = await draftOne(desk, story, fast, category);
+          if (kept) {
+            // With auto-approve on, a desk's target counts questions that went live (2026-11-29): a desk whose drafts
+            // were all held for a person used to stop at its target with nothing on the site. Its try cap still holds.
+            if (kept === "live" || !cfg.autoApprove) st.queued++;
             if (story.trending) trending.queued++;
           }
         } finally {
@@ -420,8 +454,8 @@ export async function runCycle(deps: CycleDeps): Promise<CycleReport> {
       }
     }
   };
-  /** Drafts, checks and saves one story. True when it joined the queue. */
-  const draftOne = async (desk: Desk, story: Story, fast: boolean, category?: Draft["category"]): Promise<boolean> => {
+  /** Drafts, checks and saves one story: "live" when it was approved by itself, "held" when it waits for a person. */
+  const draftOne = async (desk: Desk, story: Story, fast: boolean, category?: Draft["category"]): Promise<"live" | "held" | false> => {
     {
       const ctx = {
         now,
@@ -457,8 +491,11 @@ export async function runCycle(deps: CycleDeps): Promise<CycleReport> {
       // blocking problems are ones a writer can fix, it gets them back once and rewrites. Safety blocks never get one.
       const blocks = flags.filter((f) => f.severity === "block");
       const fixable = [...blocks, ...flags.filter((f) => FIXABLE_REVIEW.has(f.code))];
+      /** One rewrite per story, before or after the checker, so a story costs at most two writer calls. */
+      let rewritten = false;
       if (fixable.length > 0 && blocks.every((f) => FIXABLE.has(f.code)) && budget.left > 0) {
         budget.left--;
+        rewritten = true;
         const again = await drafter.draft(story, { ...ctx, repair: { question: o.draft.question.en, problems: fixable.map((f) => f.detail) } });
         add(again.usage);
         // A repair is a second paid call: record it so the daily cap and the monthly spend count it too.
@@ -472,12 +509,38 @@ export async function runCycle(deps: CycleDeps): Promise<CycleReport> {
       if (dup) flags.push(duplicateFlag(dup));
 
       // The checker reads only drafts an editor could see; a blocked draft is never shown, so it isn't worth a call.
-      let check: CheckOutcome | undefined;
-      if (deps.checker && !isBlocked(flags)) {
-        check = await deps.checker.check(o.draft, story, now);
-        add(check.usage);
-        const flag = checkFlag(check, cfg.checkThreshold);
-        if (flag) flags.push(flag);
+      const rate = async (draft: Draft, list: Flag[]): Promise<CheckOutcome | undefined> => {
+        if (!deps.checker || isBlocked(list)) return undefined;
+        const outcome = await deps.checker.check(draft, story, now);
+        add(outcome.usage);
+        const flag = checkFlag(outcome, cfg.checkThreshold);
+        if (flag) list.push(flag);
+        return outcome;
+      };
+      let check = await rate(o.draft, flags);
+
+      // Second chance after the checker (2026-11-29): a draft held only over wording (unclear settling, clumsy French,
+      // a fixable phrasing flag) is rewritten once with the checker's reasons. The rewrite is screened, checked for
+      // duplicates and rated again from scratch; if it's blocked, the first draft stays as it was, held for a person.
+      if (!rewritten && cfg.autoApprove && budget.left > 0) {
+        const held = newItem({ id: "rewrite-test", storyId: story.id, draft: o.draft, flags, provenance: [], priority: 0, drafter: o.drafter, at: now });
+        const reasons = rewriteReasons(held, check, cfg.checkThreshold);
+        if (reasons.length > 0) {
+          budget.left--;
+          const again = await drafter.draft(story, { ...ctx, repair: { question: o.draft.question.en, problems: reasons } });
+          add(again.usage);
+          if (again.status !== "error") await store.markDrafted(`${story.id}#repair`, again.status, now);
+          if (again.status === "draft") {
+            const next = [...screenDraft(again.draft), ...validateDraft(again.draft, now)];
+            const twin = findDuplicate(again.draft, [...existing, ...(await store.comparables()).filter((c) => !existing.includes(c))]);
+            if (twin) next.push(duplicateFlag(twin));
+            if (!isBlocked(next)) {
+              check = await rate(again.draft, next);
+              o = again;
+              flags = next;
+            }
+          }
+        }
       }
 
       // Read and claim with no await in between, so two lanes can't both keep the same question.
@@ -514,7 +577,7 @@ export async function runCycle(deps: CycleDeps): Promise<CycleReport> {
       if (check && (!check.ok || check.result.overall >= cfg.checkThreshold)) {
         alerts.push({ itemId: item.id, desk: base.desk, draft: o.draft, ...(check.ok ? { check: check.result } : { checkError: check.reason }) });
       }
-      return true;
+      return auto ? "live" : "held";
     }
   };
   // First pass: every desk writes within its slice, in parallel. Second pass: whatever a quiet desk didn't use goes
