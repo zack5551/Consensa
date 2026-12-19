@@ -133,3 +133,24 @@
     }
   }
 }
+
+/*
+ * One swipeable row of chips on phones (Board filters, 2026-12-19): the questions reach the first screen instead of
+ * three rows of buttons. Wraps again from the sm breakpoint. The row scrolls on its own, so the page never scrolls
+ * sideways, and its scrollbar stays hidden because the cut-off chip already shows there is more.
+ */
+@utility scroll-row {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+  /* Keeps the row's chips from widening the page: the row takes its parent's width and scrolls inside it. */
+  @media (width < 40rem) {
+    contain: inline-size;
+  }
+  @media (width >= 40rem) {
+    overflow-x: visible;
+  }
+}
