@@ -67,6 +67,7 @@ const en = {
     primary: "Make today’s five calls",
     secondary: "Browse the Board",
     showcaseLabel: "Live from the crowd",
+    showcaseOpenCalls: "Open for calls",
     showcaseSays: "Canada says {value} chance",
     showcaseCount: "{n} forecasters so far",
     showcaseOpen: "Open this question",

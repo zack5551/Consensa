@@ -107,7 +107,7 @@ export function AccountPanel({
       ) : state.kind === "signedOut" ? (
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="m-0 max-w-[60ch] text-body-sm text-ink-2">{t.signedOut}</p>
-          <Link href={`/${locale}/sign-in`} className="rounded-control bg-ink px-4 py-2 text-body-sm font-bold text-paper hover:opacity-90">
+          <Link href={`/${locale}/sign-in`} className="rounded-control bg-ink px-4 py-2 text-body-sm font-bold text-paper hover:opacity-90 press">
             {t.signIn}
           </Link>
         </div>

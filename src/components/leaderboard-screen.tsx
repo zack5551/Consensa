@@ -84,7 +84,7 @@ export function LeaderboardScreen({ locale, t, scope }: { locale: Locale; t: Dic
           title={l.friendsTitle}
           body={t.record.friendsEmpty}
           action={
-            <Link href={`/${locale}/leaderboard`} className="rounded-control bg-ink px-4 py-2 text-body-sm font-bold text-paper hover:opacity-90">
+            <Link href={`/${locale}/leaderboard`} className="rounded-control bg-ink px-4 py-2 text-body-sm font-bold text-paper hover:opacity-90 press">
               {l.emptyAction}
             </Link>
           }
@@ -94,7 +94,7 @@ export function LeaderboardScreen({ locale, t, scope }: { locale: Locale; t: Dic
           title={l.openingTitle}
           body={l.openingBody}
           action={
-            <Link href={`/${locale}/board`} className="rounded-control bg-ink px-4 py-2 text-body-sm font-bold text-paper hover:opacity-90">
+            <Link href={`/${locale}/board`} className="rounded-control bg-ink px-4 py-2 text-body-sm font-bold text-paper hover:opacity-90 press">
               {t.question.makeYourCall}
             </Link>
           }
@@ -104,7 +104,7 @@ export function LeaderboardScreen({ locale, t, scope }: { locale: Locale; t: Dic
           title={fill(l.emptyTitle, { in: t.provinces.inNames[scope.region] })}
           body={fill(l.emptyBody, { min: MIN_CELL, calls: DEFAULT_MIN_CALLS })}
           action={
-            <Link href={`/${locale}/leaderboard`} className="rounded-control bg-ink px-4 py-2 text-body-sm font-bold text-paper hover:opacity-90">
+            <Link href={`/${locale}/leaderboard`} className="rounded-control bg-ink px-4 py-2 text-body-sm font-bold text-paper hover:opacity-90 press">
               {l.emptyAction}
             </Link>
           }

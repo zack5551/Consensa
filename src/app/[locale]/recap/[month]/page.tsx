@@ -83,7 +83,7 @@ export default async function RecapMonthPage({ params }: { params: Params }) {
           ))}
         </ul>
 
-        <Link href={`/${locale}/board`} className="inline-flex min-h-12 items-center justify-center justify-self-start rounded-control bg-ink px-5 py-3 text-body font-bold text-paper hover:opacity-90">
+        <Link href={`/${locale}/board`} className="inline-flex min-h-12 items-center justify-center justify-self-start rounded-control bg-ink px-5 py-3 text-body font-bold text-paper hover:opacity-90 press">
           {t.question.makeYourCall}
         </Link>
       </section>

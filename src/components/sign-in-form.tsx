@@ -106,7 +106,7 @@ export function SignInForm({ locale, t, expired = false, next = null }: { locale
           </p>
         )}
       </div>
-      <button type="submit" disabled={busy} aria-busy={busy || undefined} className="min-h-11 disabled:opacity-60 rounded-control bg-ink px-5 py-3 text-body font-bold text-paper hover:opacity-90">
+      <button type="submit" disabled={busy} aria-busy={busy || undefined} className="min-h-11 disabled:opacity-60 rounded-control bg-ink px-5 py-3 text-body font-bold text-paper hover:opacity-90 press">
         {t.submit}
       </button>
       <p className="m-0 text-body-sm text-ink-2">

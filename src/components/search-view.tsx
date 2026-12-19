@@ -21,6 +21,8 @@ type Props = {
   states: Dictionary["states"];
   categories: Dictionary["board"]["categories"];
   forecasters: string;
+  /** Shown in place of a % when a question has no real crowd yet ("New"). */
+  newLabel: string;
   browseHref: string;
 };
 
@@ -28,7 +30,7 @@ type Props = {
  * Instant, bilingual search over every question. The query lives in ?q= so results can be shared,
  * and a polite live region announces how many matched, without stealing focus from the input.
  */
-export function SearchView({ docs, locale, t, states, categories, forecasters, browseHref }: Props) {
+export function SearchView({ docs, locale, t, states, categories, forecasters, newLabel, browseHref }: Props) {
   const [query, setQuery] = useState("");
   const input = useRef<HTMLInputElement>(null);
   const ids = useId();
@@ -127,7 +129,7 @@ export function SearchView({ docs, locale, t, states, categories, forecasters, b
           title={fill(t.emptyTitle, { q: trimmed })}
           body={t.emptyBody}
           action={
-            <Link href={browseHref} className="rounded-control bg-ink px-4 py-2 text-body-sm font-bold text-paper hover:opacity-90">
+            <Link href={browseHref} className="rounded-control bg-ink px-4 py-2 text-body-sm font-bold text-paper hover:opacity-90 press">
               {t.browse}
             </Link>
           }
@@ -158,10 +160,16 @@ export function SearchView({ docs, locale, t, states, categories, forecasters, b
                   </Link>
                 </div>
                 <span className="flex items-baseline gap-3 text-caption text-ink-2 tabular sm:justify-end">
-                  <span className="font-display text-title-sm font-bold text-ink">{pct(r.crowd)}</span>
-                  <span>
-                    {formatCallCount(r, locale)} {forecasters}
-                  </span>
+                  {r.noCrowd ? (
+                    <span className="font-semibold text-ink">{newLabel}</span>
+                  ) : (
+                    <>
+                      <span className="font-display text-title-sm font-bold text-ink">{pct(r.crowd)}</span>
+                      <span>
+                        {formatCallCount(r, locale)} {forecasters}
+                      </span>
+                    </>
+                  )}
                 </span>
               </li>
             ))}

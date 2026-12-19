@@ -101,7 +101,7 @@ export function OnboardingFlow({ locale, t, regionNames, categoryNames, next = n
   if (blocked) {
     return (
       <Panel headingRef={heading} title={t.age.underTitle} body={t.age.underBody}>
-        <Link href={`/${locale}`} className="justify-self-start rounded-control bg-ink px-5 py-3 text-body font-bold text-paper hover:opacity-90">
+        <Link href={`/${locale}`} className="justify-self-start rounded-control bg-ink px-5 py-3 text-body font-bold text-paper hover:opacity-90 press">
           {t.age.underAction}
         </Link>
       </Panel>
@@ -195,7 +195,7 @@ export function OnboardingFlow({ locale, t, regionNames, categoryNames, next = n
             </div>
           </fieldset>
           <Actions back={backButton}>
-            <button type="button" disabled={!draft.region} onClick={() => go("topics")} className="min-h-11 rounded-control bg-ink px-5 py-3 text-body font-bold text-paper hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40">
+            <button type="button" disabled={!draft.region} onClick={() => go("topics")} className="min-h-11 rounded-control bg-ink px-5 py-3 text-body font-bold text-paper hover:opacity-90 press disabled:cursor-not-allowed disabled:opacity-40">
               {t.next}
             </button>
           </Actions>
@@ -226,7 +226,7 @@ export function OnboardingFlow({ locale, t, regionNames, categoryNames, next = n
             <p className="m-0 text-caption text-ink-2">{t.topics.sportsNote}</p>
           </fieldset>
           <Actions back={backButton}>
-            <button type="button" onClick={() => go("account")} className="min-h-11 rounded-control bg-ink px-5 py-3 text-body font-bold text-paper hover:opacity-90">
+            <button type="button" onClick={() => go("account")} className="min-h-11 rounded-control bg-ink px-5 py-3 text-body font-bold text-paper hover:opacity-90 press">
               {draft.topics.length ? t.next : t.skip}
             </button>
           </Actions>
@@ -293,7 +293,7 @@ export function OnboardingFlow({ locale, t, regionNames, categoryNames, next = n
               value={fill(t.done.consents, { data: saved.consents.dataLicensing ? t.done.yes : t.done.no, analytics: saved.consents.analytics ? t.done.yes : t.done.no, marketing: saved.consents.marketing ? t.done.yes : t.done.no })}
             />
           </dl>
-          <Link href={landingPath(locale, next)} className="inline-flex items-center justify-center gap-2 rounded-control bg-ink px-5 py-3 text-body font-bold text-paper hover:opacity-90 sm:justify-self-start">
+          <Link href={landingPath(locale, next)} className="inline-flex items-center justify-center gap-2 rounded-control bg-ink px-5 py-3 text-body font-bold text-paper hover:opacity-90 press sm:justify-self-start">
             {t.done.action}
             <Icon name="arrow" className="size-4" />
           </Link>
@@ -382,7 +382,7 @@ function AgeStep({ t, headingRef, back, onAdult, onUnder }: { t: Dictionary["onb
           )}
         </div>
         <Actions back={back}>
-          <button type="submit" className="min-h-11 rounded-control bg-ink px-5 py-3 text-body font-bold text-paper hover:opacity-90">
+          <button type="submit" className="min-h-11 rounded-control bg-ink px-5 py-3 text-body font-bold text-paper hover:opacity-90 press">
             {t.next}
           </button>
         </Actions>
@@ -504,7 +504,7 @@ function AccountStep({
         </fieldset>
 
         <Actions back={back}>
-          <button type="submit" className="min-h-11 rounded-control bg-ink px-5 py-3 text-body font-bold text-paper hover:opacity-90">
+          <button type="submit" className="min-h-11 rounded-control bg-ink px-5 py-3 text-body font-bold text-paper hover:opacity-90 press">
             {t.account.submit}
           </button>
         </Actions>

@@ -68,7 +68,7 @@ export default async function ForecasterPage({ params }: { params: Params }) {
           <p className="m-0 text-caption text-ink-2">{t.leaderboard.sampleNote}</p>
         </div>
         {isMe ? (
-          <Link href={`/${locale}/record`} className="rounded-control bg-ink px-4 py-2 text-body-sm font-bold text-paper hover:opacity-90">
+          <Link href={`/${locale}/record`} className="rounded-control bg-ink px-4 py-2 text-body-sm font-bold text-paper hover:opacity-90 press">
             {t.forecaster.seeMine}
           </Link>
         ) : (

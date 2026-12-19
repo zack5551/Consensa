@@ -85,7 +85,7 @@ export default async function RegionPage({ params }: { params: Params }) {
           {!realNumbersOnly() && <p className="m-0 text-caption text-ink-2">{t.legal.sample}</p>}
         </div>
         {firstGap ? (
-          <Link href={`/${locale}/q/${firstGap.slug}`} className="rounded-control bg-ink px-4 py-2 text-body-sm font-bold text-paper hover:opacity-90">
+          <Link href={`/${locale}/q/${firstGap.slug}`} className="rounded-control bg-ink px-4 py-2 text-body-sm font-bold text-paper hover:opacity-90 press">
             {t.question.makeYourCall}
           </Link>
         ) : null}
