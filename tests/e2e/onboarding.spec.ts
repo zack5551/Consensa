@@ -61,10 +61,10 @@ for (const locale of ["en", "fr"] as const) {
     expect(await axe(page)).toEqual([]);
     const email = page.getByLabel(locale === "en" ? "Email" : "Courriel", { exact: true });
     await email.fill("nope");
-    await page.getByRole("button", { name: locale === "en" ? "Send me a link" : "M’envoyer un lien" }).click();
+    await page.getByRole("button", { name: locale === "en" ? "Email me a code" : "M’envoyer un code" }).click();
     await expect(email).toHaveAttribute("aria-invalid", "true");
     await email.fill("sam@example.ca");
-    await page.getByRole("button", { name: locale === "en" ? "Send me a link" : "M’envoyer un lien" }).click();
+    await page.getByRole("button", { name: locale === "en" ? "Email me a code" : "M’envoyer un code" }).click();
     await expect(page.getByRole("heading", { level: 2 })).toHaveText(locale === "en" ? "Check your email" : "Vérifiez vos courriels");
   });
 }
