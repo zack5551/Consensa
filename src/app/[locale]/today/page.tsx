@@ -20,6 +20,7 @@ import { todaysFive } from "@/content/sample-questions";
 import { siteQuestions } from "@/lib/site-questions";
 import { siteNow } from "@/lib/clock";
 import { DayMove, NumbersAsOf } from "@/components/day-move";
+import { TodayStreak } from "@/components/today-streak";
 import { recentCallCounts, withLiveCrowd } from "@/lib/live";
 import { isLocale, type Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
@@ -35,9 +36,6 @@ function capitalizeFirst(s: string): string {
 
 /** Real crowd numbers refresh every minute (ISR). */
 export const revalidate = 60;
-
-/** Sample streak until accounts store real ones (M2). */
-const SAMPLE_STREAK = 4;
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -73,10 +71,7 @@ export default async function TodayPage({ params }: { params: Promise<{ locale: 
           <p className="m-0 max-w-prose text-body text-ink-2">{t.today.subtitle}</p>
           <NumbersAsOf label={fill(t.board.asOf, { time: formatEasternTime(siteNow().toISOString(), locale) })} />
         </div>
-        <div className="grid content-start gap-1 border-t-2 border-ink pt-3 sm:min-w-[220px]">
-          <p className="m-0 font-display text-title font-bold tabular">{fill(t.today.streak, { n: SAMPLE_STREAK })}</p>
-          <p className="m-0 text-body-sm text-ink-2">{t.today.streakHint}</p>
-        </div>
+        <TodayStreak many={t.today.streak} one={t.today.streakOne} none={t.today.streakNone} hint={t.today.streakHint} />
       </header>
 
       <TodayProgress slugs={five.map((q) => q.slug)} locale={locale} template={t.today.progress} done={t.today.progressDone} />
