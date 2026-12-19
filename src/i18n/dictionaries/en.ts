@@ -643,6 +643,7 @@ const en = {
     emptyAction: "Show all questions",
     dayUp: "Up {n} pts since yesterday",
     dayUpOne: "Up 1 pt since yesterday",
+    asOf: "Numbers as of {time} ET",
     dayDown: "Down {n} pts since yesterday",
     dayDownOne: "Down 1 pt since yesterday",
     moversLabel: "Top movers today",

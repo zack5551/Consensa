@@ -644,6 +644,7 @@ const fr = {
     emptyBody: "Essayez un autre filtre ou un autre sujet.",
     emptyAction: "Afficher toutes les questions",
     dayUp: "En hausse de {n}\u00a0points depuis hier",
+    asOf: "Chiffres en date du {time} (HE)",
     dayUpOne: "En hausse de 1\u00a0point depuis hier",
     dayDown: "En baisse de {n}\u00a0points depuis hier",
     dayDownOne: "En baisse de 1\u00a0point depuis hier",

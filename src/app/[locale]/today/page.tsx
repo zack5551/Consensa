@@ -19,11 +19,12 @@ import { TodayProgress } from "@/components/today-progress";
 import { todaysFive } from "@/content/sample-questions";
 import { siteQuestions } from "@/lib/site-questions";
 import { siteNow } from "@/lib/clock";
+import { DayMove, NumbersAsOf } from "@/components/day-move";
 import { recentCallCounts, withLiveCrowd } from "@/lib/live";
 import { isLocale, type Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
-import { formatDayHeading, formatPercent, formatShortDate, formatCallCount } from "@/lib/format";
-import { callsCloseAt, crowdNow, hasCrowd, questionState, scoreBadge } from "@/lib/question";
+import { formatDayHeading, formatEasternTime, formatPercent, formatShortDate, formatCallCount } from "@/lib/format";
+import { callsCloseAt, crowdChange, crowdNow, hasCrowd, isOpen, questionState, scoreBadge } from "@/lib/question";
 import { provinceSummary } from "@/lib/province-summary";
 import { fill } from "@/lib/text";
 
@@ -70,6 +71,7 @@ export default async function TodayPage({ params }: { params: Promise<{ locale: 
           <p className={`${kicker} text-ink-2`}>{capitalizeFirst(formatDayHeading(new Date().toISOString(), locale, "America/Toronto"))}</p>
           <h1 className="m-0 font-display text-headline font-bold tracking-tight text-balance sm:text-display">{t.today.title}</h1>
           <p className="m-0 max-w-prose text-body text-ink-2">{t.today.subtitle}</p>
+          <NumbersAsOf label={fill(t.board.asOf, { time: formatEasternTime(siteNow().toISOString(), locale) })} />
         </div>
         <div className="grid content-start gap-1 border-t-2 border-ink pt-3 sm:min-w-[220px]">
           <p className="m-0 font-display text-title font-bold tabular">{fill(t.today.streak, { n: SAMPLE_STREAK })}</p>
@@ -130,8 +132,9 @@ export default async function TodayPage({ params }: { params: Promise<{ locale: 
         <p className="m-0 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4 text-body-sm text-ink-2">
           <span className="inline-flex items-center gap-2 tabular">
             <span className="size-2 rounded-full bg-canada" aria-hidden="true" />
-            {formatCallCount(lead, locale)} {t.question.forecasters}
+            {hasCrowd(lead) ? `${formatCallCount(lead, locale)} ${t.question.forecasters}` : t.question.firstCallShort}
           </span>
+          {hasCrowd(lead) && <DayMove n={crowdChange(lead, 1)} open={isOpen(leadState)} t={t.board} />}
           <span className="relative z-10 flex items-center gap-3">
             <YourCallBadge slug={lead.slug} template={t.question.yourCall} format={locale} />
             <span className="inline-flex items-center gap-1 font-semibold text-ink" aria-hidden="true">
@@ -177,9 +180,12 @@ export default async function TodayPage({ params }: { params: Promise<{ locale: 
                     </Link>
                   </h3>
                   <p className="m-0 flex flex-wrap items-center gap-x-4 gap-y-1 text-body-sm text-ink-2">
-                    <span className="tabular">
-                      {formatCallCount(q, locale)} {t.question.forecasters}
-                    </span>
+                    {hasCrowd(q) && (
+                      <span className="tabular">
+                        {formatCallCount(q, locale)} {t.question.forecasters}
+                      </span>
+                    )}
+                    {hasCrowd(q) && <DayMove n={crowdChange(q, 1)} open={isOpen(state)} t={t.board} />}
                     <span className="relative z-10">
                       <YourCallBadge slug={q.slug} template={t.question.yourCall} format={locale} />
                     </span>

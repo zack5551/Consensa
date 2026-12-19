@@ -146,3 +146,15 @@ for (const [locale, heading, since] of [
     await expect(page.locator("main [data-row]:visible").filter({ hasText: since }).first()).toBeVisible();
   });
 }
+
+for (const [locale, asOf] of [
+  ["en", /^Numbers as of .+ ET$/],
+  ["fr", /^Chiffres en date du .+ \(HE\)$/],
+] as const) {
+  test(`/${locale}/board and /${locale}/today say when the numbers were read`, async ({ page }) => {
+    for (const path of ["board", "today"]) {
+      await page.goto(`/${locale}/${path}`);
+      await expect(page.getByText(asOf)).toBeVisible();
+    }
+  });
+}
