@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { CodeEntry } from "@/components/code-entry";
 import { Icon } from "@/components/shell/icons";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/en";
@@ -18,6 +19,8 @@ type Props = {
   t: Dictionary["onboarding"];
   regionNames: Dictionary["province"]["names"];
   categoryNames: Dictionary["board"]["categories"];
+  /** The "enter the code from the email" strings, shared with sign-in. */
+  codeT: Dictionary["signIn"]["code"];
   /** The page to come back to (already checked with returnPath on the page), e.g. the question someone was on. */
   next?: string | null;
 };
@@ -57,7 +60,7 @@ function readDraft(): Draft {
  * last step emails a link that finishes creating the account. With `next`, the link and the last step bring
  * people back to that page (the question they were on) instead of today.
  */
-export function OnboardingFlow({ locale, t, regionNames, categoryNames, next = null }: Props) {
+export function OnboardingFlow({ locale, t, regionNames, categoryNames, codeT, next = null }: Props) {
   const [step, setStep] = useState<Step>("language");
   const [blocked, setBlocked] = useState(false);
   const [draft, setDraft] = useState<Draft>({ region: null, topics: [] });
@@ -301,9 +304,12 @@ export function OnboardingFlow({ locale, t, regionNames, categoryNames, next = n
       )}
 
       {accountsEnabled && step === "done" && saved ? (
-        <p role="status" className="m-0 rounded-control border border-line bg-sunken p-3 text-body-sm">
-          {linkFailed ? `${t.failed} ${fill(t.errorCode, { code: linkFailed })}` : fill(t.liveNote, { email: saved.email })}
-        </p>
+        <>
+          <p role="status" className="m-0 rounded-control border border-line bg-sunken p-3 text-body-sm">
+            {linkFailed ? `${t.failed} ${fill(t.errorCode, { code: linkFailed })}` : fill(t.liveNote, { email: saved.email })}
+          </p>
+          {!linkFailed && <CodeEntry t={codeT} email={saved.email} landing={landingPath(locale, next)} />}
+        </>
       ) : accountsEnabled ? null : (
         <p className="m-0 text-caption text-ink-2">{t.previewNote}</p>
       )}

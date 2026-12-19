@@ -1,0 +1,20 @@
+<!-- Supabase → Authentication → Emails → "Confirm signup". Paste everything below this line into the Message body.
+     Subject: {{ if eq .Data.locale "fr" }}Votre code pour terminer votre compte CANsensus : {{ .Token }}{{ else }}Your code to finish your CANsensus account: {{ .Token }}{{ end }}
+     No images, web fonts or tracking: nothing in this email calls another server. -->
+<div style="font-family:Inter,Arial,Helvetica,sans-serif;max-width:480px;margin:0 auto;padding:24px;color:#14171f;line-height:1.5">
+{{ if eq .Data.locale "fr" }}
+  <p style="font-size:20px;font-weight:700;margin:0 0 16px">Terminez la création de votre compte</p>
+  <p style="margin:0 0 8px">Entrez ce code sur l’écran où vous avez créé votre compte :</p>
+  <p style="font-size:32px;font-weight:800;letter-spacing:6px;margin:0 0 24px">{{ .Token }}</p>
+  <p style="margin:0 0 24px">Ou touchez ce lien : <a href="{{ .ConfirmationURL }}">terminer mon compte CANsensus</a></p>
+  <p style="margin:0 0 8px;color:#4a5160;font-size:14px">L’un ou l’autre fonctionne une seule fois, pendant 15 minutes. Si vous n’avez rien demandé, ignorez ce courriel : aucun compte n’est créé sans ce code.</p>
+  <p style="margin:24px 0 0;color:#4a5160;font-size:12px">CANsensus · Gratuit · Sans argent · Sans prix à gagner · 18 ans et plus</p>
+{{ else }}
+  <p style="font-size:20px;font-weight:700;margin:0 0 16px">Finish creating your account</p>
+  <p style="margin:0 0 8px">Enter this code on the screen where you made your account:</p>
+  <p style="font-size:32px;font-weight:800;letter-spacing:6px;margin:0 0 24px">{{ .Token }}</p>
+  <p style="margin:0 0 24px">Or tap this link: <a href="{{ .ConfirmationURL }}">finish my CANsensus account</a></p>
+  <p style="margin:0 0 8px;color:#4a5160;font-size:14px">Either one works once, for 15 minutes. If you didn’t ask for this, ignore this email: no account is made without this code.</p>
+  <p style="margin:24px 0 0;color:#4a5160;font-size:12px">CANsensus · Free · No money · No prizes · 18+</p>
+{{ end }}
+</div>

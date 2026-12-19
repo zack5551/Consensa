@@ -37,8 +37,9 @@ in preview mode.
 6. **Check the security rules.** SQL Editor → paste `supabase/tests/rls_check.sql` → Run. It should say
    "RLS check passed" and leaves nothing behind.
 
-Supabase's built-in email sender is limited to a few emails an hour. That is fine for a demo; before launch,
-set a custom SMTP sender on the consensa.ca domain (Authentication → Emails → SMTP).
+Supabase's built-in email sender only reaches the project's own team and is limited to a few emails an hour.
+That is fine for a demo; before launch, send through Amazon SES in Montréal. Steps, the email templates (code + link)
+and the passkey plan are in [sign-in.md](./sign-in.md).
 
 ## How it works
 
@@ -47,7 +48,8 @@ set a custom SMTP sender on the consensa.ca domain (Authentication → Emails �
   (wording version, given and withdrawn times), keyed by an email hash only, so it outlives account deletion as
   CASL proof. Deleting an account ends its open consents; `purge_expired_consents()` (server only) removes a row
   3 years after its consent ended, and nothing else can delete one.
-- **Sign in** never creates an account, and answers the same way whether or not the address has one.
+- **Sign in** never creates an account, and answers the same way whether or not the address has one. The email
+  carries a code and a link; either one signs the person in (see [sign-in.md](./sign-in.md)).
 - **Calls** are written by the server only (secret key) after it checks the session, the question and a
   30-a-minute limit per person. The database itself refuses a call after the question's close time
   (`question_windows`, filled by the server from the question content) and a change to the same call within

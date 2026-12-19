@@ -8,11 +8,13 @@ import { emailSchema } from "@/lib/onboarding";
 import { browserSupabase } from "@/lib/supabase/browser";
 import { accountsEnabled } from "@/lib/supabase/env";
 import { authErrorCode } from "@/lib/supabase/error-code";
+import { CodeEntry } from "@/components/code-entry";
 import { landingPath, welcomeHref } from "@/lib/return-path";
 import { fill } from "@/lib/text";
 
 /**
- * Passwordless sign-in: one email field, one action. The "sent" message is the same whether or not
+ * Passwordless sign-in: one email field, one action. The email carries a code and a link; either signs the person in
+ * (the code on the device they're already on, see `CodeEntry`). The "sent" message is the same whether or not
  * the address has an account, so the form can't be used to find out who's signed up. Sign-in never creates an
  * account: new people go through onboarding (18+ check and consents) first. In the preview nothing is sent,
  * and the screen says so. `next` (already checked on the page) is where the link lands; without it, today.
@@ -63,6 +65,7 @@ export function SignInForm({ locale, t, expired = false, next = null }: { locale
           {t.sentTitle}
         </h2>
         <p className="m-0 text-body-lg text-ink-2">{fill(t.sentBody, { email: sent })}</p>
+        {accountsEnabled && <CodeEntry t={t.code} email={sent} landing={landingPath(locale, next)} />}
         {!accountsEnabled && (
           <p role="note" className="m-0 rounded-control border border-line bg-sunken p-3 text-body-sm">
             {t.previewNote}
