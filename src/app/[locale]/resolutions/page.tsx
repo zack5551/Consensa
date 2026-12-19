@@ -10,13 +10,14 @@ import { notFound } from "next/navigation";
 import { AskedByLabel } from "@/components/asked-by-label";
 import { ScreenView } from "@/components/screen-view";
 import { SourceCredit } from "@/components/source-credit";
+import { StatTile } from "@/components/stat-tile";
 import { StateBadge } from "@/components/state-badge";
 import { sampleQuestions } from "@/content/sample-questions";
 import { siteNow } from "@/lib/clock";
 import { isLocale, type Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { formatBrier, formatLongDate, formatPercent } from "@/lib/format";
-import { crowdBrier, crowdNow, isOpen, questionState, sourceUrl, hasCrowd } from "@/lib/question";
+import { crowdBrier, crowdNow, crowdRecord, isOpen, questionState, sourceUrl, hasCrowd } from "@/lib/question";
 import { fill } from "@/lib/text";
 import { askedByLabel } from "@/lib/asked-by";
 
@@ -39,6 +40,8 @@ export default async function ResolutionsPage({ params }: { params: Promise<{ lo
     .filter(({ state }) => !isOpen(state))
     .sort((a, b) => Date.parse(b.q.resolution.result?.publishedAt ?? b.q.closesAt) - Date.parse(a.q.resolution.result?.publishedAt ?? a.q.closesAt));
   const c = t.log.columns;
+  const m = t.methodology.record;
+  const record = crowdRecord(rows.map(({ q }) => q));
 
   return (
     <div className="grid gap-10">
@@ -53,6 +56,18 @@ export default async function ResolutionsPage({ params }: { params: Promise<{ lo
           </Link>
         </p>
       </header>
+
+      {/* The crowd's track record first, so the log below reads as its evidence. Hidden until a question is scored. */}
+      {record.resolved > 0 && (
+        <section aria-labelledby="record-h" className="grid gap-4">
+          <h2 id="record-h" className="m-0 font-display text-title font-bold text-balance">{m.title}</h2>
+          <dl className="m-0 grid gap-4 sm:grid-cols-3">
+            <StatTile label={m.rightSide} value={record.rightSide === null ? "—" : formatPercent(record.rightSide, locale)} />
+            <StatTile label={m.brier} value={record.meanBrier === null ? "—" : formatBrier(record.meanBrier, locale)} />
+            <StatTile label={m.resolved} value={String(record.resolved)} />
+          </dl>
+        </section>
+      )}
 
       <ol className="m-0 grid list-none border-t-2 border-ink p-0">
         {rows.map(({ q, state }) => {

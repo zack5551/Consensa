@@ -32,3 +32,9 @@ test("the resolution log lists results, a pending question and a review", async 
   await expect(page.getByRole("listitem").filter({ hasText: "test unemployment rate" })).toContainText("Waiting");
   await expect(page.getByText("Under review: the result isn’t scored until the review ends.")).toBeVisible();
 });
+
+test("the results log opens with the crowd's record", async ({ page }) => {
+  await page.goto("/en/resolutions");
+  await expect(page.getByRole("heading", { level: 2, name: "The crowd’s own record" })).toBeVisible();
+  await expect(page.getByText("Crowd on the right side", { exact: true })).toBeVisible();
+});
