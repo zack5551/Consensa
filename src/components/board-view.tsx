@@ -99,7 +99,7 @@ export function BoardView({ rows, locale, t, fixedTopic, todayHref }: Props) {
     <div className="grid gap-5">
       {/* Toolbar */}
       <div className="grid gap-3">
-        <div role="group" aria-labelledby={`${ids}-show`} className="flex flex-wrap items-center gap-2">
+        <div role="group" aria-labelledby={`${ids}-show`} className="scroll-row flex items-center gap-2 py-1 sm:flex-wrap">
           <span id={`${ids}-show`} className="sr-only">
             {t.board.filterLabel}
           </span>
@@ -109,7 +109,7 @@ export function BoardView({ rows, locale, t, fixedTopic, todayHref }: Props) {
               type="button"
               aria-pressed={query.filter === f}
               onClick={() => update({ filter: f })}
-              className="min-h-10 rounded-full border border-line px-4 py-1.5 text-body-sm font-semibold text-ink-2 transition-colors duration-[var(--cn-duration-fast)] hover:bg-sunken aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-paper"
+              className="min-h-10 shrink-0 rounded-full border border-line px-4 py-1.5 text-body-sm font-semibold text-ink-2 transition-colors duration-[var(--cn-duration-fast)] hover:bg-sunken aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-paper"
             >
               {t.board.filters[f]}
             </button>
@@ -118,8 +118,8 @@ export function BoardView({ rows, locale, t, fixedTopic, todayHref }: Props) {
 
         <div className="flex flex-wrap items-end justify-between gap-3">
           {!fixedTopic ? (
-            <div role="group" aria-labelledby={`${ids}-topic`} className="flex min-w-0 flex-wrap items-center gap-2">
-              <span id={`${ids}-topic`} className="text-caption font-semibold uppercase tracking-wide text-ink-2">
+            <div role="group" aria-labelledby={`${ids}-topic`} className="scroll-row flex w-full min-w-0 items-center gap-2 py-1 sm:w-auto sm:flex-wrap">
+              <span id={`${ids}-topic`} className="shrink-0 text-caption font-semibold uppercase tracking-wide text-ink-2">
                 {t.board.topicLabel}
               </span>
               {(["all", ...categories] as const).map((c) => (
@@ -128,7 +128,7 @@ export function BoardView({ rows, locale, t, fixedTopic, todayHref }: Props) {
                   type="button"
                   aria-pressed={query.topic === c}
                   onClick={() => update({ topic: c })}
-                  className="min-h-8 rounded-full bg-sunken px-3 py-1 text-caption font-semibold text-ink-2 transition-colors duration-[var(--cn-duration-fast)] hover:text-ink aria-pressed:bg-side-a-soft aria-pressed:text-side-a-text"
+                  className="min-h-8 shrink-0 rounded-full bg-sunken px-3 py-1 text-caption font-semibold text-ink-2 transition-colors duration-[var(--cn-duration-fast)] hover:text-ink aria-pressed:bg-side-a-soft aria-pressed:text-side-a-text"
                 >
                   {c === "all" ? t.board.allTopics : t.board.categories[c]}
                 </button>
