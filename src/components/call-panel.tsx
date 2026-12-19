@@ -8,6 +8,7 @@ import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/en";
 import { track } from "@/lib/analytics";
 import { setBotWidgetStrings } from "@/lib/bot-check-client";
+import { FlowPercent } from "./flow-percent";
 import { crowdLeansOtherWay, crowdOnSide, fromProbability, SURE_DEFAULT, SURE_MAX, SURE_MIN, sureGap, toProbability, type Side } from "@/lib/call-side";
 import { isBotCheckFailed, isOutsideCanada, isTermsOutdated, isVpnRefused, readCall, saveCall, subscribeOutsideCanada } from "@/lib/calls-store";
 import { formatBrier, formatCallCount, formatPercent } from "@/lib/format";
@@ -292,7 +293,7 @@ export function CallPanel({ slug, crowd, locale, t, canadaSays, sides, calls, fe
                 type="button"
                 aria-pressed={side === s}
                 onClick={() => setSide(s)}
-                className={`flex min-h-12 w-full items-center justify-center gap-2 rounded-full border-2 border-control bg-surface px-5 py-2 text-body-lg font-bold ${tone[s].choice}`}
+                className={`flex min-h-12 w-full items-center justify-center gap-2 rounded-full border-2 border-control bg-surface px-5 py-2 text-body-lg font-bold press ${tone[s].choice}`}
               >
                 {sides[s]}
                 {side === s && <span aria-hidden="true">✓</span>}
@@ -308,7 +309,10 @@ export function CallPanel({ slug, crowd, locale, t, canadaSays, sides, calls, fe
                 {t.howSure}
               </label>
               <output htmlFor={`${id}-slider`} className={`mt-1 block text-center font-display text-display-sm font-bold tabular ${tone[side].text}`} aria-live="polite">
-                {fill(t.chance, { value: pct(sure) })}
+                {/* The number rolls as the slider moves; the words around it come from the dictionary ("{value} chance").
+                    Readers and search get the plain text; the rolling digits are for the eye only. */}
+                <span className="sr-only">{fill(t.chance, { value: pct(sure) })}</span>
+                <span aria-hidden="true">{t.chance.split("{value}").map((part, i) => (i === 0 ? part : [<FlowPercent key="n" value={sure} locale={locale} />, part]))}</span>
               </output>
               <input
                 ref={sliderRef}
@@ -334,7 +338,7 @@ export function CallPanel({ slug, crowd, locale, t, canadaSays, sides, calls, fe
                 </p>
               )}
 
-              <button type="button" onClick={() => save(side)} className="mt-4 min-h-12 w-full rounded-control bg-ink px-4 py-3 text-body font-bold text-paper hover:opacity-90">
+              <button type="button" onClick={() => save(side)} className="mt-4 min-h-12 w-full rounded-control bg-ink px-4 py-3 text-body font-bold text-paper hover:opacity-90 press">
                 {t.save}
               </button>
             </>

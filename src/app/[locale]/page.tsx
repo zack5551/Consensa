@@ -104,7 +104,7 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
         {/* The lead: one strong move (red top rule, serif question), no shadow. */}
         <article aria-labelledby="showcase-q" className="relative grid gap-6 rounded-card border border-line border-t-4 border-t-canada bg-surface p-5 sm:p-8">
           <p className={`${kicker} flex flex-wrap items-center justify-between gap-x-4 gap-y-1`}>
-            <span className="text-canada">{l.showcaseLabel}</span>
+            <span className="text-canada">{hasCrowd(lead) ? l.showcaseLabel : l.showcaseOpenCalls}</span>
             <span className="font-semibold text-ink-2 tabular">
               {t.question.closes} {formatShortDate(callsCloseAt(lead), locale)}
             </span>
@@ -239,10 +239,14 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
                       <span>
                         {t.question.closes} {formatShortDate(callsCloseAt(q), locale)}
                       </span>
-                      <span aria-hidden="true">·</span>
-                      <span>
-                        {formatCallCount(q, locale)} {t.question.forecasters}
-                      </span>
+                      {hasCrowd(q) && (
+                        <>
+                          <span aria-hidden="true">·</span>
+                          <span>
+                            {formatCallCount(q, locale)} {t.question.forecasters}
+                          </span>
+                        </>
+                      )}
                     </p>
                   </div>
                   <div className="col-start-2 grid gap-2 sm:col-start-3">

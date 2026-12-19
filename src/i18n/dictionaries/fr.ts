@@ -69,6 +69,7 @@ const fr = {
     primary: "Faire les cinq du jour",
     secondary: "Parcourir le Tableau",
     showcaseLabel: "En direct de la foule",
+    showcaseOpenCalls: "Ouverte aux prévisions",
     showcaseSays: "Selon le Canada : {value} de chances",
     showcaseCount: "{n} prévisionnistes jusqu’ici",
     showcaseOpen: "Ouvrir cette question",

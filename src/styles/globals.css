@@ -115,3 +115,21 @@
     color: white;
   }
 }
+
+/*
+ * Press feedback (Emil Kowalski's rule, vetted tools 2026-12-19): a pressable control shrinks a touch while held, so
+ * the page feels like it heard the tap. Transform only, the fast token and the ease-out curve; none with reduced motion.
+ */
+@utility press {
+  transition-property: transform, opacity;
+  transition-duration: var(--cn-duration-fast);
+  transition-timing-function: var(--cn-ease-out);
+  &:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    &:active:not(:disabled) {
+      transform: none;
+    }
+  }
+}

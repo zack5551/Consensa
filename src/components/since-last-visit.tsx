@@ -121,7 +121,7 @@ export function SinceLastVisit({ items, t, answerLabels, recordHref, locale, now
       )}
 
       <div className="flex flex-wrap items-center gap-3">
-        <Link href={recordHref} className="inline-flex min-h-11 items-center rounded-control bg-ink px-4 py-2 text-body-sm font-bold text-paper hover:opacity-90">
+        <Link href={recordHref} className="inline-flex min-h-11 items-center rounded-control bg-ink px-4 py-2 text-body-sm font-bold text-paper hover:opacity-90 press">
           {t.seeRecord}
         </Link>
         <button type="button" onClick={() => setOpen(false)} className="inline-flex min-h-11 items-center rounded-control border border-line-strong bg-surface px-4 py-2 text-body-sm font-semibold text-ink hover:bg-sunken">

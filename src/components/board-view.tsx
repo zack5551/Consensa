@@ -163,7 +163,7 @@ export function BoardView({ rows, locale, t, fixedTopic, todayHref }: Props) {
             title={t.board.emptyMineTitle}
             body={t.board.emptyMineBody}
             action={
-              <Link href={todayHref} className="rounded-control bg-ink px-4 py-2 text-body-sm font-bold text-paper hover:opacity-90">
+              <Link href={todayHref} className="rounded-control bg-ink px-4 py-2 text-body-sm font-bold text-paper hover:opacity-90 press">
                 {t.board.emptyMineAction}
               </Link>
             }
@@ -173,7 +173,7 @@ export function BoardView({ rows, locale, t, fixedTopic, todayHref }: Props) {
             title={query.filter === "trending" || query.filter === "breaking" || query.filter === "new" ? t.board.emptyFilter[query.filter] : t.board.emptyTitle}
             body={t.board.emptyBody}
             action={
-              <button type="button" onClick={() => update({ filter: "all", topic: "all" })} className="rounded-control bg-ink px-4 py-2 text-body-sm font-bold text-paper hover:opacity-90">
+              <button type="button" onClick={() => update({ filter: "all", topic: "all" })} className="rounded-control bg-ink px-4 py-2 text-body-sm font-bold text-paper hover:opacity-90 press">
                 {t.board.emptyAction}
               </button>
             }
@@ -234,7 +234,7 @@ export function BoardView({ rows, locale, t, fixedTopic, todayHref }: Props) {
                         </span>
                       )}
                     </td>
-                    <td className="hidden px-4 py-3 text-right align-middle text-body-sm text-ink-2 tabular lg:table-cell">{formatCallCount(r, locale)}</td>
+                    <td className="hidden px-4 py-3 text-right align-middle text-body-sm text-ink-2 tabular lg:table-cell">{r.noCrowd ? "—" : formatCallCount(r, locale)}</td>
                     <td className="py-3 pl-4 pr-0 text-right align-middle text-body-sm text-ink-2 tabular">{formatShortDate(r.closesAt, locale)}</td>
                   </tr>
                 ))}
@@ -271,7 +271,7 @@ export function BoardView({ rows, locale, t, fixedTopic, todayHref }: Props) {
                 )}
                 <span className="flex flex-wrap items-center justify-between gap-2 text-caption text-ink-2 tabular">
                   <span>
-                    {formatCallCount(r, locale)} · {formatShortDate(r.closesAt, locale)}
+                    {r.noCrowd ? formatShortDate(r.closesAt, locale) : `${formatCallCount(r, locale)} · ${formatShortDate(r.closesAt, locale)}`}
                   </span>
                   <YourCallBadge slug={r.slug} template={t.question.yourCall} format={locale} />
                 </span>

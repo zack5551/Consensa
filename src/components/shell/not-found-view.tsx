@@ -40,7 +40,7 @@ export function NotFoundView() {
       <h1 className="m-0 font-display text-headline font-bold tracking-tight sm:text-display text-balance">{notFound.title}</h1>
       <p className="m-0 text-body-lg text-ink-2">{notFound.body}</p>
       <div className="flex flex-wrap justify-center gap-3">
-        <Link href={`/${locale}/today`} className="rounded-control bg-ink px-5 py-3 text-body font-bold text-paper hover:opacity-90">
+        <Link href={`/${locale}/today`} className="rounded-control bg-ink px-5 py-3 text-body font-bold text-paper hover:opacity-90 press">
           {notFound.back}
         </Link>
         <Link href={`/${locale}/board`} className="rounded-control border border-line px-5 py-3 text-body font-semibold text-ink hover:bg-sunken">

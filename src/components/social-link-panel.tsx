@@ -98,7 +98,7 @@ export function SocialLinkPanel({ locale, t, result }: { locale: Locale; t: T; r
       ) : state.kind === "signedOut" ? (
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="m-0 max-w-[60ch] text-body-sm text-ink-2">{t.signedOut}</p>
-          <Link href={`/${locale}/sign-in`} className="rounded-control bg-ink px-4 py-2 text-body-sm font-bold text-paper hover:opacity-90">
+          <Link href={`/${locale}/sign-in`} className="rounded-control bg-ink px-4 py-2 text-body-sm font-bold text-paper hover:opacity-90 press">
             {t.signIn}
           </Link>
         </div>
@@ -153,7 +153,7 @@ export function SocialLinkPanel({ locale, t, result }: { locale: Locale; t: T; r
                 disabled={busy}
                 aria-busy={busy || undefined}
                 onClick={() => void link()}
-                className="min-h-11 justify-self-start rounded-control bg-ink px-5 py-3 text-body font-bold text-paper hover:opacity-90 disabled:opacity-60"
+                className="min-h-11 justify-self-start rounded-control bg-ink px-5 py-3 text-body font-bold text-paper hover:opacity-90 press disabled:opacity-60"
               >
                 {busy ? t.linking : t.link}
               </button>
