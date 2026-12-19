@@ -1,5 +1,7 @@
 "use client";
 
+import dynamic from "next/dynamic";
+
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Fragment, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
@@ -8,7 +10,6 @@ import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/en";
 import { track } from "@/lib/analytics";
 import { setBotWidgetStrings } from "@/lib/bot-check-client";
-import { FlowPercent } from "./flow-percent";
 import { crowdLeansOtherWay, crowdOnSide, fromProbability, SURE_DEFAULT, SURE_MAX, SURE_MIN, sureGap, toProbability, type Side } from "@/lib/call-side";
 import { isBotCheckFailed, isOutsideCanada, isTermsOutdated, isVpnRefused, readCall, saveCall, subscribeOutsideCanada } from "@/lib/calls-store";
 import { formatBrier, formatCallCount, formatPercent } from "@/lib/format";
@@ -20,6 +21,8 @@ import type { ShareLinks } from "@/lib/social";
 import { accountsEnabled } from "@/lib/supabase/env";
 import { welcomeHref } from "@/lib/return-path";
 import { fill } from "@/lib/text";
+// The rolling digits load only once the slider shows (after Yes or No), so the question page's first load stays in budget.
+const FlowPercent = dynamic(() => import("./flow-percent").then((m) => m.FlowPercent), { ssr: false, loading: () => null });
 
 type Props = {
   slug: string;
@@ -104,6 +107,10 @@ function signedInOnce(): Promise<boolean | null> {
 export function CallPanel({ slug, crowd, locale, t, canadaSays, sides, calls, fewCalls, closes = "", crowdShown = true, state = "open", startsAt, scored = true, outcome, closedOn = "", regions, calledItShare }: Props) {
   const [side, setSide] = useState<Side | null>(null);
   const [sure, setSure] = useState<number>(SURE_DEFAULT);
+  // Fetch the rolling-digits code once the page is idle, so it is ready before the slider first shows.
+  useEffect(() => {
+    void import("./flow-percent");
+  }, []);
   const [saved, setSaved] = useState(false);
   const [stored, setStored] = useState<number | null>(null);
   const [region, setRegion] = useState<Province | null>(null);
