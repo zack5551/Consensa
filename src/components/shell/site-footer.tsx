@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Wordmark } from "@/components/wordmark";
 import type { Locale } from "@/i18n/config";
+import { realNumbersOnly } from "@/lib/real-numbers";
 import type { Dictionary } from "@/i18n/dictionaries/en";
 import { localeHref } from "./nav-items";
 
@@ -27,7 +28,7 @@ export function SiteFooter({ locale, t }: Props) {
           <p className="m-0 text-caption text-ink-2">
             {t.shell.footer.dataInCanada} {t.shell.footer.bilingual}
           </p>
-          <p className="m-0 text-caption text-ink-2">{t.legal.sample}</p>
+          {!realNumbersOnly() && <p className="m-0 text-caption text-ink-2">{t.legal.sample}</p>}
         </div>
         <nav aria-label={t.shell.footer.label}>
           <ul className="m-0 flex list-none flex-wrap gap-x-5 gap-y-2 p-0 md:justify-end">

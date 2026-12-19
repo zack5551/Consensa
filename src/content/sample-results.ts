@@ -1,3 +1,4 @@
+import { realNumbersOnly } from "@/lib/real-numbers";
 import { z } from "zod";
 import { sampleQuestions } from "@/content/sample-questions";
 import { siteNow } from "@/lib/clock";
@@ -186,9 +187,12 @@ function fromQuestion(q: Question): z.infer<typeof resultSchema> | null {
 }
 
 /** Validated at import so a bad sample fails the build, not the page. Newest first. */
-export const sampleResults: readonly Result[] = [...raw, ...sampleQuestions.flatMap((q) => fromQuestion(q) ?? [])]
+const allSampleResults: readonly Result[] = [...raw, ...sampleQuestions.flatMap((q) => fromQuestion(q) ?? [])]
   .map((r) => withTotals(resultSchema.parse(r)))
   .sort((a, b) => b.resolvedAt.localeCompare(a.resolvedAt) || a.slug.localeCompare(b.slug));
+
+/** Real numbers only (zack, 2026-12-19): the live site shows no made-up results, so province accuracy waits for real ones. */
+export const sampleResults: readonly Result[] = realNumbersOnly() ? [] : allSampleResults;
 
 export function getResult(slug: string): Result | undefined {
   return sampleResults.find((r) => r.slug === slug);

@@ -12,3 +12,16 @@ export function CrowdBar({ yes, yesLabel, noLabel }: { yes: number; yesLabel: st
     </div>
   );
 }
+
+/**
+ * Where the split bar goes before real calls exist (real numbers only): an empty track and an invitation, never a
+ * made-up percent.
+ */
+export function NoCrowdBar({ label }: { label: string }) {
+  return (
+    <div>
+      <div className="h-3 rounded-full border border-dashed border-line-strong bg-sunken" aria-hidden="true" />
+      <p className="m-0 mt-1 text-caption font-semibold text-ink-2">{label}</p>
+    </div>
+  );
+}

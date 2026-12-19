@@ -13,10 +13,11 @@ import { ScreenView } from "@/components/screen-view";
 import { siteQuestions } from "@/lib/site-questions";
 import { siteNow } from "@/lib/clock";
 import { sampleResults } from "@/content/sample-results";
+import { realNumbersOnly } from "@/lib/real-numbers";
 import { isLocale, type Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { formatPercent } from "@/lib/format";
-import { crowdNow, isOpen, questionState } from "@/lib/question";
+import { crowdNow, hasCrowd, isOpen, questionState } from "@/lib/question";
 import { bellwether, MIN_CELL, meanDistance, regionalAccuracy, regions, regionSlug, type Region } from "@/lib/regions";
 import { formatBrier, formatOneDecimal } from "@/lib/score-format";
 import { provinceSummary } from "@/lib/province-summary";
@@ -47,7 +48,7 @@ export default async function ProvincesPage({ params }: { params: Params }) {
   const p = t.provinces;
   const pct = (v: number) => formatPercent(v, locale);
 
-  const open = (await siteQuestions()).filter((q) => isOpen(questionState(q, siteNow()))).map((q) => ({ ...q, national: crowdNow(q) }));
+  const open = (await siteQuestions()).filter((q) => hasCrowd(q) && isOpen(questionState(q, siteNow()))).map((q) => ({ ...q, national: crowdNow(q) }));
   const bell = bellwether(open);
   const accuracy = regionalAccuracy(sampleResults);
   const accuracyBy = new Map(accuracy.map((a) => [a.region, a]));
@@ -64,7 +65,7 @@ export default async function ProvincesPage({ params }: { params: Params }) {
       <header className="grid gap-3">
         <h1 className="m-0 font-display text-headline font-bold tracking-tight text-balance sm:text-display">{p.title}</h1>
         <p className="m-0 max-w-[60ch] text-body-lg text-ink-2">{p.subtitle}</p>
-        <p className="m-0 text-caption text-ink-2">{t.legal.sample}</p>
+        {!realNumbersOnly() && <p className="m-0 text-caption text-ink-2">{t.legal.sample}</p>}
       </header>
 
       {bell ? (
@@ -141,9 +142,9 @@ export default async function ProvincesPage({ params }: { params: Params }) {
           <h2 id="accuracy" className="m-0 font-display text-headline font-bold tracking-tight text-balance">
             {p.accuracyTitle}
           </h2>
-          <p className="m-0 max-w-[60ch] text-body text-ink-2">{fill(p.accuracyHelp, { n: sampleResults.length })}</p>
+          <p className="m-0 max-w-[60ch] text-body text-ink-2">{accuracy.length > 0 ? fill(p.accuracyHelp, { n: sampleResults.length }) : p.accuracyEmpty}</p>
         </div>
-        <div className="overflow-x-auto border-t-2 border-ink">
+        {accuracy.length > 0 && <div className="overflow-x-auto border-t-2 border-ink">
           <table className="w-full border-collapse text-left text-body-sm">
             <caption className="sr-only">
               {best && worst ? fill(p.accuracySummary, { best: p.headings[best.region], worst: p.headings[worst.region] }) : p.accuracyTitle}
@@ -171,7 +172,7 @@ export default async function ProvincesPage({ params }: { params: Params }) {
               ))}
             </tbody>
           </table>
-        </div>
+        </div>}
         <p className="m-0 text-caption text-ink-2">{fill(p.cellNote, { min: MIN_CELL })}</p>
       </section>
     </div>

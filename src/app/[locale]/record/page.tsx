@@ -15,7 +15,8 @@ import { MonthlyRecap } from "@/components/monthly-recap";
 import { askedByLabel } from "@/lib/asked-by";
 import { RecordView } from "@/components/record-view";
 import { ScreenView } from "@/components/screen-view";
-import { getForecaster, SAMPLE_ME, sampleForecasters } from "@/content/sample-forecasters";
+import { EMPTY_ME, getForecaster, SAMPLE_ME, sampleForecasters } from "@/content/sample-forecasters";
+import { realNumbersOnly } from "@/lib/real-numbers";
 import { sampleQuestions } from "@/content/sample-questions";
 import { siteNow } from "@/lib/clock";
 import { isLocale, type Locale } from "@/i18n/config";
@@ -45,7 +46,8 @@ export default async function RecordPage({ params }: { params: Params }) {
   if (!isLocale(raw)) notFound();
   const locale: Locale = raw;
   const t = getDictionary(locale);
-  const me = getForecaster(SAMPLE_ME);
+  // Real numbers only: with no made-up "you", the record shows its empty state until real scored calls exist.
+  const me = getForecaster(SAMPLE_ME) ?? (realNumbersOnly() ? EMPTY_ME : undefined);
   if (!me) notFound();
   const board = rankForecasters(sampleForecasters);
   const myRow = board.find((r) => r.handle === SAMPLE_ME);
@@ -79,7 +81,7 @@ export default async function RecordPage({ params }: { params: Params }) {
         <div className="grid gap-3">
           <h1 className="m-0 font-display text-headline font-bold tracking-tight text-balance sm:text-display">{t.record.title}</h1>
           <p className="m-0 max-w-[60ch] text-body-lg text-ink-2">{t.record.subtitle}</p>
-          <p className="m-0 text-caption text-ink-2">{t.record.sampleNote}</p>
+          {!realNumbersOnly() && <p className="m-0 text-caption text-ink-2">{t.record.sampleNote}</p>}
         </div>
         {todayLink}
       </header>
@@ -107,7 +109,7 @@ export default async function RecordPage({ params }: { params: Params }) {
           action={{ href: `/${locale}`, label: t.record.pendingAction }}
           locale={locale}
         />
-        <section aria-labelledby="record-board" className="grid gap-6">
+        {teaser.length > 0 && <section aria-labelledby="record-board" className="grid gap-6">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <h2 id="record-board" className="m-0 font-display text-headline font-bold tracking-tight text-balance">
               {t.record.leaderboardTitle}
@@ -118,7 +120,7 @@ export default async function RecordPage({ params }: { params: Params }) {
           </div>
           <p className="m-0 max-w-[60ch] text-body text-ink-2">{t.leaderboard.subtitle}</p>
           <LeaderboardTable rows={teaser} me={SAMPLE_ME} locale={locale} t={t} label={fill(t.leaderboard.tableLabel, { board: t.leaderboard.tabs.canada })} compact />
-        </section>
+        </section>}
       </RecordView>
 
       <AccountPanel

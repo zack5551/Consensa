@@ -3,8 +3,8 @@ import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/en";
 import { formatEasternTime, formatPercent, formatShortDate, formatCallCount } from "@/lib/format";
 import { fill } from "@/lib/text";
-import { callsCloseAt, crowdNow, isOpen, scoreBadge, type Question, type QuestionState } from "@/lib/question";
-import { CrowdBar } from "./crowd-bar";
+import { callsCloseAt, crowdNow, hasCrowd, isOpen, scoreBadge, type Question, type QuestionState } from "@/lib/question";
+import { CrowdBar, NoCrowdBar } from "./crowd-bar";
 import { StateBadge } from "./state-badge";
 import { YourCallBadge } from "./your-call-badge";
 
@@ -49,7 +49,11 @@ export function QuestionCard({ q, locale, t, states, state = "open", href, lead 
           q.question[locale]
         )}
       </Title>
-      <CrowdBar yes={yes} yesLabel={`${t.yes} ${formatPercent(yes, locale)}`} noLabel={`${t.no} ${formatPercent(100 - yes, locale)}`} />
+      {hasCrowd(q) ? (
+        <CrowdBar yes={yes} yesLabel={`${t.yes} ${formatPercent(yes, locale)}`} noLabel={`${t.no} ${formatPercent(100 - yes, locale)}`} />
+      ) : (
+        <NoCrowdBar label={open ? t.firstCall : t.noCrowd} />
+      )}
       {children}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="inline-flex items-center gap-2 text-body-sm text-ink-2">

@@ -19,7 +19,7 @@ export type BoardStrings = {
   board: Dictionary["board"];
   browse: Pick<Dictionary["browse"], "sortLabel" | "sorts" | "shown" | "shownOne" | "tableCaption">;
   states: Dictionary["states"];
-  question: Pick<Dictionary["question"], "poll" | "yourCall" | "canadaSays">;
+  question: Pick<Dictionary["question"], "poll" | "yourCall" | "canadaSays" | "firstCallShort" | "firstCall">;
 };
 
 type Props = {
@@ -211,20 +211,28 @@ export function BoardView({ rows, locale, t, fixedTopic, todayHref }: Props) {
                       </Link>
                     </th>
                     <td className="px-4 py-3 align-middle">
-                      <span className="flex items-center gap-3">
-                        <span className={`w-14 font-display text-title-sm font-bold tabular ${isOpen(r.state) ? "text-ink" : "text-ink-2"}`}>{pct(r.crowd)}</span>
-                        <span className="block h-1.5 w-16 overflow-hidden rounded-full bg-side-b" aria-hidden="true">
-                          <span className="block h-full bg-side-a" style={{ width: `${r.crowd}%` }} />
+                      {r.noCrowd ? (
+                        <NewBadge label={t.question.firstCallShort} title={t.question.firstCall} />
+                      ) : (
+                        <span className="flex items-center gap-3">
+                          <span className={`w-14 font-display text-title-sm font-bold tabular ${isOpen(r.state) ? "text-ink" : "text-ink-2"}`}>{pct(r.crowd)}</span>
+                          <span className="block h-1.5 w-16 overflow-hidden rounded-full bg-side-b" aria-hidden="true">
+                            <span className="block h-full bg-side-a" style={{ width: `${r.crowd}%` }} />
+                          </span>
                         </span>
-                      </span>
+                      )}
                     </td>
                     <td className="px-4 py-3 align-middle">
-                      <span className="flex items-center gap-3">
-                        <Sparkline values={r.spark} className="h-6 w-16" />
-                        <span className={`text-body-sm font-semibold tabular ${r.change > 0 ? "text-side-a-text" : r.change < 0 ? "text-side-b-text" : "text-ink-2"}`} aria-label={changeLabel(r.change, t.board)}>
-                          {changeText(r.change, t.board)}
+                      {r.noCrowd ? (
+                        <span className="text-body-sm text-ink-3" aria-hidden="true">—</span>
+                      ) : (
+                        <span className="flex items-center gap-3">
+                          <Sparkline values={r.spark} className="h-6 w-16" />
+                          <span className={`text-body-sm font-semibold tabular ${r.change > 0 ? "text-side-a-text" : r.change < 0 ? "text-side-b-text" : "text-ink-2"}`} aria-label={changeLabel(r.change, t.board)}>
+                            {changeText(r.change, t.board)}
+                          </span>
                         </span>
-                      </span>
+                      )}
                     </td>
                     <td className="hidden px-4 py-3 text-right align-middle text-body-sm text-ink-2 tabular lg:table-cell">{formatCallCount(r, locale)}</td>
                     <td className="py-3 pl-4 pr-0 text-right align-middle text-body-sm text-ink-2 tabular">{formatShortDate(r.closesAt, locale)}</td>
@@ -248,15 +256,19 @@ export function BoardView({ rows, locale, t, fixedTopic, todayHref }: Props) {
                 <Link href={href(r.slug)} className="font-display text-body font-bold leading-snug text-balance text-ink after:absolute after:inset-0">
                   {r.title[locale]}
                 </Link>
-                <span className="flex items-center justify-between gap-3">
-                  <span className="flex items-baseline gap-2">
-                    <span className="font-display text-title-sm font-bold tabular">{pct(r.crowd)}</span>
-                    <span className={`text-caption font-semibold tabular ${r.change > 0 ? "text-side-a-text" : r.change < 0 ? "text-side-b-text" : "text-ink-2"}`} aria-label={changeLabel(r.change, t.board)}>
-                      {changeText(r.change, t.board)}
+                {r.noCrowd ? (
+                  <span className="text-body-sm font-semibold text-ink-2">{t.question.firstCall}</span>
+                ) : (
+                  <span className="flex items-center justify-between gap-3">
+                    <span className="flex items-baseline gap-2">
+                      <span className="font-display text-title-sm font-bold tabular">{pct(r.crowd)}</span>
+                      <span className={`text-caption font-semibold tabular ${r.change > 0 ? "text-side-a-text" : r.change < 0 ? "text-side-b-text" : "text-ink-2"}`} aria-label={changeLabel(r.change, t.board)}>
+                        {changeText(r.change, t.board)}
+                      </span>
                     </span>
+                    <Sparkline values={r.spark} className="h-6 w-20" />
                   </span>
-                  <Sparkline values={r.spark} className="h-6 w-20" />
-                </span>
+                )}
                 <span className="flex flex-wrap items-center justify-between gap-2 text-caption text-ink-2 tabular">
                   <span>
                     {formatCallCount(r, locale)} · {formatShortDate(r.closesAt, locale)}
@@ -306,4 +318,14 @@ export function DayChange({ n, state, t }: { n: number; state: BoardRow["state"]
   const text = isOpen(state) ? dayText(n, t) : null;
   if (!text) return null;
   return <span className={`text-caption font-semibold tabular ${n > 0 ? "text-side-a-text" : "text-side-b-text"}`}>{text}</span>;
+}
+
+/** The crowd cell before real calls exist: a quiet "New" tag, with the full invitation for hover and screen readers. */
+function NewBadge({ label, title }: { label: string; title: string }) {
+  return (
+    <span className="inline-flex items-center rounded-full border border-line-strong px-2 py-0.5 text-caption font-semibold text-ink-2" title={title}>
+      <span aria-hidden="true">{label}</span>
+      <span className="sr-only">{title}</span>
+    </span>
+  );
 }

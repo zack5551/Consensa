@@ -16,7 +16,7 @@ import { siteNow } from "@/lib/clock";
 import { isLocale, type Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { formatBrier, formatLongDate, formatPercent } from "@/lib/format";
-import { crowdBrier, crowdNow, isOpen, questionState, sourceUrl } from "@/lib/question";
+import { crowdBrier, crowdNow, isOpen, questionState, sourceUrl, hasCrowd } from "@/lib/question";
 import { fill } from "@/lib/text";
 import { askedByLabel } from "@/lib/asked-by";
 
@@ -77,7 +77,7 @@ export default async function ResolutionsPage({ params }: { params: Promise<{ lo
                 </div>
                 <div>
                   <dt className="text-ink-2">{c.crowd}</dt>
-                  <dd className="m-0 font-display text-title-sm font-bold tabular">{formatPercent(crowdNow(q), locale)}</dd>
+                  <dd className="m-0 font-display text-title-sm font-bold tabular">{hasCrowd(q) ? formatPercent(crowdNow(q), locale) : "—"}</dd>
                 </div>
                 <div>
                   <dt className="text-ink-2">{c.brier}</dt>

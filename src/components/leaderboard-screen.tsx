@@ -5,6 +5,7 @@ import { siteNow } from "@/lib/clock";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/en";
 import { formatPercent } from "@/lib/format";
+import { realNumbersOnly } from "@/lib/real-numbers";
 import { DEFAULT_MIN_CALLS, rankForecasters, skillWeightedConsensus, type LeaderboardRow } from "@/lib/leaderboard";
 import { crowdNow, isOpen, questionState } from "@/lib/question";
 import { MIN_CELL, regions, regionSlug, type Region } from "@/lib/regions";
@@ -49,7 +50,7 @@ export function LeaderboardScreen({ locale, t, scope }: { locale: Locale; t: Dic
   const tab = scope.kind === "region" ? "province" : scope.kind;
   const pct = (v: number) => formatPercent(v, locale);
   const regionOpen = scope.kind === "region" && rows.length >= MIN_CELL;
-  const showBoard = scope.kind === "canada" || regionOpen;
+  const showBoard = (scope.kind === "canada" && rows.length > 0) || regionOpen;
   const podium = showBoard ? rows.slice(0, 3) : [];
   const sharpest = scope.kind === "canada" ? sharpestLines(canada, locale) : [];
 
@@ -70,7 +71,7 @@ export function LeaderboardScreen({ locale, t, scope }: { locale: Locale; t: Dic
       <header className="grid gap-3">
         <h1 className="m-0 font-display text-headline font-bold tracking-tight text-balance sm:text-display">{l.title}</h1>
         <p className="m-0 max-w-[60ch] text-body-lg text-ink-2">{l.subtitle}</p>
-        <p className="m-0 text-caption text-ink-2">{l.sampleNote}</p>
+        {!realNumbersOnly() && <p className="m-0 text-caption text-ink-2">{l.sampleNote}</p>}
       </header>
 
       <div className="grid gap-3">
@@ -85,6 +86,16 @@ export function LeaderboardScreen({ locale, t, scope }: { locale: Locale; t: Dic
           action={
             <Link href={`/${locale}/leaderboard`} className="rounded-control bg-ink px-4 py-2 text-body-sm font-bold text-paper hover:opacity-90">
               {l.emptyAction}
+            </Link>
+          }
+        />
+      ) : !showBoard && scope.kind === "canada" ? (
+        <EmptyState
+          title={l.openingTitle}
+          body={l.openingBody}
+          action={
+            <Link href={`/${locale}/board`} className="rounded-control bg-ink px-4 py-2 text-body-sm font-bold text-paper hover:opacity-90">
+              {t.question.makeYourCall}
             </Link>
           }
         />

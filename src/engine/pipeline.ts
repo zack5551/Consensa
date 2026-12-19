@@ -204,6 +204,26 @@ export function likedQuestions(items: readonly QueueItem[], max = 12): string[] 
  * common reasons first, each once, worded for the writer. Every run reads it fresh, so the lessons follow what the
  * engine gets wrong now, and a mistake it stops making drops off by itself. The approval rule doesn't change.
  */
+/**
+ * Desks that have been turning tries into live questions (zack, 2026-12-19: more questions for the same money). A desk
+ * whose drafts from the last few days went live at least `rate` of the time, over at least `min` drafts, gets one more
+ * share of the run. The run's total tries (ENGINE_MAX_DRAFTS) and the monthly cap don't change, so the cost doesn't
+ * either: tries simply move toward the desks that are landing questions. Live means approved or published, by the
+ * editor or the automatic approver.
+ */
+export function provenDesks(items: readonly QueueItem[], now: Date, days = 3, min = 4, rate = 0.4): Set<string> {
+  const since = now.getTime() - days * 86_400_000;
+  const tally = new Map<string, { drafts: number; live: number }>();
+  for (const item of items) {
+    if (!item.desk || Date.parse(item.createdAt) < since) continue;
+    const t = tally.get(item.desk) ?? { drafts: 0, live: 0 };
+    t.drafts++;
+    if (item.status === "published" || item.status === "approved") t.live++;
+    tally.set(item.desk, t);
+  }
+  return new Set([...tally].filter(([, t]) => t.drafts >= min && t.live / t.drafts >= rate).map(([desk]) => desk));
+}
+
 export function heldLessons(items: readonly QueueItem[], now: Date, max = 6, days = 3): string[] {
   const since = now.getTime() - days * 86_400_000;
   const counts = new Map<string, { n: number; text: string }>();
@@ -381,7 +401,9 @@ export async function runCycle(deps: CycleDeps): Promise<CycleReport> {
   const open = new Map<Draft["category"], number>();
   for (const i of items) if (i.status === "published" && Date.parse(i.draft.closesAt) > now.getTime()) open.set(i.draft.category, (open.get(i.draft.category) ?? 0) + 1);
   const thin = (d: Desk) => d.categories.some((c) => (open.get(c) ?? 0) < cfg.thinBelow);
-  const shareOf = (d: Desk) => (d.share ?? 1) + (thin(d) ? 1 : 0);
+  // A desk that has been landing live questions lately gets one more share of the same 24 tries (see provenDesks).
+  const proven = provenDesks(items, now);
+  const shareOf = (d: Desk) => (d.share ?? 1) + (thin(d) ? 1 : 0) + (proven.has(d.id) ? 1 : 0);
   const plan = planDesks(candidates, backlog, desks, cfg.calendarPerDesk);
   const existing = await store.comparables();
   const known = existing.map((c) => c.question.en);

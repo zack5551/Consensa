@@ -25,11 +25,13 @@ const deskName = (id: string) => DESKS.find((d) => d.id === id)?.name ?? id;
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
 /**
- * What one writer call costs on average, with its risk check, rounded up so the budget errs on the safe side: a
- * draft is about 4-6 US cents, a decline 2-3, a check about 3 (see docs/engine/README.md). The monthly budget counts
- * writer calls at this price; the real bill is on console.anthropic.com.
+ * What one writer call really costs, its risk check and any rewrite included, rounded up so the budget errs on the
+ * safe side. Measured 2026-12-18: one full run (24 writer tries, writer and checker both on Opus) billed US$2.54,
+ * about 10.6 cents a try. The old 8-cent figure counted the writer only, so the monthly cap ran past the real bill
+ * and the credit could run out before the cap stopped the engine. The monthly budget counts writer calls at this
+ * price; the real bill is on console.anthropic.com. Re-measure if the models or the number of tries change.
  */
-export const COST_PER_CALL = 0.08;
+export const COST_PER_CALL = 0.11;
 
 export function estimateCost(usage: CycleReport["usage"]): number {
   return (usage.inputTokens * PRICE.input + usage.outputTokens * PRICE.output + usage.cacheReadTokens * PRICE.cacheRead) / 1_000_000;

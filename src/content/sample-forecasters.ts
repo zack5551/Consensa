@@ -4,6 +4,7 @@ import type { Region } from "@/lib/regions";
 import { isOpen, questionState } from "@/lib/question";
 import { sampleQuestions } from "./sample-questions";
 import { siteNow } from "@/lib/clock";
+import { realNumbersOnly } from "@/lib/real-numbers";
 import { sampleResults, type Result } from "./sample-results";
 
 /**
@@ -125,7 +126,11 @@ function generate(): ForecasterRecord[] {
   return [me, ...generated];
 }
 
-export const sampleForecasters: readonly ForecasterRecord[] = generate();
+/** Real numbers only (zack, 2026-12-19): no made-up forecasters on the live site. Boards stay empty until real records exist. */
+export const sampleForecasters: readonly ForecasterRecord[] = realNumbersOnly() ? [] : generate();
+
+/** "You" with no scored calls yet: the record screen shows its empty state instead of a made-up person's record. */
+export const EMPTY_ME: ForecasterRecord = { handle: SAMPLE_ME, displayName: "", region: "ON", joinedAt: "2026-11-01", calls: [] };
 
 export function getForecaster(handle: string): ForecasterRecord | undefined {
   return sampleForecasters.find((f) => f.handle === handle);

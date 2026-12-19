@@ -7,7 +7,7 @@ import { askedByLabel } from "@/lib/asked-by";
 import { AskedByLabel } from "@/components/asked-by-label";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { CrowdBar } from "@/components/crowd-bar";
+import { CrowdBar, NoCrowdBar } from "@/components/crowd-bar";
 import { ProvinceSplit } from "@/components/province-split";
 import { SportsNotice } from "@/components/sports-notice";
 import { Wordmark } from "@/components/wordmark";
@@ -18,7 +18,7 @@ import { withLiveQuestion } from "@/lib/live";
 import { isLocale, locales, type Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { formatPercent, formatCallCount } from "@/lib/format";
-import { crowdNow, isOpen, questionState } from "@/lib/question";
+import { crowdNow, hasCrowd, isOpen, questionState } from "@/lib/question";
 import { provinceSummary } from "@/lib/province-summary";
 
 type Params = Promise<{ locale: string; slug: string }>;
@@ -60,6 +60,8 @@ export default async function EmbedPage({ params }: { params: Params }) {
       <AskedByLabel label={q.askedBy && askedByLabel(q.askedBy, t.question.askedBy)} />
       <h1 className="m-0 font-display text-title-sm font-bold leading-snug text-balance">{q.question[locale]}</h1>
       {state === "cancelled" && <p className="m-0 text-body-sm text-ink-2">{t.share.cardCancelled}</p>}
+      {hasCrowd(q) ? (
+        <>
       <p className="m-0 flex flex-wrap items-baseline gap-x-2">
         <span className="text-body-sm font-bold text-canada">{open ? t.question.canadaSays : t.question.canadaSaid}</span>
         <span className="font-display text-headline font-semibold tabular text-side-a-text">{pct(yes)}</span>
@@ -76,9 +78,13 @@ export default async function EmbedPage({ params }: { params: Params }) {
         names={t.province.names}
         format={pct}
       />
+        </>
+      ) : (
+        <NoCrowdBar label={open ? t.question.firstCall : t.question.noCrowd} />
+      )}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-caption text-ink-2">
-          {formatCallCount(q, locale)} {t.question.forecasters}
+          {hasCrowd(q) && q.forecasters > 0 ? `${formatCallCount(q, locale)} ${t.question.forecasters}` : null}
         </span>
         <a href={href} target="_blank" rel="noopener" className="rounded-control bg-ink px-3 py-2 text-body-sm font-bold text-paper hover:opacity-90">
           {open ? t.embed.cta : t.embed.closed} ↗

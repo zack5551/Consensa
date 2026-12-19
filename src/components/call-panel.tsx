@@ -197,7 +197,7 @@ export function CallPanel({ slug, crowd, locale, t, canadaSays, sides, calls, fe
           {t.closedTitle}
         </h2>
         <p className="mt-1 text-body-sm text-ink-2">{fill(t.closedBody, { date: closedOn })}</p>
-        <ClosedResult stored={stored} crowd={crowd} state={shownState} outcome={outcome} scored={scored} t={t} canadaSays={canadaSays} pct={pct} locale={locale} calledItShare={calledItShare} />
+        <ClosedResult stored={stored} crowd={crowd} crowdShown={crowdShown} state={shownState} outcome={outcome} scored={scored} t={t} canadaSays={canadaSays} pct={pct} locale={locale} calledItShare={calledItShare} />
       </section>
     );
   }
@@ -413,6 +413,7 @@ function ResultBars({ crowd, chosen, sides, summary, pct }: { crowd: number | nu
 function ClosedResult({
   stored,
   crowd,
+  crowdShown,
   state,
   outcome,
   scored,
@@ -424,6 +425,8 @@ function ClosedResult({
 }: {
   stored: number | null;
   crowd: number;
+  /** False when the question has no real crowd number: Canada's figure reads "—" and there is no crowd score to compare. */
+  crowdShown: boolean;
   state: QuestionState;
   outcome?: QuestionOutcome;
   scored: boolean;
@@ -450,7 +453,7 @@ function ClosedResult({
       <dl className="m-0 grid grid-cols-2 gap-3">
         <div className="border-t-2 border-canada pt-2">
           <dt className="text-caption font-bold text-canada">{canadaSays}</dt>
-          <dd className="m-0 font-display text-title font-bold tabular">{pct(crowd)}</dd>
+          <dd className="m-0 font-display text-title font-bold tabular">{crowdShown ? pct(crowd) : "—"}</dd>
         </div>
         <div className="border-t-2 border-ink pt-2">
           <dt className="text-caption font-bold text-ink-2">{t.you}</dt>
@@ -463,9 +466,9 @@ function ClosedResult({
         {resolved && stored !== null && scored && (
           <>
             <p className="m-0 mt-1 text-ink-2 tabular">{fill(t.score, { score: formatBrier(brierScore(stored / 100, outcome === "yes" ? 1 : 0), locale) })}</p>
-            <p className="m-0 mt-1 text-ink-2 tabular">
+            {crowdShown && <p className="m-0 mt-1 text-ink-2 tabular">
               {fill(t.vsCrowd[versusCrowd(stored, crowd, outcome === "yes" ? 1 : 0)], { crowd: formatBrier(brierScore(crowd / 100, outcome === "yes" ? 1 : 0), locale) })}
-            </p>
+            </p>}
           </>
         )}
         {state === "closed" && stored !== null && <p className="m-0 mt-1 text-ink-2">{t.waiting}</p>}

@@ -23,6 +23,8 @@ export type BoardRow = {
   forecasters: number;
   /** Under 50 live calls: show "<50" (see `publishedCallCount`). */
   fewCalls?: true;
+  /** No real crowd yet (real numbers only): the row invites the first calls instead of showing a percent. */
+  noCrowd?: true;
   closesAt: string;
   scored: boolean;
   /** The last two weeks of the crowd's chance, for the sparkline. */
@@ -49,6 +51,7 @@ export function toBoardRow(q: Question, now: Date, recentCalls = 0): BoardRow {
     day: crowdChange(q, 1),
     forecasters: q.forecasters,
     ...(q.fewCalls ? { fewCalls: true as const } : {}),
+    ...(q.noCrowd ? { noCrowd: true as const } : {}),
     closesAt: callsCloseAt(q),
     scored: q.scored,
     spark: q.history.slice(-14),
@@ -144,7 +147,7 @@ export const MOVER_MIN_POINTS = 3;
 /** Up to `n` open questions that moved most since yesterday, biggest first. Empty on a quiet day. */
 export function topMovers(rows: readonly BoardRow[], n = 3): BoardRow[] {
   return rows
-    .filter((r) => isOpen(r.state) && Math.abs(r.day) >= MOVER_MIN_POINTS)
+    .filter((r) => isOpen(r.state) && !r.noCrowd && Math.abs(r.day) >= MOVER_MIN_POINTS)
     .sort((a, b) => Math.abs(b.day) - Math.abs(a.day) || b.forecasters - a.forecasters)
     .slice(0, n);
 }

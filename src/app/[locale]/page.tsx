@@ -8,21 +8,22 @@ import type { Metadata } from "next";
 import { pageAlternates } from "@/lib/alternates";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CrowdBar } from "@/components/crowd-bar";
+import { CrowdBar, NoCrowdBar } from "@/components/crowd-bar";
 import { ProvinceSplit } from "@/components/province-split";
 import { ScreenView } from "@/components/screen-view";
 import { SinceLastVisit } from "@/components/since-last-visit";
 import { localeHref } from "@/components/shell/nav-items";
-import { sampleQuestions as sample, todaysFive } from "@/content/sample-questions";
+import { todaysFive } from "@/content/sample-questions";
 import { siteQuestions } from "@/lib/site-questions";
 import { siteNow } from "@/lib/clock";
 import { recentCallCounts, withLiveCrowd } from "@/lib/live";
+import { realNumbersOnly } from "@/lib/real-numbers";
 import { isLocale, type Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { formatCount, formatPercent, formatShortDate, formatCallCount } from "@/lib/format";
 import { buildLandingStats } from "@/lib/landing-stats";
 import { localizedAnswered } from "@/lib/come-back";
-import { callsCloseAt, categories, crowdNow, crowdRecord, isOpen, questionState, scoreBadge } from "@/lib/question";
+import { callsCloseAt, categories, crowdNow, crowdRecord, hasCrowd, isOpen, questionState, scoreBadge } from "@/lib/question";
 import { provinceSummary } from "@/lib/province-summary";
 import { fill } from "@/lib/text";
 
@@ -54,10 +55,10 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
   const totalCalls = open.reduce((sum, q) => sum + q.forecasters, 0);
   const openByTopic = Object.fromEntries(categories.map((c) => [c, open.filter((q) => q.category === c).length])) as Record<(typeof categories)[number], number>;
 
-  // Same raw sample data as /methodology, so the two pages always agree.
-  const record = crowdRecord(sample);
+  // The same list as /methodology (real crowds laid on), so the two pages always agree.
+  const record = crowdRecord(sampleQuestions);
   const { stats, columns } = buildLandingStats({
-    calls: formatCount(totalCalls, locale),
+    calls: totalCalls > 0 ? formatCount(totalCalls, locale) : null,
     open: formatCount(open.length, locale),
     record,
     labels: l.stats,
@@ -113,30 +114,36 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
               {lead.question[locale]}
             </Link>
           </h2>
-          <div className="grid gap-3">
-            <p className="m-0 flex items-baseline gap-3">
-              <span className="font-display text-stat font-bold tabular text-side-a-text">{pct(leadYes)}</span>
-              <span className="grid text-body-sm text-ink-2">
-                <span className="font-bold text-canada">{t.question.canadaSays}</span>
-                {t.question.chance}
-              </span>
-              <span className="sr-only">{fill(l.showcaseSays, { value: pct(leadYes) })}</span>
-            </p>
-            <CrowdBar yes={leadYes} yesLabel={`${t.question.yes} ${pct(leadYes)}`} noLabel={`${t.question.no} ${pct(100 - leadYes)}`} />
-          </div>
-          <ProvinceSplit
-            relative
-            values={lead.provinces}
-            title={t.province.title}
-            summary={provinceSummary(lead, t.province, pct)}
-            hidden={lead.hiddenProvinces}
-            hiddenNote={t.province.hiddenNote}
-            short={t.province.short}
-            names={t.province.names}
-            format={pct}
-          />
+          {hasCrowd(lead) ? (
+            <>
+              <div className="grid gap-3">
+                <p className="m-0 flex items-baseline gap-3">
+                  <span className="font-display text-stat font-bold tabular text-side-a-text">{pct(leadYes)}</span>
+                  <span className="grid text-body-sm text-ink-2">
+                    <span className="font-bold text-canada">{t.question.canadaSays}</span>
+                    {t.question.chance}
+                  </span>
+                  <span className="sr-only">{fill(l.showcaseSays, { value: pct(leadYes) })}</span>
+                </p>
+                <CrowdBar yes={leadYes} yesLabel={`${t.question.yes} ${pct(leadYes)}`} noLabel={`${t.question.no} ${pct(100 - leadYes)}`} />
+              </div>
+              <ProvinceSplit
+                relative
+                values={lead.provinces}
+                title={t.province.title}
+                summary={provinceSummary(lead, t.province, pct)}
+                hidden={lead.hiddenProvinces}
+                hiddenNote={t.province.hiddenNote}
+                short={t.province.short}
+                names={t.province.names}
+                format={pct}
+              />
+            </>
+          ) : (
+            <NoCrowdBar label={t.question.firstCall} />
+          )}
           <p className="m-0 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4 text-body-sm text-ink-2">
-            <span className="tabular">{fill(l.showcaseCount, { n: formatCallCount(lead, locale) })}</span>
+            <span className="tabular">{hasCrowd(lead) ? fill(l.showcaseCount, { n: formatCallCount(lead, locale) }) : null}</span>
             <span className="font-semibold text-link underline underline-offset-4" aria-hidden="true">
               {l.showcaseOpen}
             </span>
@@ -154,7 +161,7 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
             </div>
           ))}
         </dl>
-        <p className="mt-4 mb-0 text-caption text-ink-2">{t.legal.sample}</p>
+        {!realNumbersOnly() && <p className="mt-4 mb-0 text-caption text-ink-2">{t.legal.sample}</p>}
       </section>
 
       {/* How it works: three numbered columns divided by hairlines. */}
@@ -239,13 +246,19 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
                     </p>
                   </div>
                   <div className="col-start-2 grid gap-2 sm:col-start-3">
-                    <p className="m-0 flex items-baseline gap-2 sm:justify-end">
-                      <span className="font-display text-headline font-bold leading-none tabular text-side-a-text">{pct(yes)}</span>
-                      <span className="text-body-sm text-ink-2">{t.question.chance}</span>
-                    </p>
-                    <span className="flex h-1.5 bg-side-b" aria-hidden="true">
-                      <span className="block h-full bg-side-a" style={{ width: `${yes}%` }} />
-                    </span>
+                    {hasCrowd(q) ? (
+                      <>
+                        <p className="m-0 flex items-baseline gap-2 sm:justify-end">
+                          <span className="font-display text-headline font-bold leading-none tabular text-side-a-text">{pct(yes)}</span>
+                          <span className="text-body-sm text-ink-2">{t.question.chance}</span>
+                        </p>
+                        <span className="flex h-1.5 bg-side-b" aria-hidden="true">
+                          <span className="block h-full bg-side-a" style={{ width: `${yes}%` }} />
+                        </span>
+                      </>
+                    ) : (
+                      <p className="m-0 text-body-sm font-semibold text-ink-2 sm:text-right">{t.question.firstCall}</p>
+                    )}
                   </div>
                 </li>
               );

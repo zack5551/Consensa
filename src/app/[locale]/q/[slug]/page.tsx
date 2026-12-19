@@ -29,7 +29,7 @@ import { liveSocialPolls, withLiveCrowd, withLiveQuestion } from "@/lib/live";
 import { isLocale, locales, type Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { formatEasternTime, formatLongDate, formatPercent, formatShortDate, formatCallCount } from "@/lib/format";
-import { callsCloseAt, crowdNow, crowdVerdict, eventStart, isOpen, nextUp, questionState, resolutionTitle, scoreBadge, sourceUrl, topicRecord, weekMove } from "@/lib/question";
+import { callsCloseAt, crowdNow, crowdVerdict, hasCrowd, eventStart, isOpen, nextUp, questionState, resolutionTitle, scoreBadge, sourceUrl, topicRecord, weekMove } from "@/lib/question";
 import { largestSwing } from "@/lib/swing";
 import { provinceSummary } from "@/lib/province-summary";
 import { askedByLabel } from "@/lib/asked-by";
@@ -81,6 +81,8 @@ export default async function QuestionPage({ params }: { params: Params }) {
   const t = getDictionary(locale);
   const state = questionState(q, siteNow());
   const yes = crowdNow(q);
+  // Real numbers only: before MIN_CROWD real calls there is no number, chart or split to show, only the invitation.
+  const crowd = hasCrowd(q);
   const pct = (v: number) => formatPercent(v, locale);
   const first = q.history[0] ?? yes;
   const swing = largestSwing(q.history);
@@ -177,6 +179,7 @@ export default async function QuestionPage({ params }: { params: Params }) {
       sides={{ yes: t.question.yes, no: t.question.no }}
       calls={q.forecasters}
       fewCalls={q.fewCalls}
+      crowdShown={crowd}
       closes={closes}
       state={state}
       startsAt={q.category === "sports" ? start : undefined}
@@ -287,17 +290,27 @@ export default async function QuestionPage({ params }: { params: Params }) {
               <span className="text-ink-2"> · {t.question.canadaSource}</span>
             </span>
             <span className="flex flex-wrap items-baseline gap-x-3">
-              <span className="font-display text-display-lg font-bold leading-none tabular text-side-a-text">{pct(yes)}</span>
-              <span className="text-body-lg text-ink-2">{t.question.chance}</span>
+              {crowd ? (
+                <>
+                  <span className="font-display text-display-lg font-bold leading-none tabular text-side-a-text">{pct(yes)}</span>
+                  <span className="text-body-lg text-ink-2">{t.question.chance}</span>
+                </>
+              ) : (
+                <span className="font-display text-title font-bold text-balance text-ink">{settled ? t.question.noCrowd : t.question.firstCall}</span>
+              )}
               {/* A cancelled game already says so in the badge, the score line and the note: no pill under its number. */}
               {result && result.outcome !== "cancelled" && (
                 <span className="ml-auto self-center rounded-full bg-ink px-3 py-1 text-body-sm font-bold text-paper">{fill(t.resolution.answerIs, { answer })}</span>
               )}
             </span>
           </p>
-          <CrowdBar yes={yes} yesLabel={`${t.question.yes} ${pct(yes)}`} noLabel={`${t.question.no} ${pct(100 - yes)}`} />
+          {crowd ? (
+            <CrowdBar yes={yes} yesLabel={`${t.question.yes} ${pct(yes)}`} noLabel={`${t.question.no} ${pct(100 - yes)}`} />
+          ) : (
+            <div className="h-3 rounded-full border border-dashed border-line-strong bg-sunken" aria-hidden="true" />
+          )}
           {/* On a phone the week's move takes its own line, so the separator never hangs at a line end. */}
-          <p className="m-0 flex flex-wrap items-center gap-x-2 gap-y-1 text-body-sm text-ink-2">
+          {crowd && <p className="m-0 flex flex-wrap items-center gap-x-2 gap-y-1 text-body-sm text-ink-2">
             <span className={`size-2 rounded-full ${settled ? "bg-ink-3" : "bg-canada"}`} aria-hidden="true" />
             <span>
               {formatCallCount(q, locale)} {t.question.forecasters}
@@ -317,7 +330,7 @@ export default async function QuestionPage({ params }: { params: Params }) {
                 </span>
               </>
             )}
-          </p>
+          </p>}
           {verdictText && <p className="m-0 max-w-[62ch] border-t border-line pt-3 text-body font-semibold">{verdictText}</p>}
         </section>
 
@@ -328,7 +341,7 @@ export default async function QuestionPage({ params }: { params: Params }) {
 
         <ShareBar t={t.share} text={shareText} url={shareUrl} links={shareLinks(shareText, shareUrl)} />
 
-        <section className="border-t border-line pt-5">
+        {crowd && <section className="border-t border-line pt-5">
           <ForecastChart
             history={q.history}
             events={q.events.map((e) => ({ dayIndex: e.dayIndex, label: e.label[locale] }))}
@@ -336,10 +349,10 @@ export default async function QuestionPage({ params }: { params: Params }) {
             format={pct}
             summary={chartSummary}
           />
-        </section>
+        </section>}
 
-        {/* The crowd, split two ways: ruled columns, not cards. */}
-        <div className="grid gap-8 md:grid-cols-2">
+        {/* The crowd, split two ways: ruled columns, not cards. Only once real calls stand behind it. */}
+        {crowd && <div className="grid gap-8 md:grid-cols-2">
           <section className="border-t-2 border-ink pt-4">
             <ProvinceSplit
               values={q.provinces}
@@ -366,7 +379,7 @@ export default async function QuestionPage({ params }: { params: Params }) {
               />
             </section>
           )}
-        </div>
+        </div>}
 
         {/* Why it moved: an upright, readable note with its sources as footnotes, not chips. */}
         {q.why && (
@@ -429,7 +442,13 @@ export default async function QuestionPage({ params }: { params: Params }) {
                   <Link href={`/${locale}/q/${o.slug}`} className="flex min-h-11 items-baseline justify-between gap-4 py-3 text-body hover:text-link">
                     <span className="min-w-0 font-semibold">{o.question[locale]}</span>
                     <span className="shrink-0 text-body-sm text-ink-2 tabular">
-                      {t.question.canadaSays} <span className="font-bold text-side-a-text">{pct(crowdNow(o))}</span>
+                      {hasCrowd(o) ? (
+                        <>
+                          {t.question.canadaSays} <span className="font-bold text-side-a-text">{pct(crowdNow(o))}</span>
+                        </>
+                      ) : (
+                        t.question.firstCallShort
+                      )}
                     </span>
                   </Link>
                 </li>

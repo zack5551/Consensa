@@ -128,6 +128,28 @@ export function summarize(rows: readonly CrowdRow[]): Map<string, LiveCrowd> {
 }
 
 /**
+ * A question with its made-up crowd taken off (real numbers only, zack 2026-12-19): no count, a flat even history,
+ * every region hidden, and none of the sample extras that describe a crowd that never existed (the "why it moved"
+ * story, the chart's event marks, sample social polls). Counts read "<50", as for any small live crowd. `noCrowd` tells every page to invite the first calls instead
+ * of showing a percent. Real calls replace all of this through `applyLive` once MIN_CROWD people have called.
+ */
+export function withoutSample<T extends Question>(q: T): T {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- dropped on purpose: sample language split and "why it moved"
+  const { languages: _languages, why: _why, ...rest } = q;
+  return {
+    ...rest,
+    forecasters: 0,
+    fewCalls: true,
+    history: [50, 50],
+    provinces: Object.fromEntries(provinces.map((p) => [p, 50])) as Record<Province, number>,
+    hiddenProvinces: [...provinces],
+    events: [],
+    socialPolls: q.socialPolls?.filter((p) => !p.sample),
+    noCrowd: true,
+  } as unknown as T;
+}
+
+/**
  * The question with Canada's number, forecaster count and splits from real calls, never mixed with sample numbers.
  * The history becomes a flat line at today's real number; it fills in as daily history is kept. A region with
  * fewer than MIN_CROWD calls is hidden (its tile reads "—"), and the language split shows only when both
@@ -140,14 +162,16 @@ export function applyLive<T extends Question>(q: T, live: LiveCrowd | undefined)
   const hiddenProvinces = provinces.filter((p) => real[p] === undefined);
   const en = live.languages?.en;
   const fr = live.languages?.fr;
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a real crowd replaces the no-crowd mark
+  const { noCrowd: _noCrowd, ...rest } = q;
   return {
-    ...q,
+    ...rest,
     ...publishedCallCount(live.n),
     history: [live.mean, live.mean],
     provinces: shown,
     hiddenProvinces,
     languages: en !== undefined && fr !== undefined ? { en, fr } : undefined,
-  };
+  } as T;
 }
 
 /**
