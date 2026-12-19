@@ -6,7 +6,7 @@
  */
 import { takeBotCheck, warmBotCheck } from "@/lib/bot-check-client";
 import { accountsEnabled } from "@/lib/supabase/env";
-import { addDay, dayStreak, torontoDay } from "@/lib/day-streak";
+import { addDay, torontoDay, weekStreak } from "@/lib/day-streak";
 
 const PREFIX = "consensa:call:";
 const EVENT = "consensa:calls";
@@ -80,9 +80,9 @@ function readCallDays(): string[] {
   }
 }
 
-/** Days in a row this browser made a call, ending today or yesterday. */
-export function readDayStreak(): number {
-  return dayStreak(readCallDays(), torontoDay());
+/** Weeks in a row this browser made at least one call, ending this week or last week. */
+export function readWeekStreak(): number {
+  return weekStreak(readCallDays(), torontoDay());
 }
 
 /** Re-render when a call is saved in this tab or another one. */

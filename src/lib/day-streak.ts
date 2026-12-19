@@ -38,3 +38,33 @@ export function dayStreak(days: readonly string[], today: string): number {
   }
   return n;
 }
+
+/** The Monday that starts `day`'s week, as YYYY-MM-DD (weeks run Monday to Sunday, as in Canada's calendars). */
+export function weekOf(day: string): string {
+  const d = new Date(`${day}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
+  return d.toISOString().slice(0, 10);
+}
+
+function previousWeek(monday: string): string {
+  const d = new Date(`${monday}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() - 7);
+  return d.toISOString().slice(0, 10);
+}
+
+/**
+ * Weeks in a row with at least one call, ending this week. A run whose last call was last week still counts (there
+ * are days left to keep it going); an older one is over. Weekly on purpose: one call a week keeps it, so it rewards
+ * coming back without pushing anyone to play every day. It has no value and unlocks nothing.
+ */
+export function weekStreak(days: readonly string[], today: string): number {
+  const weeks = new Set(days.map(weekOf));
+  let week = weekOf(today);
+  if (!weeks.has(week)) week = previousWeek(week);
+  let n = 0;
+  while (weeks.has(week)) {
+    n += 1;
+    week = previousWeek(week);
+  }
+  return n;
+}

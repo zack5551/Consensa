@@ -21,12 +21,27 @@ test("the lead card shows the province split", async ({ page }) => {
 test("making a call counts toward today's progress and shows on the card", async ({ page }) => {
   await page.goto("/en/today");
   await expect(page.getByText("0 of 5 called today")).toBeVisible();
-  await expect(page.getByText("Start a streak today")).toBeVisible();
+  await expect(page.getByText("Start a weekly streak")).toBeVisible();
   await page.getByRole("link", { name: /Bank of Canada/ }).click();
   await page.getByRole("button", { name: "Yes", exact: true }).first().click();
   await page.getByRole("button", { name: "Save my call" }).first().click();
   await page.goto("/en/today");
   await expect(page.getByText("1 of 5 called today")).toBeVisible();
   await expect(page.getByText("Your call: 75%")).toBeVisible();
-  await expect(page.getByText("1-day streak")).toBeVisible();
+  await expect(page.getByText("1 week in a row")).toBeVisible();
 });
+
+for (const [locale, button, line] of [
+  ["en", "Share my five", /I sided with Canada on \d of 5\. Where do you land\?/],
+  ["fr", "Partager mes cinq", /Du même côté que le Canada pour \d sur 5\. Et vous\?/],
+] as const) {
+  test(`/${locale}/today offers a share line once all five are called`, async ({ page }) => {
+    await page.goto(`/${locale}/today`);
+    await expect(page.getByRole("button", { name: button })).toHaveCount(0);
+    const hrefs = await page.locator("main a[href*='/q/']").evaluateAll((as) => [...new Set(as.map((a) => a.getAttribute("href")!.split("/q/")[1]!))].slice(0, 5));
+    await page.evaluate((slugs) => slugs.forEach((s) => localStorage.setItem(`consensa:call:${s}`, "75")), hrefs);
+    await page.reload();
+    await expect(page.getByRole("button", { name: button })).toBeVisible();
+    await expect(page.getByText(line)).toBeVisible();
+  });
+}
