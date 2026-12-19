@@ -16,6 +16,7 @@ import { localeHref } from "@/components/shell/nav-items";
 import { todaysFive } from "@/content/sample-questions";
 import { siteQuestions } from "@/lib/site-questions";
 import { siteNow } from "@/lib/clock";
+import { DayMove } from "@/components/day-move";
 import { recentCallCounts, withLiveCrowd } from "@/lib/live";
 import { realNumbersOnly } from "@/lib/real-numbers";
 import { isLocale, type Locale } from "@/i18n/config";
@@ -23,7 +24,7 @@ import { getDictionary } from "@/i18n/get-dictionary";
 import { formatCount, formatPercent, formatShortDate, formatCallCount } from "@/lib/format";
 import { buildLandingStats } from "@/lib/landing-stats";
 import { localizedAnswered } from "@/lib/come-back";
-import { callsCloseAt, categories, crowdNow, crowdRecord, hasCrowd, isOpen, questionState, scoreBadge } from "@/lib/question";
+import { callsCloseAt, categories, crowdChange, crowdNow, crowdRecord, hasCrowd, isOpen, questionState, scoreBadge } from "@/lib/question";
 import { provinceSummary } from "@/lib/province-summary";
 import { fill } from "@/lib/text";
 
@@ -245,6 +246,7 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
                           <span>
                             {formatCallCount(q, locale)} {t.question.forecasters}
                           </span>
+                          <DayMove n={crowdChange(q, 1)} open t={t.board} />
                         </>
                       )}
                     </p>

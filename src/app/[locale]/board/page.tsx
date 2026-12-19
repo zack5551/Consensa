@@ -13,6 +13,9 @@ import { ScreenView } from "@/components/screen-view";
 import { Icon } from "@/components/shell/icons";
 import { siteQuestions } from "@/lib/site-questions";
 import { siteNow } from "@/lib/clock";
+import { NumbersAsOf } from "@/components/day-move";
+import { formatEasternTime } from "@/lib/format";
+import { fill } from "@/lib/text";
 import { recentCallCounts, withLiveCrowd } from "@/lib/live";
 import { upcomingEvents } from "@/lib/heat";
 import { EventStrip } from "@/components/event-strip";
@@ -47,6 +50,7 @@ export default async function BoardPage({ params }: { params: Promise<{ locale: 
         <div className="grid gap-3">
           <h1 className="m-0 font-display text-headline font-bold tracking-tight text-balance sm:text-display">{t.board.title}</h1>
           <p className="m-0 max-w-[60ch] text-body-lg text-ink-2">{t.board.subtitle}</p>
+          <NumbersAsOf label={fill(t.board.asOf, { time: formatEasternTime(siteNow().toISOString(), locale) })} />
         </div>
         <div className="flex flex-wrap gap-2">
           <Link href={`/${locale}/browse`} className="inline-flex min-h-10 items-center rounded-control border border-line px-3 py-2 text-body-sm font-semibold hover:bg-sunken">
