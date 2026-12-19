@@ -6,6 +6,7 @@
  */
 import { takeBotCheck, warmBotCheck } from "@/lib/bot-check-client";
 import { accountsEnabled } from "@/lib/supabase/env";
+import { addDay, dayStreak, torontoDay } from "@/lib/day-streak";
 
 const PREFIX = "consensa:call:";
 const EVENT = "consensa:calls";
@@ -35,6 +36,7 @@ export function readCall(slug: string): number | null {
 
 export function saveCall(slug: string, value: number): void {
   storeCall(slug, value);
+  recordCallDay();
   if (accountsEnabled) pushCall(slug, value);
 }
 
@@ -56,6 +58,31 @@ export function readAllCalls(slugs: readonly string[]): Record<string, number> {
     if (v !== null) out[slug] = v;
   }
   return out;
+}
+
+const DAYS_KEY = "consensa:call-days";
+
+/** Marks today (Toronto) as a day with a call, for the Today streak. Only calls made here count, not ones pulled from an account. */
+function recordCallDay(): void {
+  try {
+    window.localStorage.setItem(DAYS_KEY, JSON.stringify(addDay(readCallDays(), torontoDay())));
+  } catch {
+    /* storage blocked: no streak */
+  }
+}
+
+function readCallDays(): string[] {
+  try {
+    const parsed: unknown = JSON.parse(window.localStorage.getItem(DAYS_KEY) ?? "[]");
+    return Array.isArray(parsed) ? parsed.filter((d): d is string => typeof d === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+/** Days in a row this browser made a call, ending today or yesterday. */
+export function readDayStreak(): number {
+  return dayStreak(readCallDays(), torontoDay());
 }
 
 /** Re-render when a call is saved in this tab or another one. */

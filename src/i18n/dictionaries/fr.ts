@@ -319,6 +319,8 @@ const fr = {
     tagline: "Ce que le Canada prévoit.",
     lead: "Question vedette",
     streak: "Série de {n} jours",
+    streakOne: "Série de 1 jour",
+    streakNone: "Lancez une série aujourd’hui",
     streakHint: "Une prévision par jour suffit pour la garder.",
     progress: "{n} sur {total} faites aujourd’hui",
     progressDone: "Les cinq sont faites. À demain.",

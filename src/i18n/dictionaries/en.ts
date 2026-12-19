@@ -317,6 +317,8 @@ const en = {
     tagline: "What Canada thinks happens next.",
     lead: "Lead question",
     streak: "{n}-day streak",
+    streakOne: "1-day streak",
+    streakNone: "Start a streak today",
     streakHint: "Make one call a day to keep it going.",
     progress: "{n} of {total} called today",
     progressDone: "All five called. See you tomorrow.",
