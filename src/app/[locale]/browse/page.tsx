@@ -7,7 +7,7 @@ import type { Metadata } from "next";
 import { pageAlternates } from "@/lib/alternates";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CrowdBar } from "@/components/crowd-bar";
+import { CrowdBar, NoCrowdBar } from "@/components/crowd-bar";
 import { ScreenView } from "@/components/screen-view";
 import { Icon } from "@/components/shell/icons";
 import { siteQuestions } from "@/lib/site-questions";
@@ -15,7 +15,8 @@ import { siteNow } from "@/lib/clock";
 import { isLocale, type Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { formatCount, formatPercent } from "@/lib/format";
-import { categories, crowdNow, isOpen, questionState } from "@/lib/question";
+import { categories, crowdNow, hasCrowd, isOpen, questionState } from "@/lib/question";
+import { withLiveCrowd } from "@/lib/live";
 import { fill } from "@/lib/text";
 
 /** Open, closed and settled states follow the real clock, so the page is rebuilt every few minutes. */
@@ -35,7 +36,7 @@ export default async function BrowsePage({ params }: { params: Promise<{ locale:
   const t = getDictionary(locale);
   const pct = (v: number) => formatPercent(v, locale);
 
-  const all = await siteQuestions();
+  const all = await withLiveCrowd(await siteQuestions());
   const topics = categories.map((c) => {
     const inTopic = all.filter((q) => q.category === c);
     const open = inTopic.filter((q) => isOpen(questionState(q, siteNow())));
@@ -65,16 +66,20 @@ export default async function BrowsePage({ params }: { params: Promise<{ locale:
             </div>
             {lead ? (
               <div className="grid gap-2">
-                <p className="m-0 text-caption font-semibold uppercase tracking-wide text-ink-2">{t.browse.mostCalled}</p>
+                <p className="m-0 text-caption font-semibold uppercase tracking-wide text-ink-2">{hasCrowd(lead) ? t.browse.mostCalled : t.browse.openNow}</p>
                 <p className="m-0 font-display text-body font-bold leading-snug text-balance">{lead.question[locale]}</p>
-                <CrowdBar yes={crowdNow(lead)} yesLabel={`${t.question.yes} ${pct(crowdNow(lead))}`} noLabel={`${t.question.no} ${pct(100 - crowdNow(lead))}`} />
+                {hasCrowd(lead) ? (
+                  <CrowdBar yes={crowdNow(lead)} yesLabel={`${t.question.yes} ${pct(crowdNow(lead))}`} noLabel={`${t.question.no} ${pct(100 - crowdNow(lead))}`} />
+                ) : (
+                  <NoCrowdBar label={t.question.firstCall} />
+                )}
               </div>
             ) : (
               <p className="m-0 text-body-sm text-ink-2">{t.browse.noneOpen}</p>
             )}
             <p className="m-0 flex gap-3 text-caption text-ink-2 tabular">
               <span className="font-semibold text-ink">{open === 1 ? t.browse.openCountOne : fill(t.browse.openCount, { n: formatCount(open, locale) })}</span>
-              <span>{fill(t.browse.calls, { n: formatCount(calls, locale) })}</span>
+              {calls > 0 && <span>{fill(t.browse.calls, { n: formatCount(calls, locale) })}</span>}
             </p>
           </li>
         ))}

@@ -59,6 +59,11 @@ export const questionSchema = z.object({
    * "<50" instead of a count, so an exact small count never leaves the server (AEGIS). See `publishedCallCount`.
    */
   fewCalls: z.literal(true).optional(),
+  /**
+   * Real numbers only (zack, 2026-12-19): fewer than MIN_CROWD real calls, so there is no crowd number to show.
+   * Pages invite the first calls instead of showing a percent. See `withoutSample` and `src/lib/real-numbers.ts`.
+   */
+  noCrowd: z.literal(true).optional(),
   /** Daily crowd probability (percent), oldest first. The last value is "now". */
   history: z.array(percent).min(2),
   provinces: z.record(z.enum(provinces), percent),
@@ -120,6 +125,11 @@ export function callsCloseAt(q: Pick<Question, "closesAt" | "startsAt" | "catego
 /** True once the game or event has started (`start` from `eventStart`): from then on, no new call is offered. */
 export function hasStarted(start: string | undefined, now: Date): boolean {
   return start !== undefined && Date.parse(start) <= now.getTime();
+}
+
+/** True when real calls stand behind the crowd number (always true for the made-up samples in local work). */
+export function hasCrowd(q: Pick<Question, "noCrowd">): boolean {
+  return q.noCrowd !== true;
 }
 
 export function crowdNow(q: Question): number {
@@ -201,7 +211,7 @@ export function weekMove(q: Question): { direction: "up" | "down" | "flat"; poin
 /** The crowd's chance when calls closed, scored against the result. Null until a non-disputed yes or no exists: a cancelled question is never scored. */
 export function crowdBrier(q: Question): number | null {
   const r = q.resolution.result;
-  if (!r || r.disputed || r.outcome === "cancelled" || !q.scored) return null;
+  if (!r || r.disputed || r.outcome === "cancelled" || !q.scored || !hasCrowd(q)) return null;
   const p = crowdNow(q) / 100;
   return (p - (r.outcome === "yes" ? 1 : 0)) ** 2;
 }

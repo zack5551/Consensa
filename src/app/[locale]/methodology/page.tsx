@@ -14,6 +14,7 @@ import { getDictionary } from "@/i18n/get-dictionary";
 import { formatBrier, formatPercent } from "@/lib/format";
 import { vpnShareLast30Days } from "@/lib/live";
 import { crowdRecord } from "@/lib/question";
+import { realNumbersOnly } from "@/lib/real-numbers";
 import { brierScore } from "@/lib/scoring";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
@@ -183,7 +184,7 @@ export default async function MethodologyPage({ params }: { params: Promise<{ lo
               </div>
             ))}
           </dl>
-          <p className="m-0 text-caption text-ink-2">{t.legal.sample}</p>
+          {!realNumbersOnly() && <p className="m-0 text-caption text-ink-2">{t.legal.sample}</p>}
           {vpnShare !== null && (
             <>
               <p className="m-0">{m.record.vpnShare.replace("{value}", formatPercent(vpnShare, locale))}</p>

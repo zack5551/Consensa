@@ -3,6 +3,8 @@ import { isOpen, outcomes, questionSchema, questionState, type Question } from "
 import { sameSubject } from "@/lib/same-subject";
 import { z } from "zod";
 import { FIXED_TEST_NOW, siteNow } from "@/lib/clock";
+import { withoutSample } from "@/lib/live-crowd";
+import { realNumbersOnly } from "@/lib/real-numbers";
 import liveQuestions from "./live-questions.json";
 import liveResults from "./live-results.json";
 import { moreSampleQuestions } from "./more-questions";
@@ -321,7 +323,14 @@ function withResult(q: Question): Question {
   const r = results.get(q.slug);
   return r ? { ...q, resolution: { ...q.resolution, result: { outcome: r.outcome, publishedAt: r.publishedAt, disputed: r.disputed } } } : q;
 }
-const samples: Question[] = raw.map((q) => withResult(questionSchema.parse(q)));
+/**
+ * The hand-written questions. On the live site (real numbers only) their made-up crowds come off, so every number
+ * a visitor sees comes from real calls; real calls are laid back on by `withLiveCrowd` at request time.
+ */
+const samples: Question[] = raw.map((q) => {
+  const parsed = withResult(questionSchema.parse(q));
+  return realNumbersOnly() ? withoutSample(parsed) : parsed;
+});
 /** Engine questions from raw rows: valid ones only, never one that reuses a slug in `taken`. */
 export function liveQuestionsFrom(rows: readonly unknown[], taken: ReadonlySet<string>, shown: readonly Pick<Question, "question">[] = []): Question[] {
   const kept: Question[] = [];
@@ -331,7 +340,8 @@ export function liveQuestionsFrom(rows: readonly unknown[], taken: ReadonlySet<s
     // A twin of a question already on the site (same subject, same month) stays off the board.
     const en = parsed.data.question.en;
     if ([...shown, ...kept].some((s) => sameSubject(en, s.question.en))) continue;
-    kept.push(withResult(parsed.data));
+    // Engine questions start with no crowd; on the live site that is said plainly instead of an even 50%.
+    kept.push(realNumbersOnly() && parsed.data.forecasters === 0 && !parsed.data.fewCalls ? withoutSample(withResult(parsed.data)) : withResult(parsed.data));
   }
   return kept;
 }

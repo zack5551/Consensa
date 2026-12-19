@@ -10,7 +10,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AdSlot } from "@/components/ad-slot";
 import { ProvinceSplit } from "@/components/province-split";
-import { CrowdBar } from "@/components/crowd-bar";
+import { CrowdBar, NoCrowdBar } from "@/components/crowd-bar";
 import { Icon } from "@/components/shell/icons";
 import { StateBadge } from "@/components/state-badge";
 import { YourCallBadge } from "@/components/your-call-badge";
@@ -23,7 +23,7 @@ import { recentCallCounts, withLiveCrowd } from "@/lib/live";
 import { isLocale, type Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { formatDayHeading, formatPercent, formatShortDate, formatCallCount } from "@/lib/format";
-import { callsCloseAt, crowdNow, questionState, scoreBadge } from "@/lib/question";
+import { callsCloseAt, crowdNow, hasCrowd, questionState, scoreBadge } from "@/lib/question";
 import { provinceSummary } from "@/lib/province-summary";
 import { fill } from "@/lib/text";
 
@@ -100,27 +100,33 @@ export default async function TodayPage({ params }: { params: Promise<{ locale: 
             {lead.question[locale]}
           </Link>
         </h2>
-        <div className="grid gap-3">
-          <p className="m-0 flex items-baseline gap-3">
-            <span className="font-display text-stat font-bold tabular text-side-a-text">{pct(leadYes)}</span>
-            <span className="grid text-body-sm text-ink-2">
-              <span className="font-bold text-canada">{t.question.canadaSays}</span>
-              {t.question.chance}
-            </span>
-          </p>
-          <CrowdBar yes={leadYes} yesLabel={`${t.question.yes} ${pct(leadYes)}`} noLabel={`${t.question.no} ${pct(100 - leadYes)}`} />
-        </div>
-        <ProvinceSplit
-          relative
-          values={lead.provinces}
-          title={t.province.title}
-          summary={provinceSummary(lead, t.province, pct)}
-          hidden={lead.hiddenProvinces}
-          hiddenNote={t.province.hiddenNote}
-          short={t.province.short}
-          names={t.province.names}
-          format={pct}
-        />
+        {hasCrowd(lead) ? (
+          <>
+            <div className="grid gap-3">
+              <p className="m-0 flex items-baseline gap-3">
+                <span className="font-display text-stat font-bold tabular text-side-a-text">{pct(leadYes)}</span>
+                <span className="grid text-body-sm text-ink-2">
+                  <span className="font-bold text-canada">{t.question.canadaSays}</span>
+                  {t.question.chance}
+                </span>
+              </p>
+              <CrowdBar yes={leadYes} yesLabel={`${t.question.yes} ${pct(leadYes)}`} noLabel={`${t.question.no} ${pct(100 - leadYes)}`} />
+            </div>
+            <ProvinceSplit
+              relative
+              values={lead.provinces}
+              title={t.province.title}
+              summary={provinceSummary(lead, t.province, pct)}
+              hidden={lead.hiddenProvinces}
+              hiddenNote={t.province.hiddenNote}
+              short={t.province.short}
+              names={t.province.names}
+              format={pct}
+            />
+          </>
+        ) : (
+          <NoCrowdBar label={t.question.firstCall} />
+        )}
         <p className="m-0 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4 text-body-sm text-ink-2">
           <span className="inline-flex items-center gap-2 tabular">
             <span className="size-2 rounded-full bg-canada" aria-hidden="true" />
@@ -179,12 +185,16 @@ export default async function TodayPage({ params }: { params: Promise<{ locale: 
                     </span>
                   </p>
                 </div>
-                <p className="col-start-2 m-0 flex items-baseline gap-2 sm:col-start-3 sm:grid sm:justify-items-end sm:gap-0 sm:text-right">
-                  <span className={`font-display text-headline font-bold tabular ${yes < 50 ? "text-side-b-text" : "text-side-a-text"}`}>{pct(yes)}</span>
-                  <span className="text-caption text-ink-2">
-                    <span className="font-bold text-canada">{t.question.canadaSays}</span> {t.question.chance}
-                  </span>
-                </p>
+                {hasCrowd(q) ? (
+                  <p className="col-start-2 m-0 flex items-baseline gap-2 sm:col-start-3 sm:grid sm:justify-items-end sm:gap-0 sm:text-right">
+                    <span className={`font-display text-headline font-bold tabular ${yes < 50 ? "text-side-b-text" : "text-side-a-text"}`}>{pct(yes)}</span>
+                    <span className="text-caption text-ink-2">
+                      <span className="font-bold text-canada">{t.question.canadaSays}</span> {t.question.chance}
+                    </span>
+                  </p>
+                ) : (
+                  <p className="col-start-2 m-0 text-body-sm font-semibold text-ink-2 sm:col-start-3 sm:max-w-[12rem] sm:text-right">{t.question.firstCall}</p>
+                )}
               </article>
             </li>,
           ];

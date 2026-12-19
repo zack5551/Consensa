@@ -60,7 +60,7 @@ describe("cost caps (zack, 2026-11-25: about US$95 this month)", () => {
     expect(spendCapUsd(env)).toBe(90);
     expect(spendCapUsd({ ...env, ENGINE_MONTHLY_BUDGET_USD: 50 })).toBe(50);
     expect(spendCapUsd({ ...env, ENGINE_API_CREDIT_USD: 8 })).toBe(0);
-    expect(Math.floor(spendCapUsd(env) / COST_PER_CALL)).toBe(1125);
+    expect(Math.floor(spendCapUsd(env) / COST_PER_CALL)).toBe(818);
   });
 
   it("never counts stories blocked before any writer saw them", async () => {

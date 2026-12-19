@@ -18,11 +18,12 @@ import { sampleForecasters, SAMPLE_ME } from "@/content/sample-forecasters";
 import { siteQuestions } from "@/lib/site-questions";
 import { siteNow } from "@/lib/clock";
 import { sampleResults } from "@/content/sample-results";
+import { realNumbersOnly } from "@/lib/real-numbers";
 import { isLocale, locales, type Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { formatPercent } from "@/lib/format";
 import { rankForecasters } from "@/lib/leaderboard";
-import { crowdNow, isOpen, questionState } from "@/lib/question";
+import { crowdNow, hasCrowd, isOpen, questionState } from "@/lib/question";
 import { isPublishable, MIN_CELL, meanDistance, regionalAccuracy, regionFromSlug, regionGaps, regions, regionSlug, regionSlugs } from "@/lib/regions";
 import { brierScore } from "@/lib/scoring";
 import { formatBrier, formatOneDecimal } from "@/lib/score-format";
@@ -59,7 +60,7 @@ export default async function RegionPage({ params }: { params: Params }) {
   const pct = (v: number) => formatPercent(v, locale);
   const inName = p.inNames[region];
 
-  const openQuestions = (await siteQuestions()).filter((q) => isOpen(questionState(q, siteNow())));
+  const openQuestions = (await siteQuestions()).filter((q) => hasCrowd(q) && isOpen(questionState(q, siteNow())));
   const open = openQuestions.map((q) => ({ ...q, national: crowdNow(q) }));
   const gaps = regionGaps(open, region).slice(0, 5);
   const titles = new Map(openQuestions.map((q) => [q.slug, q.question[locale]]));
@@ -81,7 +82,7 @@ export default async function RegionPage({ params }: { params: Params }) {
           </Link>
           <h1 className="m-0 font-display text-headline font-extrabold tracking-tight">{p.headings[region]}</h1>
           <p className="m-0 max-w-[60ch] text-body text-ink-2">{fill(p.regionSubtitle, { in: inName })}</p>
-          <p className="m-0 text-caption text-ink-2">{t.legal.sample}</p>
+          {!realNumbersOnly() && <p className="m-0 text-caption text-ink-2">{t.legal.sample}</p>}
         </div>
         {firstGap ? (
           <Link href={`/${locale}/q/${firstGap.slug}`} className="rounded-control bg-ink px-4 py-2 text-body-sm font-bold text-paper hover:opacity-90">
@@ -122,6 +123,9 @@ export default async function RegionPage({ params }: { params: Params }) {
         <h2 id="region-results" className="m-0 text-title-sm font-bold">
           {fill(p.resultsTitle, { in: inName })}
         </h2>
+        {sampleResults.length === 0 ? (
+          <p className="m-0 rounded-card border border-dashed border-line-strong bg-surface p-4 text-body-sm text-ink-2">{p.accuracyEmpty}</p>
+        ) : (
         <div className="overflow-hidden rounded-card border border-line bg-surface">
           <table className="w-full border-collapse text-left text-body-sm">
             <thead className="bg-sunken text-caption text-ink-2">
@@ -148,6 +152,7 @@ export default async function RegionPage({ params }: { params: Params }) {
             </tbody>
           </table>
         </div>
+        )}
         <p className="m-0 text-caption text-ink-2">{fill(p.cellNote, { min: MIN_CELL })}</p>
       </section>
 
