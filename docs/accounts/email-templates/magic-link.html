@@ -8,6 +8,7 @@
   <p style="font-size:32px;font-weight:800;letter-spacing:6px;margin:0 0 24px">{{ .Token }}</p>
   <p style="margin:0 0 24px">Ou touchez ce lien : <a href="{{ .ConfirmationURL }}">me connecter à CANsensus</a></p>
   <p style="margin:0 0 8px;color:#4a5160;font-size:14px">L’un ou l’autre fonctionne une seule fois, pendant 15 minutes. Si vous n’avez rien demandé, ignorez ce courriel : personne ne peut se connecter sans ce code.</p>
+  <p style="margin:24px 0 0;color:#4a5160;font-size:12px">En vous connectant, vous acceptez nos <a href="{{ .SiteURL }}/fr/terms">conditions d’utilisation</a> et notre <a href="{{ .SiteURL }}/fr/disclaimer">avis de non-responsabilité</a>. CANsensus est gratuit, sans argent ni prix, et ses résultats ne sont ni un sondage scientifique ni un conseil.</p>
   <p style="margin:24px 0 0;color:#4a5160;font-size:12px">CANsensus · Gratuit · Sans argent · Sans prix à gagner · 18 ans et plus</p>
 {{ else }}
   <p style="font-size:20px;font-weight:700;margin:0 0 16px">Your sign-in code</p>
@@ -15,6 +16,7 @@
   <p style="font-size:32px;font-weight:800;letter-spacing:6px;margin:0 0 24px">{{ .Token }}</p>
   <p style="margin:0 0 24px">Or tap this link: <a href="{{ .ConfirmationURL }}">sign me in to CANsensus</a></p>
   <p style="margin:0 0 8px;color:#4a5160;font-size:14px">Either one works once, for 15 minutes. If you didn’t ask for this, ignore this email: nobody can sign in without this code.</p>
+  <p style="margin:24px 0 0;color:#4a5160;font-size:12px">Signing in means you agree to our <a href="{{ .SiteURL }}/en/terms">terms of use</a> and <a href="{{ .SiteURL }}/en/disclaimer">disclaimer</a>. CANsensus is free, with no money or prizes, and its results aren’t a scientific poll or advice.</p>
   <p style="margin:24px 0 0;color:#4a5160;font-size:12px">CANsensus · Free · No money · No prizes · 18+</p>
 {{ end }}
 </div>

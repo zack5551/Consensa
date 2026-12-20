@@ -84,7 +84,9 @@ export default async function BrowsePage({ params }: { params: Promise<{ locale:
           </li>
         ))}
       </ul>
-      <p className="m-0 text-caption text-ink-2">{t.legal.noValue}</p>
+      <p className="m-0 text-caption text-ink-2">
+          {t.legal.crowdForecast} {t.legal.noValue}
+        </p>
     </div>
   );
 }

@@ -99,7 +99,9 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
               {l.secondary}
             </Link>
           </div>
-          <p className="m-0 border-t border-line pt-4 text-caption text-ink-2">{t.legal.noValue}</p>
+          <p className="m-0 border-t border-line pt-4 text-caption text-ink-2">
+          {t.legal.crowdForecast} {t.legal.noValue}
+        </p>
         </div>
 
         {/* The lead: one strong move (red top rule, serif question), no shadow. */}

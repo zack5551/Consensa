@@ -16,6 +16,7 @@ export function SiteFooter({ locale, t }: Props) {
     [t.shell.footer.about, "/#how"],
     [t.shell.footer.privacy, "/privacy"],
     [t.shell.footer.terms, "/terms"],
+    [t.shell.footer.disclaimer, "/disclaimer"],
     [t.legal.design, "/design"],
   ] as const;
   return (

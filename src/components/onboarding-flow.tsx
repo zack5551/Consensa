@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { LinkedText } from "@/components/linked-text";
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { CodeEntry } from "@/components/code-entry";
 import { Icon } from "@/components/shell/icons";
@@ -430,8 +431,12 @@ function AccountStep({
     onDone(email.trim(), { dataLicensing, analytics, marketing });
   }
 
-  const [beforeTerms, afterTerms = ""] = t.account.terms.split("{terms}");
-  const [between, afterPrivacy = ""] = afterTerms.split("{privacy}");
+  const linkClass = "font-semibold text-link underline underline-offset-2";
+  const termLinks = {
+    terms: { href: `/${locale}/terms`, label: t.account.termsLink },
+    disclaimer: { href: `/${locale}/disclaimer`, label: t.account.disclaimerLink },
+    privacy: { href: `/${locale}/privacy`, label: t.account.privacyLink },
+  };
 
   return (
     <Panel headingRef={headingRef} title={t.account.title} body={t.account.body}>
@@ -462,6 +467,18 @@ function AccountStep({
           )}
         </div>
 
+        {/* LEX's "Before you start" box (2026-12-19): read before the terms box, and agreed to with it. */}
+        <section aria-labelledby={`${ids}-before`} className="grid gap-2 rounded-control border border-line bg-sunken p-4">
+          <h3 id={`${ids}-before`} className="m-0 text-body font-semibold">
+            {t.account.beforeTitle}
+          </h3>
+          <ul className="m-0 grid list-disc gap-1 pl-5 text-body-sm text-ink-2">
+            {t.account.before.map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
+        </section>
+
         <fieldset className="m-0 grid gap-3 border-0 p-0" aria-describedby={`${ids}-consents-hint`}>
           <legend className="mb-1 text-body font-semibold">{t.account.consentsLegend}</legend>
           <p id={`${ids}-consents-hint`} className="m-0 text-caption text-ink-2">
@@ -476,15 +493,7 @@ function AccountStep({
             invalid={errors.terms}
             errorId={`${ids}-terms-err`}
           >
-            {beforeTerms}
-            <Link href={`/${locale}/terms`} target="_blank" className="font-semibold text-link underline underline-offset-2">
-              {t.account.termsLink}
-            </Link>
-            {between}
-            <Link href={`/${locale}/privacy`} target="_blank" className="font-semibold text-link underline underline-offset-2">
-              {t.account.privacyLink}
-            </Link>
-            {afterPrivacy}
+            <LinkedText text={t.account.terms} links={termLinks} className={linkClass} newTab />
           </Consent>
           {errors.terms && (
             <p id={`${ids}-terms-err`} className="m-0 text-body-sm font-semibold text-[var(--cn-danger)]">

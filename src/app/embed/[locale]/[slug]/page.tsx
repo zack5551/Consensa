@@ -17,6 +17,7 @@ import { siteNow } from "@/lib/clock";
 import { withLiveQuestion } from "@/lib/live";
 import { isLocale, locales, type Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
+import { crowdLine } from "@/lib/disclaimer";
 import { formatPercent, formatCallCount } from "@/lib/format";
 import { crowdNow, hasCrowd, isOpen, questionState } from "@/lib/question";
 import { provinceSummary } from "@/lib/province-summary";
@@ -93,6 +94,7 @@ export default async function EmbedPage({ params }: { params: Params }) {
       {/* Every surface carries the no-money line, the embed on a newsroom's page included (LEX). */}
       <div className="grid gap-0.5 text-caption text-ink-2">
         <p className="m-0 font-bold text-ink">{t.legal.footer}</p>
+        <p className="m-0">{crowdLine(q, hasCrowd(q), t.legal, locale)}</p>
         <p className="m-0">{t.legal.noValue}</p>
       </div>
       {q.category === "sports" && <SportsNotice label={t.legal.sportsLabel} footer={t.legal.sportsFooter} />}

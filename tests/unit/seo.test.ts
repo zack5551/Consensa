@@ -101,6 +101,7 @@ describe("page descriptions", () => {
     resolutions: "resolutionsDescription",
     methodology: "methodologyDescription",
     terms: "termsDescription",
+    disclaimer: "disclaimerDescription",
     privacy: "privacyDescription",
     leaderboard: "leaderboardDescription",
     provinces: "provincesDescription",

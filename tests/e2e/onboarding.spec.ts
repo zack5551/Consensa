@@ -26,7 +26,9 @@ test("an adult goes through onboarding in French with every consent unticked by 
 
   await page.getByLabel("Courriel", { exact: true }).fill("lea@exemple.ca");
   await page.getByRole("button", { name: "Créer mon compte" }).click();
-  await expect(page.getByText("Acceptez les conditions d’utilisation pour continuer.")).toBeVisible();
+  await expect(page.getByText("Acceptez les conditions d’utilisation et l’avis de non-responsabilité pour continuer.")).toBeVisible();
+  // LEX’s “Before you start” box sits above the consents (2026-12-19).
+  await expect(page.getByRole("heading", { name: "Avant de commencer" })).toBeVisible();
 
   await page.getByRole("checkbox").first().check();
   await page.getByRole("button", { name: "Créer mon compte" }).click();
