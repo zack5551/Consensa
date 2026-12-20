@@ -16,6 +16,8 @@ import { StateBadge } from "@/components/state-badge";
 import { YourCallBadge } from "@/components/your-call-badge";
 import { ScreenView } from "@/components/screen-view";
 import { TodayProgress } from "@/components/today-progress";
+import { TodayShare } from "@/components/today-share";
+import { siteUrl } from "@/lib/site-url";
 import { todaysFive } from "@/content/sample-questions";
 import { siteQuestions } from "@/lib/site-questions";
 import { siteNow } from "@/lib/clock";
@@ -75,6 +77,12 @@ export default async function TodayPage({ params }: { params: Promise<{ locale: 
       </header>
 
       <TodayProgress slugs={five.map((q) => q.slug)} locale={locale} template={t.today.progress} done={t.today.progressDone} />
+      <TodayShare
+        questions={five.map((q) => ({ slug: q.slug, crowd: hasCrowd(q) ? crowdNow(q) : null }))}
+        date={formatShortDate(siteNow().toISOString(), locale)}
+        url={`${siteUrl()}/${locale}/today`}
+        t={t.today.shareFive}
+      />
 
       {/* The lead earns the one strong move: Canada-red top rule, serif question, the number at stat size. No shadow. */}
       <article aria-labelledby="lead-q" className="relative grid gap-6 rounded-card border border-line border-t-4 border-t-canada bg-surface p-5 sm:p-8">

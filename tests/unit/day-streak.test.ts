@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addDay, dayStreak, MAX_DAYS, torontoDay } from "@/lib/day-streak";
+import { addDay, dayStreak, MAX_DAYS, torontoDay, weekOf, weekStreak } from "@/lib/day-streak";
 
 describe("day streak", () => {
   it("counts days in a row ending today", () => {
@@ -24,5 +24,23 @@ describe("day streak", () => {
   });
   it("reads the Toronto date, not UTC", () => {
     expect(torontoDay(new Date("2026-12-19T03:30:00Z"))).toBe("2026-12-18");
+  });
+});
+
+describe("week streak", () => {
+  it("starts weeks on Monday", () => {
+    expect(weekOf("2026-12-19")).toBe("2026-12-14"); // Saturday
+    expect(weekOf("2026-12-14")).toBe("2026-12-14"); // Monday
+    expect(weekOf("2026-12-20")).toBe("2026-12-14"); // Sunday
+  });
+  it("counts weeks in a row with a call, one call a week is enough", () => {
+    expect(weekStreak(["2026-12-01", "2026-12-10", "2026-12-19"], "2026-12-19")).toBe(3);
+  });
+  it("keeps last week's run alive, and ends an older one", () => {
+    expect(weekStreak(["2026-12-03", "2026-12-08"], "2026-12-19")).toBe(2);
+    expect(weekStreak(["2026-12-03"], "2026-12-19")).toBe(0);
+  });
+  it("crosses the new year", () => {
+    expect(weekStreak(["2026-12-24", "2026-12-31", "2027-01-05"], "2027-01-06")).toBe(3);
   });
 });
