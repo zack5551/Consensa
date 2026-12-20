@@ -23,6 +23,12 @@ for (const locale of ["en", "fr"] as const) {
     await expect(page.getByRole("main")).toContainText(locale === "en" ? "not a scientific poll" : "pas un sondage scientifique");
   });
 
+  test(`the "Contact us" link on a blocked call lands on the privacy contact in ${locale}`, async ({ page }) => {
+    await page.goto(`/${locale}/privacy#contact`);
+    await expect(page.locator("#contact")).toBeVisible();
+    await expect(page.locator("#contact")).toContainText(locale === "en" ? "privacy officer" : "responsable");
+  });
+
   test(`unknown paths get a real 404 and the branded page in ${locale}`, async ({ page }) => {
     const response = await page.goto(`/${locale}/this-does-not-exist`);
     expect(response?.status()).toBe(404);
