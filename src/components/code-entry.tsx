@@ -2,6 +2,7 @@
 
 import { useId, useState, type FormEvent } from "react";
 import type { Dictionary } from "@/i18n/dictionaries/en";
+import { inboxFor } from "@/lib/email-help";
 import { fill } from "@/lib/text";
 
 /** What a person types or pastes: the digits only, so "123 456" and "123-456" both work. */
@@ -54,6 +55,7 @@ export function CodeEntry({ t, email, landing }: { t: Dictionary["signIn"]["code
     setBusy(false);
   }
 
+  const inbox = inboxFor(email);
   const message = problem === "short" || problem === "wrong" ? t[problem] : problem === "slow" ? t.slow : problem === "failed" ? `${t.failed} ${fill(t.errorCode, { code: failedCode ?? "unknown" })}` : null;
 
   return (
@@ -88,9 +90,17 @@ export function CodeEntry({ t, email, landing }: { t: Dictionary["signIn"]["code
           </p>
         )}
       </div>
+      <div className="flex flex-wrap items-center gap-3">
       <button type="submit" disabled={busy || done} aria-busy={busy || done || undefined} className="min-h-11 justify-self-start rounded-control bg-ink px-5 py-3 text-body font-bold text-paper hover:opacity-90 disabled:opacity-60 press">
         {busy || done ? t.checking : t.submit}
       </button>
+      {/* A shortcut to the inbox for the big providers only: a plain link, opened in a new tab so this screen stays put. */}
+      {inbox && (
+        <a href={inbox.href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center rounded-control border border-line px-4 py-2 text-body font-semibold hover:bg-sunken press">
+          {fill(t.openInbox, { inbox: inbox.name })}
+        </a>
+      )}
+      </div>
     </form>
   );
 }
