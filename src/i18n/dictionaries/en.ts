@@ -283,6 +283,17 @@ const en = {
     getStarted: "Get started",
     backToQuestion: "You’ll come back to this question after.",
   },
+  welcomeBack: {
+    title: "Welcome back",
+    body: "A quick reminder before you make your calls:",
+    points: [
+      "CANsensus is free. No money, no prizes, nothing to buy.",
+      "Results are crowd forecasts from people on CANsensus, not scientific polls.",
+      "Nothing here is advice. Don’t use it for financial, voting, health or legal decisions.",
+    ],
+    more: "Read the disclaimer",
+    ok: "Got it",
+  },
   disclaimerPage: {
     title: "Disclaimer",
     intro: "CANsensus is a free crowd forecasting site. This page explains what our numbers are and what they aren’t. It is part of our {terms}.",

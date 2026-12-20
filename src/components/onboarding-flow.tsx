@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { LinkedText } from "@/components/linked-text";
+import { WELCOME_BACK_KEY } from "@/components/welcome-back";
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { CodeEntry } from "@/components/code-entry";
 import { Icon } from "@/components/shell/icons";
@@ -263,6 +264,12 @@ export function OnboardingFlow({ locale, t, regionNames, categoryNames, codeT, d
             }
             setSaved(profile);
             go("done");
+            // Just signed up: the "welcome back" reminder waits for their next visit.
+            try {
+              window.sessionStorage.setItem(WELCOME_BACK_KEY, "1");
+            } catch {
+              /* storage blocked */
+            }
             if (!accountsEnabled) return;
             // The server checks the quick bot check, then sends the link (see /api/auth/sign-up).
             const data: SignupMetadata = {

@@ -285,6 +285,17 @@ const fr = {
     getStarted: "Commencer",
     backToQuestion: "Vous reviendrez ensuite à cette question.",
   },
+  welcomeBack: {
+    title: "Bon retour sur CANsensus",
+    body: "Un petit rappel avant de faire vos prévisions :",
+    points: [
+      "CANsensus est gratuit. Pas d’argent, pas de prix, rien à acheter.",
+      "Les résultats sont des prévisions collectives des personnes qui participent à CANsensus, et non des sondages scientifiques.",
+      "Rien ici n’est un conseil. Ne vous en servez pas pour une décision financière, électorale, médicale ou juridique.",
+    ],
+    more: "Lire l’avis de non-responsabilité",
+    ok: "Compris",
+  },
   disclaimerPage: {
     title: "Avis de non-responsabilité",
     intro: "CANsensus est un site gratuit de prévisions collectives. Cette page explique ce que nos chiffres sont, et ce qu’ils ne sont pas. Elle fait partie de nos {terms}.",
