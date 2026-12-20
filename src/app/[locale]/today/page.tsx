@@ -211,7 +211,9 @@ export default async function TodayPage({ params }: { params: Promise<{ locale: 
       </ol>
 
       <div className="grid justify-items-start gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
-        <p className="m-0 text-caption text-ink-2">{t.legal.noValue}</p>
+        <p className="m-0 text-caption text-ink-2">
+          {t.legal.crowdForecast} {t.legal.noValue}
+        </p>
         <Link href={`/${locale}/board`} className="inline-flex min-h-11 items-center gap-1 py-2 text-body font-semibold text-ink underline decoration-line-strong underline-offset-8 hover:decoration-ink">
           {t.today.seeBoard}
           <Icon name="arrow" className="size-4" />

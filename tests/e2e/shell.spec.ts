@@ -4,7 +4,7 @@ import { expect, test, type Page } from "@playwright/test";
 const axe = (page: Page) => new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
 
 for (const locale of ["en", "fr"] as const) {
-  for (const path of ["privacy", "terms"]) {
+  for (const path of ["privacy", "terms", "disclaimer"]) {
     test(`${path} summary renders in ${locale} with the shell and no accessibility violations`, async ({ page }) => {
       await page.goto(`/${locale}/${path}`);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
@@ -13,6 +13,15 @@ for (const locale of ["en", "fr"] as const) {
       expect(results.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
     });
   }
+
+  test(`the disclaimer is one click from the footer and the Terms in ${locale}`, async ({ page }) => {
+    await page.goto(`/${locale}/terms`);
+    const name = locale === "en" ? "Disclaimer" : "Avis de non-responsabilité";
+    await expect(page.getByRole("main").getByRole("link", { name })).toHaveAttribute("href", `/${locale}/disclaimer`);
+    await page.getByRole("contentinfo").getByRole("link", { name }).click();
+    await expect(page).toHaveURL(`/${locale}/disclaimer`);
+    await expect(page.getByRole("main")).toContainText(locale === "en" ? "not a scientific poll" : "pas un sondage scientifique");
+  });
 
   test(`unknown paths get a real 404 and the branded page in ${locale}`, async ({ page }) => {
     const response = await page.goto(`/${locale}/this-does-not-exist`);
@@ -45,4 +54,21 @@ test("the theme button cycles device → light → dark and remembers it", async
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+});
+
+test("a returning signed-in person gets the welcome-back reminder once per visit, never on sign-in", async ({ page }) => {
+  await page.goto("/en/sign-in");
+  await page.evaluate(() => window.localStorage.setItem("consensa:profile", JSON.stringify({ region: "ON", email: "sam@example.ca" })));
+  await page.reload();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await page.goto("/en/board");
+  const dialog = page.getByRole("dialog", { name: "Welcome back" });
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toContainText("not scientific polls");
+  await expect(dialog.getByRole("button", { name: "Got it" })).toBeFocused();
+  expect((await axe(page)).violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
+  await dialog.getByRole("button", { name: "Got it" }).click();
+  await expect(dialog).toHaveCount(0);
+  await page.goto("/en/today");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
 });

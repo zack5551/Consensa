@@ -7,6 +7,8 @@ import type { Metadata } from "next";
 import { pageAlternates } from "@/lib/alternates";
 import { notFound } from "next/navigation";
 import { LegalSummary } from "@/components/legal-summary";
+import { LinkedText } from "@/components/linked-text";
+import { localeHref } from "@/components/shell/nav-items";
 import { ScreenView } from "@/components/screen-view";
 import { TermsReview } from "@/components/terms-review";
 import { isLocale } from "@/i18n/config";
@@ -27,7 +29,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function TermsPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  const t = getDictionary(locale).legalPages;
+  const d = getDictionary(locale);
+  const t = d.legalPages;
   // LEX's linked-account rows describe a collection that only exists with social voting, so they show only while it is on.
   const hidden: readonly string[] = socialVotingOn() ? [] : ["social"];
   const points = Object.fromEntries(Object.entries(t.terms.points).filter(([k]) => !hidden.includes(k)));
@@ -36,6 +39,9 @@ export default async function TermsPage({ params }: { params: Promise<{ locale: 
       <ScreenView locale={locale} screen="terms" />
       <TermsReview locale={locale} t={t.termsReview} />
       <LegalSummary locale={locale} title={t.terms.title} intro={t.terms.intro} draft={t.draft} updated={t.updated} updatedOn={UPDATED_ON} points={points} />
+      <p className="mx-auto mt-8 max-w-[720px] text-body text-ink-2">
+        <LinkedText text={d.legal.termsDisclaimer} links={{ disclaimer: { href: localeHref(locale, "/disclaimer"), label: d.legal.disclaimerTitleLink } }} />
+      </p>
     </>
   );
 }

@@ -51,7 +51,7 @@ export async function shareCardImage(q: Question, locale: Locale, now: Date): Pr
 
   return new ImageResponse(
     (
-      <CardFrame footer={cardSafe(legal.footer)} sportsFooter={legal.sports.map(cardSafe)}>
+      <CardFrame footer={cardSafe(legal.footer)} sportsFooter={[cardSafe(t.legal.forecastShort), ...legal.sports.map(cardSafe)]}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <CardWordmark />
           {!settled && (

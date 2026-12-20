@@ -54,7 +54,7 @@ export default async function Image({ params }: { params: Promise<{ locale: stri
 
   return new ImageResponse(
     (
-      <CardFrame footer={cardSafe(legal.footer)} sportsFooter={legal.sports.map(cardSafe)} rule={c.ink}>
+      <CardFrame footer={cardSafe(legal.footer)} sportsFooter={[cardSafe(t.legal.forecastShort), ...legal.sports.map(cardSafe)]} rule={c.ink}>
         <CardWordmark />
 
         <div style={{ display: "flex", flexDirection: "column", flex: 1, justifyContent: "center", gap: 14 }}>

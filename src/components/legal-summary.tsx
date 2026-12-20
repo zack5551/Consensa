@@ -27,7 +27,7 @@ export function LegalSummary({ locale, title, intro, draft, updated, updatedOn, 
       </header>
       <ol className="m-0 grid list-none border-t-2 border-ink p-0">
         {Object.entries(points).map(([key, point], i) => (
-          <li key={key} className="grid grid-cols-[2.5rem_minmax(0,1fr)] gap-3 border-b border-line py-5">
+          <li key={key} id={key} className="scroll-mt-24 grid grid-cols-[2.5rem_minmax(0,1fr)] gap-3 border-b border-line py-5">
             <span className="font-display text-title font-bold leading-none text-ink-3 tabular" aria-hidden="true">
               {i + 1}
             </span>

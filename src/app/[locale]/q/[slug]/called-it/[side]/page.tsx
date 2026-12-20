@@ -99,7 +99,9 @@ export default async function CalledItPage({ params }: { params: Params }) {
       </section>
 
       {/* LEX: the site's no-value label (the card picture keeps its own legal footer); sports adds the fan-forecast notice. */}
-      <p className="m-0 text-caption text-ink-2">{t.legal.noValue}</p>
+      <p className="m-0 text-caption text-ink-2">
+          {t.legal.crowdForecast} {t.legal.noValue}
+        </p>
       {q.category === "sports" && <SportsNotice label={t.legal.sportsLabel} footer={t.legal.sportsFooter} />}
     </article>
   );

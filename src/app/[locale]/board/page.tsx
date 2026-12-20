@@ -65,7 +65,9 @@ export default async function BoardPage({ params }: { params: Promise<{ locale: 
       <EventStrip events={events} locale={locale} t={t} now={siteNow()} />
       <TopMovers rows={topMovers(rows)} locale={locale} t={t.board} />
       <BoardView rows={rows} locale={locale} t={boardStrings(t)} todayHref={`/${locale}/today`} />
-      <p className="m-0 text-caption text-ink-2">{t.legal.noValue}</p>
+      <p className="m-0 text-caption text-ink-2">
+          {t.legal.crowdForecast} {t.legal.noValue}
+        </p>
     </div>
   );
 }

@@ -95,4 +95,10 @@ describe("signupMetadataSchema", () => {
     expect(signupMetadataSchema.safeParse({ ...ok, adult: false }).success).toBe(false);
     expect(signupMetadataSchema.safeParse({ ...ok, terms: false }).success).toBe(false);
   });
+  it("keeps the disclaimer read-to-the-end record, and only a real one", () => {
+    const disclaimer = { version: "2026-12-20", readToEnd: true, at: "2026-12-20T02:30:00.000Z" };
+    expect(signupMetadataSchema.safeParse({ ...ok, disclaimer }).success).toBe(true);
+    expect(signupMetadataSchema.safeParse({ ...ok, disclaimer: { ...disclaimer, readToEnd: false } }).success).toBe(false);
+    expect(signupMetadataSchema.safeParse({ ...ok, disclaimer: { ...disclaimer, version: "latest" } }).success).toBe(false);
+  });
 });

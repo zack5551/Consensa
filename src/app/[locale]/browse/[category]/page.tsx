@@ -75,7 +75,9 @@ export default async function CategoryPage({ params }: { params: Params }) {
         </p>
       </header>
       <BoardView rows={rows} locale={locale} t={boardStrings(t)} fixedTopic={category} todayHref={`/${locale}/today`} />
-      <p className="m-0 text-caption text-ink-2">{t.legal.noValue}</p>
+      <p className="m-0 text-caption text-ink-2">
+          {t.legal.crowdForecast} {t.legal.noValue}
+        </p>
       {category === "sports" && <SportsNotice footer={t.legal.sportsFooter} />}
     </div>
   );

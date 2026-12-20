@@ -137,7 +137,8 @@ describe("share card", () => {
     expect(fr.share.calledItSports).toBe("Prévisions de partisans seulement.");
     const card = readFileSync(join(__dirname, "..", "..", "src", "components", "share-card-image.tsx"), "utf8");
     expect(card).toMatch(/const legal = calledItFooter\(t, q\.category\)/);
-    expect(card).toMatch(/<CardFrame footer=\{cardSafe\(legal\.footer\)\} sportsFooter=\{legal\.sports\.map\(cardSafe\)\}>/);
+    // LEX 2026-12-19: the "crowd forecast, not a scientific poll" line comes first, on every card.
+    expect(card).toMatch(/<CardFrame footer=\{cardSafe\(legal\.footer\)\} sportsFooter=\{\[cardSafe\(t\.legal\.forecastShort\), \.\.\.legal\.sports\.map\(cardSafe\)\]\}>/);
   });
 
   it("uses colours that still match PRISM's light tokens", () => {

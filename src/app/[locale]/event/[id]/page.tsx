@@ -61,7 +61,9 @@ export default async function EventPage({ params }: { params: Params }) {
         <p className="m-0 max-w-[60ch] text-body-lg text-ink-2">{fill(t.event.subtitle, { name })}</p>
       </header>
       <BoardView rows={rows} locale={locale} t={boardStrings(t)} todayHref={`/${locale}/today`} />
-      <p className="m-0 text-caption text-ink-2">{t.legal.noValue}</p>
+      <p className="m-0 text-caption text-ink-2">
+          {t.legal.crowdForecast} {t.legal.noValue}
+        </p>
     </div>
   );
 }

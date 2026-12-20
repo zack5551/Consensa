@@ -9,6 +9,7 @@ import { browserSupabase } from "@/lib/supabase/browser";
 import { accountsEnabled } from "@/lib/supabase/env";
 import { authErrorCode } from "@/lib/supabase/error-code";
 import { CodeEntry } from "@/components/code-entry";
+import { LinkedText } from "@/components/linked-text";
 import { landingPath, welcomeHref } from "@/lib/return-path";
 import { fill } from "@/lib/text";
 
@@ -19,7 +20,19 @@ import { fill } from "@/lib/text";
  * account: new people go through onboarding (18+ check and consents) first. In the preview nothing is sent,
  * and the screen says so. `next` (already checked on the page) is where the link lands; without it, today.
  */
-export function SignInForm({ locale, t, expired = false, next = null }: { locale: Locale; t: Dictionary["signIn"]; expired?: boolean; next?: string | null }) {
+export function SignInForm({
+  locale,
+  t,
+  legal,
+  expired = false,
+  next = null,
+}: {
+  locale: Locale;
+  t: Dictionary["signIn"];
+  legal: Pick<Dictionary["legal"], "signInNote" | "termsLink" | "disclaimerLink">;
+  expired?: boolean;
+  next?: string | null;
+}) {
   const [email, setEmail] = useState("");
   const [error, setError] = useState(false);
   const [failed, setFailed] = useState<string | null>(null);
@@ -112,6 +125,14 @@ export function SignInForm({ locale, t, expired = false, next = null }: { locale
       <button type="submit" disabled={busy} aria-busy={busy || undefined} className="min-h-11 disabled:opacity-60 rounded-control bg-ink px-5 py-3 text-body font-bold text-paper hover:opacity-90 press">
         {t.submit}
       </button>
+      {/* LEX's sign-in line (2026-12-19), also in the sign-in email. */}
+      <p className="m-0 text-caption text-ink-2">
+        <LinkedText
+          text={legal.signInNote}
+          links={{ terms: { href: `/${locale}/terms`, label: legal.termsLink }, disclaimer: { href: `/${locale}/disclaimer`, label: legal.disclaimerLink } }}
+          className="font-semibold text-link underline underline-offset-2"
+        />
+      </p>
       <p className="m-0 text-body-sm text-ink-2">
         {t.newHere}{" "}
         <Link href={welcomeHref(locale, next)} className="font-semibold text-link underline underline-offset-2">

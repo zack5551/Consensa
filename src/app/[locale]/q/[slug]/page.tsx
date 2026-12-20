@@ -175,6 +175,7 @@ export default async function QuestionPage({ params }: { params: Params }) {
       crowd={yes}
       locale={locale}
       t={t.call}
+      legal={t.legal}
       canadaSays={settled ? t.question.canadaSaid : t.question.canadaSays}
       sides={{ yes: t.question.yes, no: t.question.no }}
       calls={q.forecasters}
@@ -457,7 +458,9 @@ export default async function QuestionPage({ params }: { params: Params }) {
           </section>
         )}
 
-        <p className="m-0 text-caption text-ink-2">{t.legal.noValue}</p>
+        <p className="m-0 text-caption text-ink-2">
+          {t.legal.crowdForecast} {t.legal.noValue}
+        </p>
         {q.category === "sports" && <SportsNotice label={t.legal.sportsLabel} footer={t.legal.sportsFooter} />}
       </div>
     </article>

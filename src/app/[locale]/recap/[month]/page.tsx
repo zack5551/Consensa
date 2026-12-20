@@ -87,7 +87,9 @@ export default async function RecapMonthPage({ params }: { params: Params }) {
           {t.question.makeYourCall}
         </Link>
       </section>
-      <p className="m-0 text-caption text-ink-2">{t.legal.noValue}</p>
+      <p className="m-0 text-caption text-ink-2">
+          {t.legal.crowdForecast} {t.legal.noValue}
+        </p>
     </article>
   );
 }

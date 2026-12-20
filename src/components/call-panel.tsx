@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Fragment, useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
+import { LinkedText } from "@/components/linked-text";
 import { ShareBar } from "@/components/share-bar";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/en";
@@ -51,6 +52,8 @@ type Props = {
   regions?: { values: Record<Province, number>; hidden?: readonly Province[]; names: Record<Province, string>; live?: boolean };
   /** Set on a resolved question: what "Share your call" posts if this browser's call was on the right side. */
   calledItShare?: CalledItShare;
+  /** LEX's guest line (2026-12-19) under the save button, for people who aren't signed in. */
+  legal?: Pick<Dictionary["legal"], "guestNote" | "termsLink" | "disclaimerLink">;
 };
 
 /** The called-it page address (question and side only), the post line already filled, and the plain share links. */
@@ -104,7 +107,7 @@ function signedInOnce(): Promise<boolean | null> {
  * Once a question closes, the panel shows your call and, after the result, "Called it!" or "Not this time."
  * A cancelled question shows neither and no score: nobody is scored on a game that was not played.
  */
-export function CallPanel({ slug, crowd, locale, t, canadaSays, sides, calls, fewCalls, closes = "", crowdShown = true, state = "open", startsAt, scored = true, outcome, closedOn = "", regions, calledItShare }: Props) {
+export function CallPanel({ slug, crowd, locale, t, canadaSays, sides, calls, fewCalls, closes = "", crowdShown = true, state = "open", startsAt, scored = true, outcome, closedOn = "", regions, calledItShare, legal }: Props) {
   const [side, setSide] = useState<Side | null>(null);
   const [sure, setSure] = useState<number>(SURE_DEFAULT);
   // Fetch the rolling-digits code once the page is idle, so it is ready before the slider first shows.
@@ -348,15 +351,26 @@ export function CallPanel({ slug, crowd, locale, t, canadaSays, sides, calls, fe
               <button type="button" onClick={() => save(side)} className="mt-4 min-h-12 w-full rounded-control bg-ink px-4 py-3 text-body font-bold text-paper hover:opacity-90 press">
                 {t.save}
               </button>
+              {legal && signedIn !== true && (
+                <p className="mt-2 mb-0 text-caption text-ink-2">
+                  <LinkedText
+                    text={legal.guestNote}
+                    links={{ terms: { href: `/${locale}/terms`, label: legal.termsLink }, disclaimer: { href: `/${locale}/disclaimer`, label: legal.disclaimerLink } }}
+                    className="font-semibold text-link underline underline-offset-2"
+                  />
+                </p>
+              )}
             </>
           )}
         </>
       )}
       <p role="status" className="mt-3 mb-0 text-caption text-ink-2 empty:hidden">
-        {outside ? (
-          t.outsideCanada
-        ) : vpn ? (
-          t.vpnRefused
+        {outside || vpn ? (
+          <>
+            {outside ? t.outsideCanada : t.vpnRefused}{" "}
+            {/* Quebec Law 25 s. 12.1: a decision made automatically from the connection says so, and offers a person. */}
+            <LinkedText text={t.autoDecision} links={{ contact: { href: `/${locale}/privacy#contact`, label: t.autoContact } }} className="font-semibold text-link underline underline-offset-2" />
+          </>
         ) : botFailed ? (
           t.botCheckFailed
         ) : termsOld ? (

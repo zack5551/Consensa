@@ -40,7 +40,7 @@ export default async function Image({ params }: { params: Promise<{ locale: stri
 
   return new ImageResponse(
     (
-      <CardFrame footer={cardSafe(t.share.calledItFooter)}>
+      <CardFrame footer={cardSafe(t.share.calledItFooter)} sportsFooter={cardSafe(t.legal.forecastShort)}>
         <CardWordmark />
         <div style={{ display: "flex", flexDirection: "column", flex: 1, justifyContent: "center", gap: 18 }}>
           <div style={{ display: "flex", fontFamily: "Manrope", fontWeight: 800, fontSize: 72, lineHeight: 1.05, letterSpacing: -2, color: c.ink }}>{title}</div>

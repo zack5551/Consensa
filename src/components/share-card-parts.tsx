@@ -44,9 +44,10 @@ export function CardWordmark() {
 /**
  * The frame: a top rule (Canada red by default, where the card carries the "Canada says" label; `rule` sets another
  * colour), the card on a sunken ground, and the legal lines under it.
- * LEX: `footer` is the free/no-value label, on every card. A sports card passes `sportsFooter` too (the non-affiliation
- * line, and on the "Called it!" card the fan-forecast line before it), at the same size so it stays readable in a feed;
- * the frame tightens to make room for it. Pass every line already through `cardSafe`.
+ * LEX: `footer` is the free/no-value label, on every card. `sportsFooter` holds the lines under it: LEX's "crowd forecast,
+ * not a scientific poll" line (2026-12-19) on every card, then on a sports card the non-affiliation line (and on the
+ * "Called it!" card the fan-forecast line before it), at the same size so they stay readable in a feed; the frame
+ * tightens to make room for them. Pass every line already through `cardSafe`.
  */
 export function CardFrame({ footer, sportsFooter, rule = c.canada, children }: { footer: string; sportsFooter?: string | readonly string[]; rule?: string; children: ReactNode }) {
   const sportsLines = sportsFooter === undefined ? [] : typeof sportsFooter === "string" ? [sportsFooter] : sportsFooter;

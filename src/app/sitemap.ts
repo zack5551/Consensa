@@ -30,6 +30,7 @@ const staticRoutes: ReadonlyArray<{ path: string; priority: number; changeFreque
   { path: "resolutions", priority: 0.5, changeFrequency: "weekly" },
   { path: "privacy", priority: 0.3, changeFrequency: "monthly" },
   { path: "terms", priority: 0.3, changeFrequency: "monthly" },
+  { path: "disclaimer", priority: 0.3, changeFrequency: "monthly" },
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {
