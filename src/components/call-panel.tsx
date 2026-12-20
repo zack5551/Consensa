@@ -365,10 +365,12 @@ export function CallPanel({ slug, crowd, locale, t, canadaSays, sides, calls, fe
         </>
       )}
       <p role="status" className="mt-3 mb-0 text-caption text-ink-2 empty:hidden">
-        {outside ? (
-          t.outsideCanada
-        ) : vpn ? (
-          t.vpnRefused
+        {outside || vpn ? (
+          <>
+            {outside ? t.outsideCanada : t.vpnRefused}{" "}
+            {/* Quebec Law 25 s. 12.1: a decision made automatically from the connection says so, and offers a person. */}
+            <LinkedText text={t.autoDecision} links={{ contact: { href: `/${locale}/privacy#contact`, label: t.autoContact } }} className="font-semibold text-link underline underline-offset-2" />
+          </>
         ) : botFailed ? (
           t.botCheckFailed
         ) : termsOld ? (

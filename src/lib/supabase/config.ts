@@ -66,6 +66,9 @@ export function returnPath(next: string | null | undefined): string | null {
 /** The date of the consent wording people see in onboarding. Bump it when that wording changes (AEGIS rule 6). 2026-12-20: LEX's disclaimer joined the terms box. */
 export const CONSENT_VERSION = "2026-12-20";
 
+/** The disclaimer wording people read to the end at sign-up (LEX, 2026-12-20). Bump it when that page changes in a way that matters. */
+export const DISCLAIMER_VERSION = "2026-12-20";
+
 /**
  * The Terms version people must have accepted, written as the date that version TAKES EFFECT. Rules (LEX, item 13):
  * - Change it only for a material change to the Terms. A typo, wording or contact fix updates the page's date and
@@ -87,6 +90,9 @@ export const signupMetadataSchema = z.object({
   dataLicensing: z.boolean(),
   analytics: z.boolean(),
   marketing: z.boolean(),
+  // Saved with the account's sign-up record: which disclaimer was read to the end, and when (LEX, 2026-12-20).
+  // Optional so a sign-up page that was already open before this shipped still works.
+  disclaimer: z.object({ version: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), readToEnd: z.literal(true), at: z.string().datetime() }).optional(),
 });
 export type SignupMetadata = z.infer<typeof signupMetadataSchema>;
 

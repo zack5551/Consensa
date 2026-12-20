@@ -8,7 +8,7 @@ import { Icon } from "@/components/shell/icons";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/en";
 import { setBotWidgetStrings, solveBotCheck } from "@/lib/bot-check-client";
-import { CONSENT_VERSION, type SignupMetadata } from "@/lib/supabase/config";
+import { CONSENT_VERSION, DISCLAIMER_VERSION, type SignupMetadata } from "@/lib/supabase/config";
 import { accountsEnabled } from "@/lib/supabase/env";
 import { emailSchema, isAdult, PROFILE_STORAGE_KEY, regionChoices, stepNumber, steps, todayInToronto, type RegionChoice, type Step } from "@/lib/onboarding";
 import { categories, type Category } from "@/lib/question";
@@ -22,6 +22,8 @@ type Props = {
   categoryNames: Dictionary["board"]["categories"];
   /** The "enter the code from the email" strings, shared with sign-in. */
   codeT: Dictionary["signIn"]["code"];
+  /** The full disclaimer, shown in the scroll-to-agree box at the account step (LEX, 2026-12-20). */
+  disclaimer: Dictionary["disclaimerPage"]["sections"];
   /** The page to come back to (already checked with returnPath on the page), e.g. the question someone was on. */
   next?: string | null;
 };
@@ -33,7 +35,7 @@ type StoredProfile = {
   region: RegionChoice;
   topics: Category[];
   email: string;
-  consents: { terms: true; dataLicensing: boolean; analytics: boolean; marketing: boolean; at: string };
+  consents: { terms: true; disclaimer?: { version: string; readToEnd: true }; dataLicensing: boolean; analytics: boolean; marketing: boolean; at: string };
 };
 
 const BLOCK_KEY = "consensa:age-blocked";
@@ -61,7 +63,7 @@ function readDraft(): Draft {
  * last step emails a link that finishes creating the account. With `next`, the link and the last step bring
  * people back to that page (the question they were on) instead of today.
  */
-export function OnboardingFlow({ locale, t, regionNames, categoryNames, codeT, next = null }: Props) {
+export function OnboardingFlow({ locale, t, regionNames, categoryNames, codeT, disclaimer, next = null }: Props) {
   const [step, setStep] = useState<Step>("language");
   const [blocked, setBlocked] = useState(false);
   const [draft, setDraft] = useState<Draft>({ region: null, topics: [] });
@@ -240,6 +242,7 @@ export function OnboardingFlow({ locale, t, regionNames, categoryNames, codeT, n
       {step === "account" && (
         <AccountStep
           t={t}
+          disclaimer={disclaimer}
           locale={locale}
           headingRef={heading}
           back={backButton}
@@ -250,7 +253,7 @@ export function OnboardingFlow({ locale, t, regionNames, categoryNames, codeT, n
               region: draft.region ?? "none",
               topics: draft.topics,
               email,
-              consents: { terms: true, ...consents, at: new Date().toISOString() },
+              consents: { terms: true, disclaimer: { version: DISCLAIMER_VERSION, readToEnd: true }, ...consents, at: new Date().toISOString() },
             };
             try {
               window.localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify(profile));
@@ -272,6 +275,7 @@ export function OnboardingFlow({ locale, t, regionNames, categoryNames, codeT, n
               dataLicensing: profile.consents.dataLicensing,
               analytics: profile.consents.analytics,
               marketing: profile.consents.marketing,
+              disclaimer: { version: DISCLAIMER_VERSION, readToEnd: true, at: profile.consents.at },
             };
             setLinkFailed(null);
             setBotWidgetStrings(locale, t.botWidget);
@@ -400,12 +404,14 @@ function AgeStep({ t, headingRef, back, onAdult, onUnder }: { t: Dictionary["onb
 
 function AccountStep({
   t,
+  disclaimer,
   locale,
   headingRef,
   back,
   onDone,
 }: {
   t: Dictionary["onboarding"];
+  disclaimer: Dictionary["disclaimerPage"]["sections"];
   locale: Locale;
   headingRef: React.RefObject<HTMLHeadingElement | null>;
   back: ReactNode;
@@ -413,20 +419,24 @@ function AccountStep({
 }) {
   const [email, setEmail] = useState("");
   const [terms, setTerms] = useState(false);
+  const [agreed, setAgreed] = useState(false);
+  const { boxRef, readToEnd } = useReadToEnd();
   const [dataLicensing, setDataLicensing] = useState(false);
   const [analytics, setAnalytics] = useState(false);
   const [marketing, setMarketing] = useState(false);
-  const [errors, setErrors] = useState<{ email?: boolean; terms?: boolean }>({});
+  const [errors, setErrors] = useState<{ email?: boolean; terms?: boolean; disclaimer?: boolean }>({});
   const emailRef = useRef<HTMLInputElement>(null);
   const termsRef = useRef<HTMLInputElement>(null);
+  const agreeRef = useRef<HTMLInputElement>(null);
   const ids = useId();
 
   function submit(e: FormEvent) {
     e.preventDefault();
     const emailOk = emailSchema.safeParse(email.trim()).success;
-    const next = { email: !emailOk, terms: !terms };
+    const next = { email: !emailOk, terms: !terms, disclaimer: !agreed };
     setErrors(next);
     if (next.email) return emailRef.current?.focus();
+    if (next.disclaimer) return readToEnd ? agreeRef.current?.focus() : boxRef.current?.focus();
     if (next.terms) return termsRef.current?.focus();
     onDone(email.trim(), { dataLicensing, analytics, marketing });
   }
@@ -467,17 +477,58 @@ function AccountStep({
           )}
         </div>
 
-        {/* LEX's "Before you start" box (2026-12-19): read before the terms box, and agreed to with it. */}
-        <section aria-labelledby={`${ids}-before`} className="grid gap-2 rounded-control border border-line bg-sunken p-4">
-          <h3 id={`${ids}-before`} className="m-0 text-body font-semibold">
-            {t.account.beforeTitle}
-          </h3>
-          <ul className="m-0 grid list-disc gap-1 pl-5 text-body-sm text-ink-2">
-            {t.account.before.map((line) => (
-              <li key={line}>{line}</li>
-            ))}
-          </ul>
-        </section>
+        {/*
+          LEX's scroll-to-agree disclaimer (2026-12-20): the four key points in bold, then the full text. Its own tick
+          stays off until the end is reached (by touch, mouse or keyboard), or at once when it all fits without scrolling.
+          The sign-up saves "read to the end" with the disclaimer version.
+        */}
+        <div className="grid gap-3">
+          <section
+            ref={boxRef}
+            tabIndex={0}
+            role="region"
+            aria-label={t.account.disclaimerScroll}
+            className="grid max-h-72 gap-4 overflow-y-auto overscroll-contain rounded-control border border-line bg-sunken p-4 focus-visible:outline-2"
+          >
+            <div className="grid gap-2">
+              <h3 className="m-0 text-body font-semibold">{t.account.beforeTitle}</h3>
+              <ul className="m-0 grid list-disc gap-1 pl-5 text-body-sm font-semibold text-ink">
+                {t.account.before.map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+              </ul>
+            </div>
+            <div className="grid gap-3 border-t border-line pt-4">
+              <h3 className="m-0 text-body font-semibold">{t.account.disclaimerFull}</h3>
+              {disclaimer.map((section) => (
+                <div key={section.title} className="grid gap-1">
+                  <h4 className="m-0 text-body-sm font-semibold text-ink">{section.title}</h4>
+                  <p className="m-0 text-body-sm text-ink-2">{section.body}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+          <Consent
+            id={`${ids}-disclaimer`}
+            inputRef={agreeRef}
+            checked={agreed}
+            onChange={setAgreed}
+            disabled={!readToEnd}
+            invalid={errors.disclaimer}
+            errorId={`${ids}-disclaimer-err`}
+            hintId={`${ids}-disclaimer-hint`}
+          >
+            <LinkedText text={t.account.disclaimerAgree} links={termLinks} className={linkClass} newTab />
+          </Consent>
+          <p id={`${ids}-disclaimer-hint`} aria-live="polite" className="m-0 text-caption text-ink-2">
+            {readToEnd ? t.account.disclaimerReached : t.account.disclaimerLocked}
+          </p>
+          {errors.disclaimer && !agreed && (
+            <p id={`${ids}-disclaimer-err`} className="m-0 text-body-sm font-semibold text-[var(--cn-danger)]">
+              {t.account.disclaimerRequired}
+            </p>
+          )}
+        </div>
 
         <fieldset className="m-0 grid gap-3 border-0 p-0" aria-describedby={`${ids}-consents-hint`}>
           <legend className="mb-1 text-body font-semibold">{t.account.consentsLegend}</legend>
@@ -537,6 +588,8 @@ function Consent({
   invalid,
   errorId,
   inputRef,
+  disabled = false,
+  hintId,
 }: {
   id: string;
   checked: boolean;
@@ -546,17 +599,22 @@ function Consent({
   invalid?: boolean;
   errorId?: string;
   inputRef?: React.RefObject<HTMLInputElement | null>;
+  disabled?: boolean;
+  /** A hint read with the box, e.g. why it is still locked. */
+  hintId?: string;
 }) {
+  const describedBy = [hintId, invalid ? errorId : undefined].filter(Boolean).join(" ") || undefined;
   return (
-    <div className={`flex gap-3 rounded-control border p-4 ${invalid ? "border-[var(--cn-danger)]" : "border-line"} bg-surface`}>
+    <div className={`flex gap-3 rounded-control border p-4 ${invalid ? "border-[var(--cn-danger)]" : "border-line"} bg-surface ${disabled ? "opacity-60" : ""}`}>
       <input
         ref={inputRef}
         id={id}
         type="checkbox"
         checked={checked}
         onChange={(e) => onChange(e.target.checked)}
+        disabled={disabled}
         aria-invalid={invalid || undefined}
-        aria-describedby={invalid ? errorId : undefined}
+        aria-describedby={describedBy}
         className="mt-0.5 size-5 shrink-0 accent-[var(--cn-side-a)]"
       />
       <label htmlFor={id} className="grid gap-1 text-body-sm text-ink">
@@ -565,4 +623,30 @@ function Consent({
       </label>
     </div>
   );
+}
+
+/**
+ * Tracks whether a scrolling box has been read to its end: true once its bottom is in view, or straight away when
+ * everything fits without scrolling (on a tall screen, or with large text the box may not need to scroll). Once true
+ * it stays true, so scrolling back up never locks the tick again.
+ */
+function useReadToEnd() {
+  const boxRef = useRef<HTMLElement>(null);
+  const [readToEnd, setReadToEnd] = useState(false);
+  useEffect(() => {
+    const box = boxRef.current;
+    if (!box || readToEnd) return;
+    const check = () => {
+      if (box.scrollTop + box.clientHeight >= box.scrollHeight - 8) setReadToEnd(true);
+    };
+    check();
+    box.addEventListener("scroll", check, { passive: true });
+    const resize = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(check);
+    resize?.observe(box);
+    return () => {
+      box.removeEventListener("scroll", check);
+      resize?.disconnect();
+    };
+  }, [readToEnd]);
+  return { boxRef, readToEnd };
 }

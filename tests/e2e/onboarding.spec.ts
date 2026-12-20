@@ -26,13 +26,25 @@ test("an adult goes through onboarding in French with every consent unticked by 
 
   await page.getByLabel("Courriel", { exact: true }).fill("lea@exemple.ca");
   await page.getByRole("button", { name: "Créer mon compte" }).click();
-  await expect(page.getByText("Acceptez les conditions d’utilisation et l’avis de non-responsabilité pour continuer.")).toBeVisible();
+  await expect(page.getByText("Acceptez les conditions d’utilisation pour continuer.")).toBeVisible();
   // LEX’s “Before you start” box sits above the consents (2026-12-19).
   await expect(page.getByRole("heading", { name: "Avant de commencer" })).toBeVisible();
 
-  await page.getByRole("checkbox").first().check();
+  // The disclaimer tick stays off until its box is scrolled to the end (LEX, 2026-12-20).
+  const agree = page.getByRole("checkbox", { name: /J’ai lu l’avis de non-responsabilité au complet/ });
+  await expect(agree).toBeDisabled();
+  await expect(page.getByText("Lisez l’avis jusqu’à la fin et cochez la case pour continuer.")).toBeVisible();
+  await page.getByRole("region", { name: /faites défiler pour tout lire/ }).evaluate((box) => box.scrollTo(0, box.scrollHeight));
+  await expect(page.getByText("Vous avez atteint la fin. Vous pouvez maintenant cocher la case.")).toBeVisible();
+  await agree.check();
+  await page.getByRole("button", { name: "Créer mon compte" }).click();
+  await expect(page.getByText("Acceptez les conditions d’utilisation pour continuer.")).toBeVisible();
+
+  await page.getByRole("checkbox", { name: /J’accepte les conditions d’utilisation/ }).check();
   await page.getByRole("button", { name: "Créer mon compte" }).click();
   await expect(page.getByRole("heading", { name: "C’est parti." })).toBeVisible();
+  const profile = await page.evaluate(() => window.localStorage.getItem("consensa:profile"));
+  expect(profile).toContain('"readToEnd":true');
   await expect(page.getByText("Résultats anonymes : non · Statistiques d’usage : non · Courriels : non".replace(/ :/g, " :"))).toBeVisible();
 
   const stored = await page.evaluate(() => window.localStorage.getItem("consensa:profile"));
@@ -88,7 +100,9 @@ test("sign-in and onboarding carry the question page through, and finish there",
   await page.getByRole("button", { name: "Continue" }).click();
   await page.getByRole("button", { name: "Skip" }).click();
   await page.getByLabel("Email", { exact: true }).fill("sam@example.ca");
-  await page.getByRole("checkbox").first().check();
+  await page.getByRole("region", { name: /scroll to read it all/ }).evaluate((box) => box.scrollTo(0, box.scrollHeight));
+  await page.getByRole("checkbox", { name: /I’ve read the whole disclaimer/ }).check();
+  await page.getByRole("checkbox", { name: /I agree to the terms of use/ }).check();
   await page.getByRole("button", { name: "Create my account" }).click();
   await expect(page.getByRole("main").getByRole("link", { name: "Make your first call" })).toHaveAttribute("href", question);
 });
