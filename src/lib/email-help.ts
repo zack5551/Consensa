@@ -3,7 +3,7 @@
  * - `suggestEmail` offers "Did you mean name@gmail.com?" for a likely typo in the part after the @. Same idea as
  *   Mailcheck (MIT, github.com/mailcheck/mailcheck), written here so there's no outside package. It runs on the
  *   person's device and sends nothing anywhere. It only suggests: the person decides.
- * - `inboxFor` gives the web address of a big email provider's inbox, for an "Open Gmail" button after a code is sent.
+ * Loaded only when the person leaves the email field (see EmailSuggestion), so it stays out of the first page load.
  */
 
 /** The providers people in Canada use most, Canadian internet providers included. */
@@ -62,21 +62,4 @@ export function suggestEmail(raw: string): string | null {
     if (fixed) return `${name}@${domain.slice(0, dot)}.${fixed}`;
   }
   return null;
-}
-
-export type Inbox = { name: string; href: string };
-
-const INBOXES: { name: string; href: string; domains: readonly string[] }[] = [
-  { name: "Gmail", href: "https://mail.google.com/mail/u/0/#inbox", domains: ["gmail.com"] },
-  { name: "Outlook", href: "https://outlook.live.com/mail/0/", domains: ["hotmail.com", "hotmail.ca", "outlook.com", "live.ca", "live.com", "msn.com"] },
-  { name: "Yahoo Mail", href: "https://mail.yahoo.com/", domains: ["yahoo.com", "yahoo.ca"] },
-  { name: "iCloud Mail", href: "https://www.icloud.com/mail", domains: ["icloud.com", "me.com"] },
-  { name: "Proton Mail", href: "https://mail.proton.me/", domains: ["proton.me", "protonmail.com"] },
-];
-
-/** The inbox to open for this address, or null for any other provider (no guessing at work or school mail). */
-export function inboxFor(email: string): Inbox | null {
-  const domain = email.trim().toLowerCase().split("@").pop() ?? "";
-  const match = INBOXES.find((i) => i.domains.includes(domain));
-  return match ? { name: match.name, href: match.href } : null;
 }

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { editDistance, inboxFor, suggestEmail } from "@/lib/email-help";
+import { editDistance, suggestEmail } from "@/lib/email-help";
+import { inboxFor } from "@/lib/email-inbox";
 import { isDisposableEmail } from "@/lib/server/disposable-email";
 import list from "@/lib/server/data/disposable-domains.json";
 

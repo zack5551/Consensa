@@ -2,7 +2,7 @@
 
 import { useId, useState, type FormEvent } from "react";
 import type { Dictionary } from "@/i18n/dictionaries/en";
-import { inboxFor } from "@/lib/email-help";
+import { inboxFor } from "@/lib/email-inbox";
 import { fill } from "@/lib/text";
 
 /** What a person types or pastes: the digits only, so "123 456" and "123-456" both work. */

@@ -1,10 +1,10 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { LinkedText } from "@/components/linked-text";
 import { WELCOME_BACK_KEY } from "@/components/welcome-back";
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { CodeEntry } from "@/components/code-entry";
 import { EmailSuggestion } from "@/components/email-suggestion";
 import { Icon } from "@/components/shell/icons";
 import type { Locale } from "@/i18n/config";
@@ -13,9 +13,12 @@ import { setBotWidgetStrings, solveBotCheck } from "@/lib/bot-check-client";
 import { CONSENT_VERSION, DISCLAIMER_VERSION, type SignupMetadata } from "@/lib/supabase/config";
 import { accountsEnabled } from "@/lib/supabase/env";
 import { emailSchema, isAdult, PROFILE_STORAGE_KEY, regionChoices, stepNumber, steps, todayInToronto, type RegionChoice, type Step } from "@/lib/onboarding";
-import { categories, type Category } from "@/lib/question";
+import type { Category } from "@/lib/question";
 import { landingPath } from "@/lib/return-path";
 import { fill } from "@/lib/text";
+
+// Only the last screen shows the code box, so it loads then, keeping the first load inside the performance budget.
+const CodeEntry = dynamic(() => import("@/components/code-entry").then((m) => m.CodeEntry));
 
 type Props = {
   locale: Locale;
@@ -42,19 +45,19 @@ type StoredProfile = {
 const BLOCK_KEY = "consensa:age-blocked";
 const STEP_KEY = "consensa:onboarding";
 
-type Draft = { region: RegionChoice | null; topics: Category[] };
+type Draft = { region: RegionChoice | null };
 
 function readDraft(): Draft {
   try {
     const raw = window.sessionStorage.getItem(STEP_KEY);
     if (raw) {
       const d = JSON.parse(raw) as Partial<Draft>;
-      return { region: regionChoices.includes(d.region as RegionChoice) ? (d.region as RegionChoice) : null, topics: (d.topics ?? []).filter((c): c is Category => (categories as readonly string[]).includes(c)) };
+      return { region: regionChoices.includes(d.region as RegionChoice) ? (d.region as RegionChoice) : null };
     }
   } catch {
     /* ignore */
   }
-  return { region: null, topics: [] };
+  return { region: null };
 }
 
 /**
@@ -69,7 +72,7 @@ function readDraft(): Draft {
 export function OnboardingFlow({ locale, t, regionNames, codeT, disclaimer, next = null }: Props) {
   const [step, setStep] = useState<Step>("age");
   const [blocked, setBlocked] = useState(false);
-  const [draft, setDraft] = useState<Draft>({ region: null, topics: [] });
+  const [draft, setDraft] = useState<Draft>({ region: null });
   const [saved, setSaved] = useState<StoredProfile | null>(null);
   const [linkFailed, setLinkFailed] = useState<string | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -192,7 +195,7 @@ export function OnboardingFlow({ locale, t, regionNames, codeT, disclaimer, next
               locale,
               adult: true,
               region: draft.region ?? "none",
-              topics: draft.topics,
+              topics: [],
               email,
               consents: { terms: true, disclaimer: { version: DISCLAIMER_VERSION, readToEnd: true }, ...consents, at: new Date().toISOString() },
             };
