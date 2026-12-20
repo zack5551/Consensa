@@ -54,6 +54,14 @@ describe("POST /api/auth/sign-up", () => {
     expect(resend).not.toHaveBeenCalled();
   });
 
+  it("refuses a throwaway address before any account is made", async () => {
+    const res = await post({ email: "someone@mailinator.com", data });
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({ error: "disposable" });
+    expect(createUser).not.toHaveBeenCalled();
+    expect(signInWithOtp).not.toHaveBeenCalled();
+  });
+
   it("points the link at the fixed site address when it is set", async () => {
     vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://cansensus.test/");
     resend.mockClear();

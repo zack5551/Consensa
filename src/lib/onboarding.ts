@@ -69,7 +69,8 @@ export const profileSchema = z.object({
 
 export type Profile = z.infer<typeof profileSchema>;
 
-export const steps = ["language", "age", "region", "topics", "account", "done"] as const;
+/** Fewer screens (zack, 2026-12-20): the language comes from the address and the header switch; no topics screen. */
+export const steps = ["age", "region", "account", "done"] as const;
 export type Step = (typeof steps)[number];
 
 export function nextStep(step: Step): Step {
@@ -79,7 +80,7 @@ export function nextStep(step: Step): Step {
 
 export function previousStep(step: Step): Step {
   const i = steps.indexOf(step);
-  return steps[Math.max(0, i - 1)] ?? "language";
+  return steps[Math.max(0, i - 1)] ?? "age";
 }
 
 /** 1-based position for "Step 2 of 5". The final "done" screen isn't counted as a step. */

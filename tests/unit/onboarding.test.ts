@@ -44,14 +44,14 @@ describe("consents", () => {
 
 describe("steps", () => {
   it("moves forward and back and stops at the ends", () => {
-    expect(nextStep("language")).toBe("age");
+    expect(nextStep("age")).toBe("region");
     expect(nextStep("done")).toBe("done");
-    expect(previousStep("language")).toBe("language");
-    expect(previousStep("account")).toBe("topics");
+    expect(previousStep("age")).toBe("age");
+    expect(previousStep("account")).toBe("region");
   });
   it("numbers steps without counting the final screen", () => {
-    expect(stepNumber("language")).toEqual({ current: 1, total: 5 });
-    expect(stepNumber("account")).toEqual({ current: 5, total: 5 });
-    expect(stepNumber("done")).toEqual({ current: 5, total: 5 });
+    expect(stepNumber("age")).toEqual({ current: 1, total: 3 });
+    expect(stepNumber("account")).toEqual({ current: 3, total: 3 });
+    expect(stepNumber("done")).toEqual({ current: 3, total: 3 });
   });
 });

@@ -9,6 +9,7 @@ import { landingPath } from "@/lib/return-path";
 import { serverSupabase } from "@/lib/supabase/server";
 import { adminSupabase } from "@/lib/supabase/admin";
 import { callerIp } from "@/lib/server/proxy-check";
+import { isDisposableEmail } from "@/lib/server/disposable-email";
 
 const bodySchema = z.object({ email: z.string().trim().email().max(254), data: signupMetadataSchema, altcha: z.string().max(4096).nullable().optional(), next: z.string().max(MAX_NEXT_LENGTH).optional() }).strict();
 
@@ -30,6 +31,9 @@ export async function POST(request: NextRequest) {
   if (!allowSignUp(callerIp(request.headers, Boolean(process.env.VERCEL)) ?? "unknown")) return NextResponse.json({ error: "slow down" }, { status: 429, headers: { ...noStore, "Retry-After": "60" } });
   const parsed = bodySchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "invalid" }, { status: 400, headers: noStore });
+  // A throwaway address never gets an account. Checked against our own copy of the list; nothing is sent anywhere.
+  // Saying so reveals nothing about who has an account: the list is public.
+  if (isDisposableEmail(parsed.data.email)) return NextResponse.json({ error: "disposable" }, { status: 400, headers: noStore });
   const supabase = await serverSupabase();
   if (!supabase) return NextResponse.json({ error: "accounts off" }, { status: 404, headers: noStore });
   if ((await verifyBotCheck(parsed.data.altcha ?? null)) === "fail") return NextResponse.json({ error: "bot check" }, { status: 403, headers: noStore });

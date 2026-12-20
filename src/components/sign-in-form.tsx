@@ -4,12 +4,12 @@ import Link from "next/link";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/en";
-import { mailAppFor, suggestEmail } from "@/lib/email-typo";
 import { emailSchema } from "@/lib/onboarding";
 import { browserSupabase } from "@/lib/supabase/browser";
 import { accountsEnabled } from "@/lib/supabase/env";
 import { authErrorCode } from "@/lib/supabase/error-code";
 import { CodeEntry } from "@/components/code-entry";
+import { EmailSuggestion } from "@/components/email-suggestion";
 import { LinkedText } from "@/components/linked-text";
 import { landingPath, welcomeHref } from "@/lib/return-path";
 import { fill } from "@/lib/text";
@@ -33,7 +33,7 @@ export function SignInForm({
   t: Dictionary["signIn"];
   legal: Pick<Dictionary["legal"], "signInNote" | "termsLink" | "disclaimerLink">;
   expired?: boolean;
-  /** The email link was opened in another browser (often a phone's mail app): the code still works. */
+  /** The email link was opened in a different browser (often a phone's mail app), so it can't sign in there. */
   otherDevice?: boolean;
   next?: string | null;
 }) {
@@ -42,6 +42,7 @@ export function SignInForm({
   const [failed, setFailed] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState<string | null>(null);
+  const [left, setLeft] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const ids = useId();
 
@@ -75,9 +76,6 @@ export function SignInForm({
     setSent(value);
   }
 
-  const app = sent ? mailAppFor(sent) : null;
-  const suggestion = emailSchema.safeParse(email.trim()).success ? suggestEmail(email) : null;
-
   if (sent) {
     return (
       <section className="grid gap-4">
@@ -86,11 +84,6 @@ export function SignInForm({
         </h2>
         <p className="m-0 text-body-lg text-ink-2">{fill(t.sentBody, { email: sent })}</p>
         {accountsEnabled && <CodeEntry t={t.code} email={sent} landing={landingPath(locale, next)} />}
-        {accountsEnabled && app && (
-          <a href={app.href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center justify-self-start rounded-control border border-line px-4 py-2 text-body-sm font-semibold hover:bg-sunken">
-            {fill(t.openMail, { app: app.name })}
-          </a>
-        )}
         {accountsEnabled && (
           // Unknown addresses get the same answer as real ones, so this is the nudge for someone new who came here first.
           <p className="m-0 text-body-sm text-ink-2">
@@ -133,6 +126,7 @@ export function SignInForm({
             setEmail(e.target.value);
             setError(false);
           }}
+          onBlur={() => setLeft(true)}
           aria-invalid={error || undefined}
           aria-describedby={error ? `${ids}-err` : undefined}
           className="h-12 w-full rounded-control border border-control bg-surface px-3 text-body text-ink aria-[invalid]:border-[var(--cn-danger)]"
@@ -142,11 +136,7 @@ export function SignInForm({
             {t.invalid}
           </p>
         )}
-        {suggestion && (
-          <button type="button" onClick={() => setEmail(suggestion)} className="justify-self-start text-left text-body-sm font-semibold text-link underline underline-offset-2">
-            {fill(t.didYouMean, { email: suggestion })}
-          </button>
-        )}
+        <EmailSuggestion email={email} show={left} t={t} onUse={setEmail} />
       </div>
       <button type="submit" disabled={busy} aria-busy={busy || undefined} className="min-h-11 disabled:opacity-60 rounded-control bg-ink px-5 py-3 text-body font-bold text-paper hover:opacity-90 press">
         {t.submit}
