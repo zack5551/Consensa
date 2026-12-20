@@ -7,17 +7,15 @@ const axe = async (page: Page) =>
 test("an adult goes through onboarding in French with every consent unticked by default", async ({ page }) => {
   await page.goto("/fr/welcome");
   expect(await axe(page)).toEqual([]);
-  await page.getByRole("button", { name: "Français" }).click();
 
-  await expect(page.getByRole("heading", { name: "D’abord, quel âge avez-vous?" })).toBeFocused();
+  // Three screens now (2026-12-20): the language comes from the address, and there's no topics screen.
+  await expect(page.getByText("Étape 1 sur 3")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "D’abord, quel âge avez-vous?" })).toBeVisible();
   await page.getByLabel("Date de naissance").fill("1990-05-01");
   await page.getByRole("button", { name: "Continuer" }).click();
 
   await expect(page.getByRole("heading", { name: "Où habitez-vous?" })).toBeVisible();
   await page.getByLabel("Quebec").or(page.getByLabel("Québec")).first().check();
-  await page.getByRole("button", { name: "Continuer" }).click();
-
-  await page.getByText("Météo").click();
   await page.getByRole("button", { name: "Continuer" }).click();
 
   await expect(page.getByRole("heading", { name: "Gardez votre bilan" })).toBeVisible();
@@ -54,7 +52,6 @@ test("an adult goes through onboarding in French with every consent unticked by 
 
 test("someone under 18 is stopped and stays stopped for the visit", async ({ page }) => {
   await page.goto("/en/welcome");
-  await page.getByRole("button", { name: "English" }).click();
   await page.getByLabel("Date of birth").fill("2012-01-01");
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.getByRole("heading", { name: "CANsensus is for people 18 and over" })).toBeVisible();
@@ -64,8 +61,8 @@ test("someone under 18 is stopped and stays stopped for the visit", async ({ pag
 
 test("choosing the other language moves onboarding to that language", async ({ page }) => {
   await page.goto("/en/welcome");
-  await page.getByRole("main").getByRole("link", { name: "Français" }).click();
-  await expect(page).toHaveURL(/\/fr\/welcome\?step=age/);
+  await page.getByRole("banner").getByRole("link", { name: "Français" }).click();
+  await expect(page).toHaveURL(/\/fr\/welcome$/);
   await expect(page.getByRole("heading", { name: "D’abord, quel âge avez-vous?" })).toBeVisible();
 });
 
@@ -90,15 +87,10 @@ test("sign-in and onboarding carry the question page through, and finish there",
   await page.getByRole("main").getByRole("link", { name: "Get started" }).click();
   await expect(page).toHaveURL(new RegExp(`/en/welcome\\?next=${question}$`));
 
-  // The other language keeps the same question, in that language.
-  await expect(page.getByRole("main").getByRole("link", { name: "Français" })).toHaveAttribute("href", "/fr/welcome?step=age&next=/fr/q/boc-cut-dec-2026");
-
-  await page.getByRole("button", { name: "English" }).click();
   await page.getByLabel("Date of birth").fill("1990-05-01");
   await page.getByRole("button", { name: "Continue" }).click();
   await page.getByRole("radio").first().check();
   await page.getByRole("button", { name: "Continue" }).click();
-  await page.getByRole("button", { name: "Skip" }).click();
   await page.getByLabel("Email", { exact: true }).fill("sam@example.ca");
   await page.getByRole("region", { name: /scroll to read it all/ }).evaluate((box) => box.scrollTo(0, box.scrollHeight));
   await page.getByRole("checkbox", { name: /I’ve read the whole disclaimer/ }).check();
@@ -107,13 +99,36 @@ test("sign-in and onboarding carry the question page through, and finish there",
   await expect(page.getByRole("main").getByRole("link", { name: "Make your first call" })).toHaveAttribute("href", question);
 });
 
+test("a likely email typo gets a suggestion, which only changes the address when tapped", async ({ page }) => {
+  await page.goto("/en/sign-in");
+  const email = page.getByLabel("Email", { exact: true });
+  await email.fill("sam@gmial.con");
+  await expect(page.getByText("Did you mean sam@gmail.com?")).toHaveCount(0); // not while typing
+  await email.blur();
+  await expect(page.getByText("Did you mean sam@gmail.com?")).toBeVisible();
+  expect(await axe(page)).toEqual([]);
+  await expect(email).toHaveValue("sam@gmial.con");
+  await page.getByRole("button", { name: "Use this" }).click();
+  await expect(email).toHaveValue("sam@gmail.com");
+  await expect(page.getByText(/Did you mean/)).toHaveCount(0);
+
+  await page.goto("/fr/welcome");
+  await page.getByLabel("Date de naissance").fill("1990-05-01");
+  await page.getByRole("button", { name: "Continuer" }).click();
+  await page.getByRole("radio").first().check();
+  await page.getByRole("button", { name: "Continuer" }).click();
+  const courriel = page.getByLabel("Courriel", { exact: true });
+  await courriel.fill("lea@videotron.cs");
+  await courriel.blur();
+  await page.getByRole("button", { name: "Utiliser celle-ci" }).click();
+  await expect(courriel).toHaveValue("lea@videotron.ca");
+});
+
 test("a next that leaves the site, or carries a query, is dropped", async ({ page }) => {
   for (const next of ["//evil.com", "https://evil.com", "/en/../..", "/en/q/boc-cut-dec-2026?utm_source=mail"]) {
     await page.goto(`/en/sign-in?next=${encodeURIComponent(next)}`);
     await expect(page.getByRole("main").getByRole("link", { name: "Get started" })).toHaveAttribute("href", "/en/welcome");
   }
-  await page.goto(`/en/welcome?next=${encodeURIComponent("//evil.com")}`);
-  await expect(page.getByRole("main").getByRole("link", { name: "Français" })).toHaveAttribute("href", "/fr/welcome?step=age");
 });
 
 test("the header language switch and sign-in button keep the question on onboarding and sign-in", async ({ page }) => {

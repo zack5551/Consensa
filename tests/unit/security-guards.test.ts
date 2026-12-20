@@ -177,6 +177,9 @@ const allowedDomains = [
 const allowedExactHosts = new Set([
   "twitter.com", "x.com", "www.x.com", "threads.net", "www.threads.net", "threads.com", "www.threads.com",
   "instagram.com", "www.instagram.com", "facebook.com", "www.facebook.com",
+  // "Open Gmail"-style inbox links after a sign-in code is sent (src/lib/email-inbox.ts, 2026-12-20). Plain links the
+  // person chooses to follow, in a new tab: no script, no request from our pages, nothing about them sent (rule 7).
+  "mail.google.com", "outlook.live.com", "mail.yahoo.com", "www.icloud.com", "mail.proton.me",
 ]);
 
 /**

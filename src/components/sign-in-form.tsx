@@ -9,6 +9,7 @@ import { browserSupabase } from "@/lib/supabase/browser";
 import { accountsEnabled } from "@/lib/supabase/env";
 import { authErrorCode } from "@/lib/supabase/error-code";
 import { CodeEntry } from "@/components/code-entry";
+import { EmailSuggestion } from "@/components/email-suggestion";
 import { LinkedText } from "@/components/linked-text";
 import { landingPath, welcomeHref } from "@/lib/return-path";
 import { fill } from "@/lib/text";
@@ -38,6 +39,7 @@ export function SignInForm({
   const [failed, setFailed] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState<string | null>(null);
+  const [left, setLeft] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const ids = useId();
 
@@ -112,6 +114,7 @@ export function SignInForm({
             setEmail(e.target.value);
             setError(false);
           }}
+          onBlur={() => setLeft(true)}
           aria-invalid={error || undefined}
           aria-describedby={error ? `${ids}-err` : undefined}
           className="h-12 w-full rounded-control border border-control bg-surface px-3 text-body text-ink aria-[invalid]:border-[var(--cn-danger)]"
@@ -121,6 +124,7 @@ export function SignInForm({
             {t.invalid}
           </p>
         )}
+        <EmailSuggestion email={email} show={left} t={t} onUse={setEmail} />
       </div>
       <button type="submit" disabled={busy} aria-busy={busy || undefined} className="min-h-11 disabled:opacity-60 rounded-control bg-ink px-5 py-3 text-body font-bold text-paper hover:opacity-90 press">
         {t.submit}

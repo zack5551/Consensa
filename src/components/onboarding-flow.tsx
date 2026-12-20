@@ -1,10 +1,11 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { LinkedText } from "@/components/linked-text";
 import { WELCOME_BACK_KEY } from "@/components/welcome-back";
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { CodeEntry } from "@/components/code-entry";
+import { EmailSuggestion } from "@/components/email-suggestion";
 import { Icon } from "@/components/shell/icons";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/en";
@@ -12,15 +13,17 @@ import { setBotWidgetStrings, solveBotCheck } from "@/lib/bot-check-client";
 import { CONSENT_VERSION, DISCLAIMER_VERSION, type SignupMetadata } from "@/lib/supabase/config";
 import { accountsEnabled } from "@/lib/supabase/env";
 import { emailSchema, isAdult, PROFILE_STORAGE_KEY, regionChoices, stepNumber, steps, todayInToronto, type RegionChoice, type Step } from "@/lib/onboarding";
-import { categories, type Category } from "@/lib/question";
-import { inLocale, landingPath, welcomeHref } from "@/lib/return-path";
+import type { Category } from "@/lib/question";
+import { landingPath } from "@/lib/return-path";
 import { fill } from "@/lib/text";
+
+// Only the last screen shows the code box, so it loads then, keeping the first load inside the performance budget.
+const CodeEntry = dynamic(() => import("@/components/code-entry").then((m) => m.CodeEntry));
 
 type Props = {
   locale: Locale;
   t: Dictionary["onboarding"];
   regionNames: Dictionary["province"]["names"];
-  categoryNames: Dictionary["board"]["categories"];
   /** The "enter the code from the email" strings, shared with sign-in. */
   codeT: Dictionary["signIn"]["code"];
   /** The full disclaimer, shown in the scroll-to-agree box at the account step (LEX, 2026-12-20). */
@@ -42,39 +45,41 @@ type StoredProfile = {
 const BLOCK_KEY = "consensa:age-blocked";
 const STEP_KEY = "consensa:onboarding";
 
-type Draft = { region: RegionChoice | null; topics: Category[] };
+type Draft = { region: RegionChoice | null };
 
 function readDraft(): Draft {
   try {
     const raw = window.sessionStorage.getItem(STEP_KEY);
     if (raw) {
       const d = JSON.parse(raw) as Partial<Draft>;
-      return { region: regionChoices.includes(d.region as RegionChoice) ? (d.region as RegionChoice) : null, topics: (d.topics ?? []).filter((c): c is Category => (categories as readonly string[]).includes(c)) };
+      return { region: regionChoices.includes(d.region as RegionChoice) ? (d.region as RegionChoice) : null };
     }
   } catch {
     /* ignore */
   }
-  return { region: null, topics: [] };
+  return { region: null };
 }
 
 /**
- * Onboarding: language → 18+ check → region → topics → account with four separate, unticked consents → done.
+ * Onboarding: 18+ check → region → account with four separate, unticked consents → done. The language comes from
+ * the address (/en or /fr, picked from the browser), with the EN/FR switch in the header; no topics screen
+ * (zack, 2026-12-20: fewer screens, and nothing used those choices yet).
  * Each step is one question with one action. Focus moves to the new step's heading so screen-reader and
  * keyboard users always know where they are. In preview mode nothing is sent anywhere; with accounts on, the
  * last step emails a link that finishes creating the account. With `next`, the link and the last step bring
  * people back to that page (the question they were on) instead of today.
  */
-export function OnboardingFlow({ locale, t, regionNames, categoryNames, codeT, disclaimer, next = null }: Props) {
-  const [step, setStep] = useState<Step>("language");
+export function OnboardingFlow({ locale, t, regionNames, codeT, disclaimer, next = null }: Props) {
+  const [step, setStep] = useState<Step>("age");
   const [blocked, setBlocked] = useState(false);
-  const [draft, setDraft] = useState<Draft>({ region: null, topics: [] });
+  const [draft, setDraft] = useState<Draft>({ region: null });
   const [saved, setSaved] = useState<StoredProfile | null>(null);
   const [linkFailed, setLinkFailed] = useState<string | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const first = useRef(true);
   const ids = useId();
 
-  // Resume: a language switch reloads the page in the other locale with ?step=age.
+  // Resume: older links may carry ?step=age, which is the first screen anyway.
   useEffect(() => {
     try {
       if (window.sessionStorage.getItem(BLOCK_KEY) === "1") setBlocked(true);
@@ -103,7 +108,7 @@ export function OnboardingFlow({ locale, t, regionNames, categoryNames, codeT, d
   }, [step, blocked]);
 
   const go = (to: Step) => setStep(to);
-  const back = () => go(steps[Math.max(0, steps.indexOf(step) - 1)] ?? "language");
+  const back = () => go(steps[Math.max(0, steps.indexOf(step) - 1)] ?? "age");
 
   if (blocked) {
     return (
@@ -135,42 +140,11 @@ export function OnboardingFlow({ locale, t, regionNames, categoryNames, codeT, d
     <div className="grid gap-6">
       {progress}
 
-      {step === "language" && (
-        <Panel headingRef={heading} title={t.language.title} body={t.language.body}>
-          <div className="grid gap-3 sm:grid-cols-2">
-            {(["fr", "en"] as const).map((l) => {
-              const isCurrent = l === locale;
-              const label = l === "fr" ? t.language.fr : t.language.en;
-              return isCurrent ? (
-                <button key={l} type="button" lang={l} onClick={() => go("age")} className="flex min-h-16 items-center justify-between rounded-card border-2 border-ink bg-surface px-5 py-4 text-left text-title-sm font-bold hover:bg-sunken">
-                  {label}
-                  <Icon name="arrow" />
-                </button>
-              ) : (
-                <a
-                  key={l}
-                  href={welcomeHref(l, inLocale(next, l), "step=age")}
-                  lang={l}
-                  hrefLang={l}
-                  onClick={() => {
-                    document.cookie = `locale=${l}; path=/; max-age=31536000; samesite=lax`;
-                  }}
-                  className="flex min-h-16 items-center justify-between rounded-card border border-line bg-surface px-5 py-4 text-title-sm font-bold hover:bg-sunken"
-                >
-                  {label}
-                  <Icon name="arrow" />
-                </a>
-              );
-            })}
-          </div>
-        </Panel>
-      )}
-
       {step === "age" && (
         <AgeStep
           t={t}
           headingRef={heading}
-          back={backButton}
+          back={<span />}
           onAdult={() => go("region")}
           onUnder={() => {
             try {
@@ -202,39 +176,8 @@ export function OnboardingFlow({ locale, t, regionNames, categoryNames, codeT, d
             </div>
           </fieldset>
           <Actions back={backButton}>
-            <button type="button" disabled={!draft.region} onClick={() => go("topics")} className="min-h-11 rounded-control bg-ink px-5 py-3 text-body font-bold text-paper hover:opacity-90 press disabled:cursor-not-allowed disabled:opacity-40">
+            <button type="button" disabled={!draft.region} onClick={() => go("account")} className="min-h-11 rounded-control bg-ink px-5 py-3 text-body font-bold text-paper hover:opacity-90 press disabled:cursor-not-allowed disabled:opacity-40">
               {t.next}
-            </button>
-          </Actions>
-        </Panel>
-      )}
-
-      {step === "topics" && (
-        <Panel headingRef={heading} title={t.topics.title} body={t.topics.body}>
-          <fieldset className="m-0 grid gap-3 border-0 p-0">
-            <legend className="sr-only">{t.topics.legend}</legend>
-            <div className="flex flex-wrap gap-2">
-              {categories.map((c) => (
-                <label
-                  key={c}
-                  className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-line bg-surface px-4 py-2 text-body font-semibold has-[:checked]:border-side-a has-[:checked]:bg-side-a-soft has-[:checked]:text-side-a-text has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[var(--cn-focus)]"
-                >
-                  <input
-                    type="checkbox"
-                    className="sr-only"
-                    checked={draft.topics.includes(c)}
-                    onChange={(e) => setDraft((d) => ({ ...d, topics: e.target.checked ? [...d.topics, c] : d.topics.filter((x) => x !== c) }))}
-                  />
-                  {draft.topics.includes(c) && <Icon name="check" className="size-4" />}
-                  {categoryNames[c]}
-                </label>
-              ))}
-            </div>
-            <p className="m-0 text-caption text-ink-2">{t.topics.sportsNote}</p>
-          </fieldset>
-          <Actions back={backButton}>
-            <button type="button" onClick={() => go("account")} className="min-h-11 rounded-control bg-ink px-5 py-3 text-body font-bold text-paper hover:opacity-90 press">
-              {draft.topics.length ? t.next : t.skip}
             </button>
           </Actions>
         </Panel>
@@ -252,7 +195,7 @@ export function OnboardingFlow({ locale, t, regionNames, categoryNames, codeT, d
               locale,
               adult: true,
               region: draft.region ?? "none",
-              topics: draft.topics,
+              topics: [],
               email,
               consents: { terms: true, disclaimer: { version: DISCLAIMER_VERSION, readToEnd: true }, ...consents, at: new Date().toISOString() },
             };
@@ -302,7 +245,6 @@ export function OnboardingFlow({ locale, t, regionNames, categoryNames, codeT, d
           <dl className="m-0 grid border-t-2 border-ink">
             <Row term={t.done.language} value={saved.locale === "fr" ? t.language.fr : t.language.en} />
             <Row term={t.done.region} value={saved.region === "none" ? t.region.none : regionNames[saved.region]} />
-            <Row term={t.done.topics} value={saved.topics.length ? saved.topics.map((c) => categoryNames[c]).join(", ") : t.done.noTopics} />
             <Row
               term={t.done.summary}
               value={fill(t.done.consents, { data: saved.consents.dataLicensing ? t.done.yes : t.done.no, analytics: saved.consents.analytics ? t.done.yes : t.done.no, marketing: saved.consents.marketing ? t.done.yes : t.done.no })}
@@ -318,8 +260,14 @@ export function OnboardingFlow({ locale, t, regionNames, categoryNames, codeT, d
       {accountsEnabled && step === "done" && saved ? (
         <>
           <p role="status" className="m-0 rounded-control border border-line bg-sunken p-3 text-body-sm">
-            {linkFailed ? `${t.failed} ${fill(t.errorCode, { code: linkFailed })}` : fill(t.liveNote, { email: saved.email })}
+            {linkFailed === "disposable" ? t.disposable : linkFailed ? `${t.failed} ${fill(t.errorCode, { code: linkFailed })}` : fill(t.liveNote, { email: saved.email })}
           </p>
+          {/* A throwaway address was refused before any account was made: back to the email step to use another one. */}
+          {linkFailed === "disposable" && (
+            <button type="button" onClick={() => { setLinkFailed(null); go("account"); }} className="min-h-11 justify-self-start rounded-control border border-line px-4 py-2 text-body font-semibold hover:bg-sunken press">
+              {t.useAnother}
+            </button>
+          )}
           {!linkFailed && <CodeEntry t={codeT} email={saved.email} landing={landingPath(locale, next)} />}
         </>
       ) : accountsEnabled ? null : (
@@ -425,6 +373,7 @@ function AccountStep({
   onDone: (email: string, consents: { dataLicensing: boolean; analytics: boolean; marketing: boolean }) => void;
 }) {
   const [email, setEmail] = useState("");
+  const [left, setLeft] = useState(false);
   const [terms, setTerms] = useState(false);
   const [agreed, setAgreed] = useState(false);
   const { boxRef, readToEnd } = useReadToEnd();
@@ -470,6 +419,7 @@ function AccountStep({
             autoComplete="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
+            onBlur={() => setLeft(true)}
             aria-invalid={errors.email || undefined}
             aria-describedby={`${ids}-email-hint${errors.email ? ` ${ids}-email-err` : ""}`}
             className="h-12 w-full rounded-control border border-control bg-surface px-3 text-body text-ink aria-[invalid]:border-[var(--cn-danger)]"
@@ -482,6 +432,7 @@ function AccountStep({
               {t.account.emailInvalid}
             </p>
           )}
+          <EmailSuggestion email={email} show={left} t={t.account} onUse={setEmail} />
         </div>
 
         {/*
