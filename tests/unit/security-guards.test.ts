@@ -177,6 +177,9 @@ const allowedDomains = [
 const allowedExactHosts = new Set([
   "twitter.com", "x.com", "www.x.com", "threads.net", "www.threads.net", "threads.com", "www.threads.com",
   "instagram.com", "www.instagram.com", "facebook.com", "www.facebook.com",
+  // "Open Gmail / Outlook / Yahoo" after a code is sent (src/lib/email-typo.ts): a plain link the person taps to open
+  // their own inbox. Nothing about them goes in the address, so no data leaves Canada (rule 7); not an advertiser (rule 8).
+  "mail.google.com", "outlook.live.com", "mail.yahoo.com",
 ]);
 
 /**

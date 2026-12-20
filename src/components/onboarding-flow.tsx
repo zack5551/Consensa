@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { LinkedText } from "@/components/linked-text";
 import { WELCOME_BACK_KEY } from "@/components/welcome-back";
-import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { CodeEntry } from "@/components/code-entry";
 import { Icon } from "@/components/shell/icons";
 import type { Locale } from "@/i18n/config";
@@ -11,6 +11,7 @@ import type { Dictionary } from "@/i18n/dictionaries/en";
 import { setBotWidgetStrings, solveBotCheck } from "@/lib/bot-check-client";
 import { CONSENT_VERSION, DISCLAIMER_VERSION, type SignupMetadata } from "@/lib/supabase/config";
 import { accountsEnabled } from "@/lib/supabase/env";
+import { mailAppFor, suggestEmail } from "@/lib/email-typo";
 import { emailSchema, isAdult, PROFILE_STORAGE_KEY, regionChoices, stepNumber, steps, todayInToronto, type RegionChoice, type Step } from "@/lib/onboarding";
 import { categories, type Category } from "@/lib/question";
 import { inLocale, landingPath, welcomeHref } from "@/lib/return-path";
@@ -23,6 +24,8 @@ type Props = {
   categoryNames: Dictionary["board"]["categories"];
   /** The "enter the code from the email" strings, shared with sign-in. */
   codeT: Dictionary["signIn"]["code"];
+  /** The typo check and "Open Gmail" strings, shared with sign-in. */
+  mailT: Pick<Dictionary["signIn"], "didYouMean" | "openMail">;
   /** The full disclaimer, shown in the scroll-to-agree box at the account step (LEX, 2026-12-20). */
   disclaimer: Dictionary["disclaimerPage"]["sections"];
   /** The page to come back to (already checked with returnPath on the page), e.g. the question someone was on. */
@@ -64,12 +67,16 @@ function readDraft(): Draft {
  * last step emails a link that finishes creating the account. With `next`, the link and the last step bring
  * people back to that page (the question they were on) instead of today.
  */
-export function OnboardingFlow({ locale, t, regionNames, categoryNames, codeT, disclaimer, next = null }: Props) {
+export function OnboardingFlow({ locale, t, regionNames, categoryNames, codeT, mailT, disclaimer, next = null }: Props) {
   const [step, setStep] = useState<Step>("language");
   const [blocked, setBlocked] = useState(false);
   const [draft, setDraft] = useState<Draft>({ region: null, topics: [] });
   const [saved, setSaved] = useState<StoredProfile | null>(null);
   const [linkFailed, setLinkFailed] = useState<string | null>(null);
+  const [sending, setSending] = useState(false);
+  const [sentAt, setSentAt] = useState(0);
+  const [resent, setResent] = useState(false);
+  const [signedIn, setSignedIn] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const first = useRef(true);
   const ids = useId();
@@ -84,7 +91,51 @@ export function OnboardingFlow({ locale, t, regionNames, categoryNames, codeT, d
     setDraft(readDraft());
     const requested = new URLSearchParams(window.location.search).get("step");
     if (requested === "age") setStep("age");
+    // Someone already signed in doesn't need to sign up again.
+    if (accountsEnabled) {
+      fetch("/api/session", { cache: "no-store" })
+        .then((res) => (res.ok ? (res.json() as Promise<{ signedIn?: boolean }>) : null))
+        .then((body) => setSignedIn(body?.signedIn === true))
+        .catch(() => {});
+    }
   }, []);
+
+  /** Asks the server to email the code (after the quick bot check). Used for the first send, a resend and a retry. */
+  const sendCode = useCallback(
+    (profile: StoredProfile) => {
+      const data: SignupMetadata = {
+        consentVersion: CONSENT_VERSION,
+        locale,
+        adult: true,
+        terms: true,
+        region: profile.region,
+        topics: profile.topics,
+        dataLicensing: profile.consents.dataLicensing,
+        analytics: profile.consents.analytics,
+        marketing: profile.consents.marketing,
+        disclaimer: { version: DISCLAIMER_VERSION, readToEnd: true, at: profile.consents.at },
+      };
+      setLinkFailed(null);
+      setSending(true);
+      setBotWidgetStrings(locale, t.botWidget);
+      return solveBotCheck()
+        .then((altcha) => fetch("/api/auth/sign-up", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: profile.email, data, altcha, ...(next ? { next } : {}) }) }))
+        .then(async (res) => {
+          const body = res.ok ? null : ((await res.json().catch(() => null)) as { error?: string } | null);
+          setLinkFailed(res.ok ? null : (body?.error ?? `http_${res.status}`).replace(/\s/g, "_"));
+          return res.ok;
+        })
+        .catch(() => {
+          setLinkFailed("network");
+          return false;
+        })
+        .finally(() => {
+          setSending(false);
+          setSentAt(Date.now());
+        });
+    },
+    [locale, next, t.botWidget],
+  );
 
   useEffect(() => {
     try {
@@ -104,6 +155,16 @@ export function OnboardingFlow({ locale, t, regionNames, categoryNames, codeT, d
 
   const go = (to: Step) => setStep(to);
   const back = () => go(steps[Math.max(0, steps.indexOf(step) - 1)] ?? "language");
+
+  if (signedIn && step !== "done") {
+    return (
+      <Panel headingRef={heading} title={t.signedIn.title} body={t.signedIn.body}>
+        <Link href={landingPath(locale, next)} className="justify-self-start rounded-control bg-ink px-5 py-3 text-body font-bold text-paper hover:opacity-90 press">
+          {t.signedIn.action}
+        </Link>
+      </Panel>
+    );
+  }
 
   if (blocked) {
     return (
@@ -243,6 +304,8 @@ export function OnboardingFlow({ locale, t, regionNames, categoryNames, codeT, d
       {step === "account" && (
         <AccountStep
           t={t}
+          mailT={mailT}
+          initial={saved}
           disclaimer={disclaimer}
           locale={locale}
           headingRef={heading}
@@ -271,60 +334,108 @@ export function OnboardingFlow({ locale, t, regionNames, categoryNames, codeT, d
               /* storage blocked */
             }
             if (!accountsEnabled) return;
-            // The server checks the quick bot check, then sends the link (see /api/auth/sign-up).
-            const data: SignupMetadata = {
-              consentVersion: CONSENT_VERSION,
-              locale,
-              adult: true,
-              terms: true,
-              region: profile.region,
-              topics: profile.topics,
-              dataLicensing: profile.consents.dataLicensing,
-              analytics: profile.consents.analytics,
-              marketing: profile.consents.marketing,
-              disclaimer: { version: DISCLAIMER_VERSION, readToEnd: true, at: profile.consents.at },
-            };
-            setLinkFailed(null);
-            setBotWidgetStrings(locale, t.botWidget);
-            void solveBotCheck()
-              .then((altcha) => fetch("/api/auth/sign-up", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, data, altcha, ...(next ? { next } : {}) }) }))
-              .then(async (res) => {
-                const body = res.ok ? null : ((await res.json().catch(() => null)) as { error?: string } | null);
-                setLinkFailed(res.ok ? null : (body?.error ?? `http_${res.status}`).replace(/\s/g, "_"));
-              })
-              .catch(() => setLinkFailed("network"));
+            // The server checks the quick bot check, then sends the code (see /api/auth/sign-up).
+            setResent(false);
+            void sendCode(profile);
           }}
         />
       )}
 
-      {step === "done" && saved && (
-        <Panel headingRef={heading} title={t.done.title} body={t.done.body}>
-          <dl className="m-0 grid border-t-2 border-ink">
-            <Row term={t.done.language} value={saved.locale === "fr" ? t.language.fr : t.language.en} />
-            <Row term={t.done.region} value={saved.region === "none" ? t.region.none : regionNames[saved.region]} />
-            <Row term={t.done.topics} value={saved.topics.length ? saved.topics.map((c) => categoryNames[c]).join(", ") : t.done.noTopics} />
-            <Row
-              term={t.done.summary}
-              value={fill(t.done.consents, { data: saved.consents.dataLicensing ? t.done.yes : t.done.no, analytics: saved.consents.analytics ? t.done.yes : t.done.no, marketing: saved.consents.marketing ? t.done.yes : t.done.no })}
-            />
-          </dl>
-          <Link href={landingPath(locale, next)} className="inline-flex items-center justify-center gap-2 rounded-control bg-ink px-5 py-3 text-body font-bold text-paper hover:opacity-90 press sm:justify-self-start">
-            {t.done.action}
-            <Icon name="arrow" className="size-4" />
-          </Link>
+      {/*
+        With accounts on, the account isn't made until the code is entered, so this step says exactly that: the code box
+        first, then help (open the mail app, spam folder, a new code, change the address). The summary of choices and
+        "Make your first call" belong to the preview only; with accounts on, the code lands people back where they were.
+      */}
+      {step === "done" && saved && accountsEnabled && (
+        <Panel headingRef={heading} title={t.check.title} body={fill(t.check.body, { email: saved.email })}>
+          {linkFailed ? (
+            <div className="grid gap-3">
+              <p role="alert" className="m-0 rounded-control border border-[var(--cn-danger)] bg-sunken p-3 text-body-sm">
+                {`${t.failed} ${fill(t.errorCode, { code: linkFailed })}`}
+              </p>
+              <button type="button" disabled={sending} onClick={() => void sendCode(saved)} className="min-h-11 justify-self-start rounded-control bg-ink px-5 py-3 text-body font-bold text-paper hover:opacity-90 disabled:opacity-60 press">
+                {t.check.retry}
+              </button>
+            </div>
+          ) : (
+            <CodeEntry t={codeT} email={saved.email} landing={landingPath(locale, next)} />
+          )}
+          <MailHelp t={t} mailT={mailT} email={saved.email} sending={sending} sentAt={sentAt} resent={resent} failed={Boolean(linkFailed)} onResend={() => void sendCode(saved).then((ok) => setResent(ok))} />
+          <button type="button" onClick={() => go("account")} className="inline-flex min-h-11 items-center justify-self-start rounded-control px-3 text-body-sm font-semibold text-link underline underline-offset-2 hover:bg-sunken">
+            {t.check.wrongEmail}
+          </button>
         </Panel>
       )}
 
-      {accountsEnabled && step === "done" && saved ? (
+      {step === "done" && saved && !accountsEnabled && (
         <>
-          <p role="status" className="m-0 rounded-control border border-line bg-sunken p-3 text-body-sm">
-            {linkFailed ? `${t.failed} ${fill(t.errorCode, { code: linkFailed })}` : fill(t.liveNote, { email: saved.email })}
-          </p>
-          {!linkFailed && <CodeEntry t={codeT} email={saved.email} landing={landingPath(locale, next)} />}
+          <Panel headingRef={heading} title={t.done.title} body={t.done.body}>
+            <dl className="m-0 grid border-t-2 border-ink">
+              <Row term={t.done.language} value={saved.locale === "fr" ? t.language.fr : t.language.en} />
+              <Row term={t.done.region} value={saved.region === "none" ? t.region.none : regionNames[saved.region]} />
+              <Row term={t.done.topics} value={saved.topics.length ? saved.topics.map((c) => categoryNames[c]).join(", ") : t.done.noTopics} />
+              <Row
+                term={t.done.summary}
+                value={fill(t.done.consents, { data: saved.consents.dataLicensing ? t.done.yes : t.done.no, analytics: saved.consents.analytics ? t.done.yes : t.done.no, marketing: saved.consents.marketing ? t.done.yes : t.done.no })}
+              />
+            </dl>
+            <Link href={landingPath(locale, next)} className="inline-flex items-center justify-center gap-2 rounded-control bg-ink px-5 py-3 text-body font-bold text-paper hover:opacity-90 press sm:justify-self-start">
+              {t.done.action}
+              <Icon name="arrow" className="size-4" />
+            </Link>
+          </Panel>
+          <p className="m-0 text-caption text-ink-2">{t.previewNote}</p>
         </>
-      ) : accountsEnabled ? null : (
-        <p className="m-0 text-caption text-ink-2">{t.previewNote}</p>
       )}
+    </div>
+  );
+}
+
+/** How long before "Send a new code" works again, so a double tap doesn't burn Supabase's hourly email limit. */
+const RESEND_WAIT_MS = 60_000;
+
+function MailHelp({
+  t,
+  mailT,
+  email,
+  sending,
+  sentAt,
+  resent,
+  failed,
+  onResend,
+}: {
+  t: Dictionary["onboarding"];
+  mailT: Pick<Dictionary["signIn"], "didYouMean" | "openMail">;
+  email: string;
+  sending: boolean;
+  sentAt: number;
+  resent: boolean;
+  failed: boolean;
+  onResend: () => void;
+}) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(id);
+  }, []);
+  const wait = sentAt ? Math.max(0, Math.ceil((sentAt + RESEND_WAIT_MS - now) / 1000)) : 0;
+  const app = mailAppFor(email);
+  return (
+    <div className="grid gap-3 border-t border-line pt-5">
+      {app && (
+        <a href={app.href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center justify-self-start rounded-control border border-line px-4 py-2 text-body-sm font-semibold hover:bg-sunken">
+          {fill(mailT.openMail, { app: app.name })}
+        </a>
+      )}
+      {!failed && <p className="m-0 text-body-sm text-ink-2">{t.check.spam}</p>}
+      {!failed && (
+        <button type="button" disabled={sending || wait > 0} onClick={onResend} className="min-h-11 justify-self-start rounded-control border border-line px-4 py-2 text-body-sm font-semibold tabular hover:bg-sunken disabled:cursor-not-allowed disabled:opacity-60">
+          {wait > 0 ? fill(t.check.resendIn, { seconds: wait }) : t.check.resend}
+        </button>
+      )}
+      <p role="status" className="m-0 text-body-sm text-ink-2">
+        {resent && !failed ? t.check.resent : ""}
+      </p>
     </div>
   );
 }
@@ -411,6 +522,8 @@ function AgeStep({ t, headingRef, back, onAdult, onUnder }: { t: Dictionary["onb
 
 function AccountStep({
   t,
+  mailT,
+  initial,
   disclaimer,
   locale,
   headingRef,
@@ -418,19 +531,23 @@ function AccountStep({
   onDone,
 }: {
   t: Dictionary["onboarding"];
+  mailT: Pick<Dictionary["signIn"], "didYouMean" | "openMail">;
+  /** What they entered before, when they come back from "Wrong email? Change it": nothing to tick or read again. */
+  initial: { email: string; consents: { dataLicensing: boolean; analytics: boolean; marketing: boolean } } | null;
   disclaimer: Dictionary["disclaimerPage"]["sections"];
   locale: Locale;
   headingRef: React.RefObject<HTMLHeadingElement | null>;
   back: ReactNode;
   onDone: (email: string, consents: { dataLicensing: boolean; analytics: boolean; marketing: boolean }) => void;
 }) {
-  const [email, setEmail] = useState("");
-  const [terms, setTerms] = useState(false);
-  const [agreed, setAgreed] = useState(false);
-  const { boxRef, readToEnd } = useReadToEnd();
-  const [dataLicensing, setDataLicensing] = useState(false);
-  const [analytics, setAnalytics] = useState(false);
-  const [marketing, setMarketing] = useState(false);
+  const [email, setEmail] = useState(initial?.email ?? "");
+  const [terms, setTerms] = useState(Boolean(initial));
+  const [agreed, setAgreed] = useState(Boolean(initial));
+  const { boxRef, readToEnd } = useReadToEnd(Boolean(initial));
+  const [dataLicensing, setDataLicensing] = useState(initial?.consents.dataLicensing ?? false);
+  const [analytics, setAnalytics] = useState(initial?.consents.analytics ?? false);
+  const [marketing, setMarketing] = useState(initial?.consents.marketing ?? false);
+  const suggestion = emailSchema.safeParse(email.trim()).success ? suggestEmail(email) : null;
   const [errors, setErrors] = useState<{ email?: boolean; terms?: boolean; disclaimer?: boolean }>({});
   const emailRef = useRef<HTMLInputElement>(null);
   const termsRef = useRef<HTMLInputElement>(null);
@@ -481,6 +598,11 @@ function AccountStep({
             <p id={`${ids}-email-err`} className="m-0 text-body-sm font-semibold text-[var(--cn-danger)]">
               {t.account.emailInvalid}
             </p>
+          )}
+          {suggestion && (
+            <button type="button" onClick={() => setEmail(suggestion)} className="justify-self-start text-left text-body-sm font-semibold text-link underline underline-offset-2">
+              {fill(mailT.didYouMean, { email: suggestion })}
+            </button>
           )}
         </div>
 
@@ -637,9 +759,9 @@ function Consent({
  * everything fits without scrolling (on a tall screen, or with large text the box may not need to scroll). Once true
  * it stays true, so scrolling back up never locks the tick again.
  */
-function useReadToEnd() {
+function useReadToEnd(already = false) {
   const boxRef = useRef<HTMLElement>(null);
-  const [readToEnd, setReadToEnd] = useState(false);
+  const [readToEnd, setReadToEnd] = useState(already);
   useEffect(() => {
     const box = boxRef.current;
     if (!box || readToEnd) return;

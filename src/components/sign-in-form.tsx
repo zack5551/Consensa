@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/en";
+import { mailAppFor, suggestEmail } from "@/lib/email-typo";
 import { emailSchema } from "@/lib/onboarding";
 import { browserSupabase } from "@/lib/supabase/browser";
 import { accountsEnabled } from "@/lib/supabase/env";
@@ -25,12 +26,15 @@ export function SignInForm({
   t,
   legal,
   expired = false,
+  otherDevice = false,
   next = null,
 }: {
   locale: Locale;
   t: Dictionary["signIn"];
   legal: Pick<Dictionary["legal"], "signInNote" | "termsLink" | "disclaimerLink">;
   expired?: boolean;
+  /** The email link was opened in another browser (often a phone's mail app): the code still works. */
+  otherDevice?: boolean;
   next?: string | null;
 }) {
   const [email, setEmail] = useState("");
@@ -71,6 +75,9 @@ export function SignInForm({
     setSent(value);
   }
 
+  const app = sent ? mailAppFor(sent) : null;
+  const suggestion = emailSchema.safeParse(email.trim()).success ? suggestEmail(email) : null;
+
   if (sent) {
     return (
       <section className="grid gap-4">
@@ -79,6 +86,20 @@ export function SignInForm({
         </h2>
         <p className="m-0 text-body-lg text-ink-2">{fill(t.sentBody, { email: sent })}</p>
         {accountsEnabled && <CodeEntry t={t.code} email={sent} landing={landingPath(locale, next)} />}
+        {accountsEnabled && app && (
+          <a href={app.href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center justify-self-start rounded-control border border-line px-4 py-2 text-body-sm font-semibold hover:bg-sunken">
+            {fill(t.openMail, { app: app.name })}
+          </a>
+        )}
+        {accountsEnabled && (
+          // Unknown addresses get the same answer as real ones, so this is the nudge for someone new who came here first.
+          <p className="m-0 text-body-sm text-ink-2">
+            {t.noAccount}{" "}
+            <Link href={welcomeHref(locale, next)} className="font-semibold text-link underline underline-offset-2">
+              {t.getStarted}
+            </Link>
+          </p>
+        )}
         {!accountsEnabled && (
           <p role="note" className="m-0 rounded-control border border-line bg-sunken p-3 text-body-sm">
             {t.previewNote}
@@ -93,9 +114,9 @@ export function SignInForm({
 
   return (
     <form onSubmit={submit} noValidate className="grid gap-5">
-      {(expired || failed) && (
+      {(expired || otherDevice || failed) && (
         <p role="alert" className="m-0 rounded-control border border-line bg-sunken p-3 text-body-sm">
-          {failed ? `${t.failed} ${fill(t.errorCode, { code: failed })}` : t.expired}
+          {failed ? `${t.failed} ${fill(t.errorCode, { code: failed })}` : otherDevice ? t.otherDevice : t.expired}
         </p>
       )}
       <div className="grid gap-2">
@@ -120,6 +141,11 @@ export function SignInForm({
           <p id={`${ids}-err`} className="m-0 text-body-sm font-semibold text-[var(--cn-danger)]">
             {t.invalid}
           </p>
+        )}
+        {suggestion && (
+          <button type="button" onClick={() => setEmail(suggestion)} className="justify-self-start text-left text-body-sm font-semibold text-link underline underline-offset-2">
+            {fill(t.didYouMean, { email: suggestion })}
+          </button>
         )}
       </div>
       <button type="submit" disabled={busy} aria-busy={busy || undefined} className="min-h-11 disabled:opacity-60 rounded-control bg-ink px-5 py-3 text-body font-bold text-paper hover:opacity-90 press">

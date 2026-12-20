@@ -1,13 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { botCheck, signInWithOtp, createUser } = vi.hoisted(() => ({
+const { botCheck, signInWithOtp, resend, createUser } = vi.hoisted(() => ({
+  resend: vi.fn(async (): Promise<{ error: null | { code?: string; status?: number } }> => ({ error: null })),
   createUser: vi.fn(async (): Promise<{ error: null | { code?: string; status?: number } }> => ({ error: null })),
   botCheck: vi.fn<(p: string | null) => Promise<"pass" | "fail" | "skipped">>(async () => "skipped"),
   signInWithOtp: vi.fn(async (): Promise<{ error: null | { code?: string; status?: number } }> => ({ error: null })),
 }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/server/bot-check", () => ({ verifyBotCheck: (p: string | null) => botCheck(p) }));
-vi.mock("@/lib/supabase/server", () => ({ serverSupabase: async () => ({ auth: { signInWithOtp } }) }));
+vi.mock("@/lib/supabase/server", () => ({ serverSupabase: async () => ({ auth: { signInWithOtp, resend } }) }));
 vi.mock("@/lib/supabase/admin", () => ({ adminSupabase: () => ({ auth: { admin: { createUser } } }) }));
 
 const data = { consentVersion: "2026-11-11", locale: "fr", adult: true, terms: true, region: "QC", topics: [], dataLicensing: false, analytics: false, marketing: false };
@@ -22,6 +23,7 @@ describe("POST /api/auth/sign-up", () => {
   beforeEach(() => {
     botCheck.mockReset().mockResolvedValue("skipped");
     signInWithOtp.mockClear();
+    resend.mockClear();
     createUser.mockReset().mockResolvedValue({ error: null });
     vi.resetModules(); // a fresh per-instance rate limit for each test
   });
@@ -39,8 +41,9 @@ describe("POST /api/auth/sign-up", () => {
       botCheck.mockResolvedValue(verdict);
       expect((await post({ email: "a@example.com", data, altcha: "x" })).status).toBe(200);
     }
-    expect(signInWithOtp).toHaveBeenCalledTimes(2);
-    expect(signInWithOtp).toHaveBeenCalledWith({ email: "a@example.com", options: expect.objectContaining({ shouldCreateUser: false, emailRedirectTo: "http://localhost/api/auth/callback?next=/fr/today" }) });
+    expect(resend).toHaveBeenCalledTimes(2);
+    expect(resend).toHaveBeenCalledWith({ type: "signup", email: "a@example.com", options: { emailRedirectTo: "http://localhost/api/auth/callback?next=/fr/today" } });
+    expect(signInWithOtp).not.toHaveBeenCalled();
   });
 
   it("refuses bad input and other sites", async () => {
@@ -48,20 +51,21 @@ describe("POST /api/auth/sign-up", () => {
     expect((await post({ email: "a@example.com", data: { ...data, adult: false } })).status).toBe(400);
     expect((await post({ email: "a@example.com", data }, { Origin: "https://evil.example" })).status).toBe(403);
     expect(signInWithOtp).not.toHaveBeenCalled();
+    expect(resend).not.toHaveBeenCalled();
   });
 
   it("points the link at the fixed site address when it is set", async () => {
     vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://cansensus.test/");
-    signInWithOtp.mockClear();
+    resend.mockClear();
     await post({ email: "a@example.com", data });
-    expect(signInWithOtp).toHaveBeenCalledWith({ email: "a@example.com", options: expect.objectContaining({ emailRedirectTo: "https://cansensus.test/api/auth/callback?next=/fr/today" }) });
+    expect(resend).toHaveBeenCalledWith({ type: "signup", email: "a@example.com", options: { emailRedirectTo: "https://cansensus.test/api/auth/callback?next=/fr/today" } });
     vi.unstubAllEnvs();
   });
 
   it("answers ok for every Supabase error except a rate limit, and logs only the code", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     for (const error of [{ code: "user_already_exists", status: 422 }, { code: "email_address_invalid", status: 400 }, { status: 500 }]) {
-      signInWithOtp.mockResolvedValueOnce({ error });
+      resend.mockResolvedValueOnce({ error });
       const res = await post({ email: "private@example.com", data });
       expect(res.status).toBe(200);
       expect(await res.json()).toEqual({ ok: true });
@@ -73,7 +77,7 @@ describe("POST /api/auth/sign-up", () => {
   it("answers a generic 429 for a rate limit", async () => {
     vi.spyOn(console, "warn").mockImplementation(() => {});
     for (const error of [{ code: "over_email_send_rate_limit", status: 429 }, { code: "over_request_rate_limit" }]) {
-      signInWithOtp.mockResolvedValueOnce({ error });
+      resend.mockResolvedValueOnce({ error });
       const res = await post({ email: "a@example.com", data });
       expect(res.status).toBe(429);
       expect(await res.json()).toEqual({ error: "slow down" });
@@ -82,15 +86,15 @@ describe("POST /api/auth/sign-up", () => {
 
   it("lands the link back on the page the person came from", async () => {
     await post({ email: "a@example.com", data, next: "/fr/q/boc-cut-dec-2026" });
-    expect(signInWithOtp).toHaveBeenCalledWith({ email: "a@example.com", options: expect.objectContaining({ emailRedirectTo: "http://localhost/api/auth/callback?next=/fr/q/boc-cut-dec-2026" }) });
+    expect(resend).toHaveBeenCalledWith({ type: "signup", email: "a@example.com", options: { emailRedirectTo: "http://localhost/api/auth/callback?next=/fr/q/boc-cut-dec-2026" } });
   });
 
   it("never trusts next from the browser: anything unsafe lands on today", async () => {
     for (const next of ["//evil.com", "/\\evil.com", "https://evil.com", "/en/../..", "/en/%2F%2Fevil.com", "/en/q/x\r\nLocation: //evil.com", "/en/q/x?utm_source=a&next=//evil.com", "/de/q/x"]) {
       expect((await post({ email: "a@example.com", data, next })).status).toBe(200);
     }
-    expect(signInWithOtp).toHaveBeenCalledTimes(8);
-    for (const [arg] of signInWithOtp.mock.calls as unknown as [{ options: { emailRedirectTo: string } }][]) {
+    expect(resend).toHaveBeenCalledTimes(8);
+    for (const [arg] of resend.mock.calls as unknown as [{ options: { emailRedirectTo: string } }][]) {
       expect(arg.options.emailRedirectTo).toBe("http://localhost/api/auth/callback?next=/fr/today");
     }
   });
@@ -100,25 +104,36 @@ describe("POST /api/auth/sign-up", () => {
     expect((await post({ email: "a@example.com", data, next: 42 })).status).toBe(400);
     expect(createUser).not.toHaveBeenCalled();
     expect(signInWithOtp).not.toHaveBeenCalled();
+    expect(resend).not.toHaveBeenCalled();
   });
 
-  it("creates the account on the server, with the consent metadata, and never lets the link create one", async () => {
+  it("creates the account on the server, with the consent metadata, then sends the confirm email (works with public sign-up off)", async () => {
     await post({ email: "a@example.com", data });
     expect(createUser).toHaveBeenCalledWith({ email: "a@example.com", email_confirm: false, user_metadata: expect.objectContaining({ adult: true, terms: true, locale: "fr" }) });
-    expect(signInWithOtp).toHaveBeenCalledWith({ email: "a@example.com", options: expect.objectContaining({ shouldCreateUser: false }) });
+    expect(resend).toHaveBeenCalledWith(expect.objectContaining({ type: "signup", email: "a@example.com" }));
+    expect(signInWithOtp).not.toHaveBeenCalled();
   });
 
-  it("treats an existing address like a new one: same answer, link sent", async () => {
+  it("treats an existing address like a new one: same answer, a sign-in email that can't create an account", async () => {
     createUser.mockResolvedValueOnce({ error: { code: "email_exists", status: 422 } });
     const res = await post({ email: "a@example.com", data });
     expect(await res.json()).toEqual({ ok: true });
-    expect(signInWithOtp).toHaveBeenCalledTimes(1);
+    expect(signInWithOtp).toHaveBeenCalledWith({ email: "a@example.com", options: expect.objectContaining({ shouldCreateUser: false }) });
+    expect(resend).not.toHaveBeenCalled();
+  });
+
+  it("sends the confirm email again for an existing address that was never confirmed", async () => {
+    createUser.mockResolvedValueOnce({ error: { code: "email_exists", status: 422 } });
+    signInWithOtp.mockResolvedValueOnce({ error: { code: "signup_disabled", status: 422 } });
+    expect(await (await post({ email: "a@example.com", data })).json()).toEqual({ ok: true });
+    expect(resend).toHaveBeenCalledWith(expect.objectContaining({ type: "signup", email: "a@example.com" }));
   });
 
   it("answers ok without a link when the account can't be created, and slow down on a rate limit", async () => {
     createUser.mockResolvedValueOnce({ error: { code: "unexpected_failure", status: 500 } });
     expect(await (await post({ email: "a@example.com", data })).json()).toEqual({ ok: true });
     expect(signInWithOtp).not.toHaveBeenCalled();
+    expect(resend).not.toHaveBeenCalled();
     createUser.mockResolvedValueOnce({ error: { code: "over_request_rate_limit", status: 429 } });
     expect((await post({ email: "a@example.com", data })).status).toBe(429);
   });

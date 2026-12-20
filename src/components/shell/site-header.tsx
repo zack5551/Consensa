@@ -38,7 +38,7 @@ export function SiteHeader({ locale, t }: Props) {
           </Link>
           <ThemeToggle labels={{ system: t.shell.theme.system, light: t.shell.theme.light, dark: t.shell.theme.dark }} changeLabel={t.shell.theme.change} />
           <LocaleSwitch locale={locale} label={t.nav.language} switchTo={t.nav.switchTo} />
-          <HeaderSignIn locale={locale} label={t.nav.signIn} />
+          <HeaderSignIn locale={locale} label={t.nav.signIn} accountLabel={t.nav.account} />
         </div>
       </div>
     </header>
