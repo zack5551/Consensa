@@ -95,7 +95,7 @@ export function AccountPanel({
   }
 
   return (
-    <section aria-labelledby={`${ids}-title`} className="grid gap-6 border-t-2 border-ink pt-5">
+    <section id="account" aria-labelledby={`${ids}-title`} className="grid scroll-mt-24 gap-6 border-t-2 border-ink pt-5">
       <h2 id={`${ids}-title`} className="m-0 font-display text-headline font-bold tracking-tight text-balance">
         {t.title}
       </h2>

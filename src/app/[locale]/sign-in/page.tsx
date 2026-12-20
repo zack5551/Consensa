@@ -38,7 +38,7 @@ export default async function SignInPage({ params, searchParams }: { params: Pro
         {isQuestionPath(back) && <p className="m-0 text-caption text-ink-2">{t.signIn.backToQuestion}</p>}
       </header>
       <div className="rounded-card border border-line border-t-4 border-t-ink bg-surface p-5 sm:p-6">
-        <SignInForm locale={locale} t={t.signIn} legal={t.legal} expired={link === "expired"} next={back} />
+        <SignInForm locale={locale} t={t.signIn} legal={t.legal} expired={link === "expired"} otherDevice={link === "other-device"} next={back} />
       </div>
       <p className="m-0 text-caption text-ink-2">{t.legal.footer}</p>
     </div>

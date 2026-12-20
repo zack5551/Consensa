@@ -26,12 +26,15 @@ export function SignInForm({
   t,
   legal,
   expired = false,
+  otherDevice = false,
   next = null,
 }: {
   locale: Locale;
   t: Dictionary["signIn"];
   legal: Pick<Dictionary["legal"], "signInNote" | "termsLink" | "disclaimerLink">;
   expired?: boolean;
+  /** The email link was opened in a different browser (often a phone's mail app), so it can't sign in there. */
+  otherDevice?: boolean;
   next?: string | null;
 }) {
   const [email, setEmail] = useState("");
@@ -81,6 +84,15 @@ export function SignInForm({
         </h2>
         <p className="m-0 text-body-lg text-ink-2">{fill(t.sentBody, { email: sent })}</p>
         {accountsEnabled && <CodeEntry t={t.code} email={sent} landing={landingPath(locale, next)} />}
+        {accountsEnabled && (
+          // Unknown addresses get the same answer as real ones, so this is the nudge for someone new who came here first.
+          <p className="m-0 text-body-sm text-ink-2">
+            {t.noAccount}{" "}
+            <Link href={welcomeHref(locale, next)} className="font-semibold text-link underline underline-offset-2">
+              {t.getStarted}
+            </Link>
+          </p>
+        )}
         {!accountsEnabled && (
           <p role="note" className="m-0 rounded-control border border-line bg-sunken p-3 text-body-sm">
             {t.previewNote}
@@ -95,9 +107,9 @@ export function SignInForm({
 
   return (
     <form onSubmit={submit} noValidate className="grid gap-5">
-      {(expired || failed) && (
+      {(expired || otherDevice || failed) && (
         <p role="alert" className="m-0 rounded-control border border-line bg-sunken p-3 text-body-sm">
-          {failed ? `${t.failed} ${fill(t.errorCode, { code: failed })}` : t.expired}
+          {failed ? `${t.failed} ${fill(t.errorCode, { code: failed })}` : otherDevice ? t.otherDevice : t.expired}
         </p>
       )}
       <div className="grid gap-2">

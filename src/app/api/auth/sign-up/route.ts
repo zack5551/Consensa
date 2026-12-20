@@ -54,10 +54,14 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ ok: true }, { headers: noStore });
   }
 
-  const { error } = await supabase.auth.signInWithOtp({
-    email,
-    options: { shouldCreateUser: false, emailRedirectTo: `${linkOrigin(request)}/api/auth/callback?next=${next}` },
-  });
+  const emailRedirectTo = `${linkOrigin(request)}/api/auth/callback?next=${next}`;
+  // A new account isn't confirmed yet, and with public sign-up off Supabase refuses a sign-in code for it
+  // (signup_disabled), so nothing would be sent. The confirm-signup email ("resend", type signup) still goes out
+  // with sign-up off, and its code works on /api/auth/verify-code like a sign-in code. An address that already has
+  // an account gets the sign-in email; if that account was never confirmed, it falls back to the confirm email.
+  const isNew = !created.error;
+  let { error } = isNew ? await supabase.auth.resend({ type: "signup", email, options: { emailRedirectTo } }) : await supabase.auth.signInWithOtp({ email, options: { shouldCreateUser: false, emailRedirectTo } });
+  if (!isNew && error?.code === "signup_disabled") ({ error } = await supabase.auth.resend({ type: "signup", email, options: { emailRedirectTo } }));
   if (error) {
     // Only the code is logged, never the address. A rate limit gets a generic answer; every other error looks like success,
     // so nobody can use this route to find out which addresses have accounts.
