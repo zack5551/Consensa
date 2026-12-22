@@ -8,6 +8,7 @@ import { notFoundMetadata } from "@/lib/not-found-metadata";
 import { pageAlternates } from "@/lib/alternates";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { FirstCallLabel } from "@/components/first-call-label";
 import { CallPanel, type CalledItShare } from "@/components/call-panel";
 import { CrowdRing } from "@/components/crowd-ring";
 import { CrowdBar } from "@/components/crowd-bar";
@@ -300,7 +301,7 @@ export default async function QuestionPage({ params }: { params: Params }) {
                   <span className="text-body-lg text-ink-2">{t.question.chance}</span>
                 </>
               ) : (
-                <span className="font-display text-title font-bold text-balance text-ink">{settled ? t.question.noCrowd : t.question.firstCall}</span>
+                <span className="font-display text-title font-bold text-balance text-ink">{settled ? t.question.noCrowd : <FirstCallLabel slug={q.slug} label={t.question.firstCall} doneLabel={t.question.firstCallDone} />}</span>
               )}
               {/* A cancelled game already says so in the badge, the score line and the note: no pill under its number. */}
               {result && result.outcome !== "cancelled" && (

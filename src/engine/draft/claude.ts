@@ -1,7 +1,7 @@
 /**
  * Drafts questions with the Claude API. Server-only: it needs ANTHROPIC_API_KEY.
  *
- * - Model: Claude Opus 5.5, the current default. Bilingual writing and rule judgment are the hard part here, and a
+ * - Model: Claude Opus 5.6 (zack, 2026-12-22: same cost per try as 5.5, better writing). Bilingual writing and rule judgment are the hard part here, and a
  *   cycle drafts only a handful of stories, so quality beats cost.
  * - Structured output: the response is constrained to `llmOutputSchema` and then re-validated against the strict
  *   `draftSchema`. The model's output is never trusted: the safety screen and validator run on it afterwards.
@@ -16,7 +16,7 @@ import { OUT_OF_CREDIT, type DraftContext, type DraftOutcome, type Drafter } fro
 import { SYSTEM_PROMPT, userMessage } from "@/engine/draft/prompt";
 import { comparators, draftSchema, resolverSchema, type Resolver, type Story } from "@/engine/types";
 
-export const DRAFT_MODEL = "claude-opus-5-5";
+export const DRAFT_MODEL = "claude-opus-5-6";
 
 const pair = z.object({ en: z.string(), fr: z.string() });
 

@@ -57,7 +57,7 @@ describe("ClaudeDrafter", () => {
     const outcome = await new ClaudeDrafter({ client }).draft(s, ctx);
     expect(outcome).toMatchObject({ status: "draft", drafter: DRAFT_MODEL, usage: { inputTokens: 1000, outputTokens: 300, cacheReadTokens: 800 } });
     const req = requests[0]!;
-    expect(req.model).toBe("claude-opus-5-5");
+    expect(req.model).toBe("claude-opus-5-6");
     expect(req.fallbacks).toBe("default");
     expect(req.betas).toEqual(["server-side-fallback-2026-07-01"]);
     expect(req.system).toEqual([{ type: "text", text: SYSTEM_PROMPT, cache_control: { type: "ephemeral", ttl: "1h" } }]);

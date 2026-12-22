@@ -39,7 +39,7 @@ export default async function WelcomePage({ params, searchParams }: { params: Pr
         <h1 className="m-0 text-body font-semibold text-ink-2">{t.onboarding.title}</h1>
         {isQuestionPath(back) && <p className="m-0 text-caption text-ink-2">{t.signIn.backToQuestion}</p>}
       </header>
-      <OnboardingFlow locale={locale} t={t.onboarding} regionNames={t.province.names} codeT={t.signIn.code} disclaimer={t.disclaimerPage.sections} next={back} />
+      <OnboardingFlow locale={locale} t={t.onboarding} regionNames={t.province.names} codeT={t.signIn.code} next={back} />
     </div>
   );
 }

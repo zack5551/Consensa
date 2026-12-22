@@ -99,9 +99,13 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
               {l.secondary}
             </Link>
           </div>
+          {/* The disclaimer, one plain link from the home page (Sean, 2026-12-22: a link, not a pop-up). */}
           <p className="m-0 border-t border-line pt-4 text-caption text-ink-2">
-          {t.legal.crowdForecast} {t.legal.noValue}
-        </p>
+            {t.legal.crowdForecast} {t.legal.noValue}{" "}
+            <Link href={href("/disclaimer")} className="font-semibold text-link underline underline-offset-2">
+              {t.legal.readDisclaimer}
+            </Link>
+          </p>
         </div>
 
         {/* The lead: one strong move, the biggest card on the page. */}
