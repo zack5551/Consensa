@@ -44,7 +44,7 @@ export function MonthlyRecap({ items, month, monthName, t, verdicts, brierLine, 
   const recap = monthRecap(withCalls(items, JSON.parse(snapshot) as Record<string, number>), month);
 
   if (!recap) {
-    return <p className="m-0 rounded-card border border-dashed border-line-strong bg-surface p-4 text-body-sm text-ink-2">{t.empty}</p>;
+    return <p className="m-0 rounded-card border border-dashed border-line-strong bg-surface shadow-card p-4 text-body-sm text-ink-2">{t.empty}</p>;
   }
 
   const pct = (v: number) => formatPercent(v, locale);
@@ -56,11 +56,11 @@ export function MonthlyRecap({ items, month, monthName, t, verdicts, brierLine, 
   const tileLabel = "m-0 text-caption font-bold uppercase tracking-widest text-ink-2";
 
   return (
-    <section aria-labelledby="monthly-recap" className="grid gap-5 rounded-card border border-line border-t-4 border-t-canada bg-surface p-5 shadow-card sm:p-8" data-testid="monthly-recap">
+    <section aria-labelledby="monthly-recap" className="grid gap-5 rounded-card border border-line bg-surface p-5 shadow-card sm:p-8" data-testid="monthly-recap">
       <div className="grid gap-2">
         <p className="m-0 text-caption font-bold uppercase tracking-widest text-ink-2">{fill(t.eyebrow, { month: monthName })}</p>
         <h2 id="monthly-recap" className="m-0 grid gap-1">
-          <span className="font-display text-stat font-bold leading-none tracking-tight tabular">{fill(t.stat, { right: recap.calledIt, n })}</span>
+          <span className="font-display text-stat font-extrabold leading-none tracking-tight tabular">{fill(t.stat, { right: recap.calledIt, n })}</span>
           <span className="text-body-lg font-normal text-ink-2">{t.statLabel}</span>
         </h2>
       </div>

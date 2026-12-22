@@ -47,7 +47,7 @@ export default async function ResolutionsPage({ params }: { params: Promise<{ lo
     <div className="grid gap-10">
       <ScreenView locale={locale} screen="resolutions" />
       <header className="grid max-w-[68ch] gap-3">
-        <h1 className="m-0 font-display text-headline font-bold tracking-tight text-balance sm:text-display">{t.log.title}</h1>
+        <h1 className="m-0 font-display text-headline font-extrabold tracking-tight text-balance sm:text-display">{t.log.title}</h1>
         <p className="m-0 text-body-lg text-ink-2">{t.log.intro}</p>
         <p className="m-0 text-body-sm text-ink-2">
           {fill(t.log.summary, { n: rows.length })}{" "}
@@ -69,7 +69,7 @@ export default async function ResolutionsPage({ params }: { params: Promise<{ lo
         </section>
       )}
 
-      <ol className="m-0 grid list-none border-t-2 border-ink p-0">
+      <ol className="m-0 grid list-none rounded-card border border-line bg-surface shadow-card px-4 sm:px-5">
         {rows.map(({ q, state }) => {
           const r = q.resolution.result;
           const brier = crowdBrier(q);

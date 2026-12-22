@@ -24,7 +24,7 @@ export function LeaderboardTable({ rows, me, locale, t, label, compact = false }
   const c = t.leaderboard.columns;
   const wide = compact ? "hidden" : "hidden sm:table-cell";
   return (
-    <div className="overflow-x-auto border-t-2 border-ink">
+    <div className="overflow-x-auto rounded-card border border-line bg-surface shadow-card">
       <table className="w-full border-collapse text-left text-body-sm">
         <caption className="sr-only">{label}</caption>
         <thead className="text-caption text-ink-2">

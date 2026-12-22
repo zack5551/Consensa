@@ -18,8 +18,8 @@ scales['amber'] = scale('#B45309')
 
 P = lambda n, s: scales[n][s]
 light = {
-  'bg': P('paper',100), 'surface': P('paper',50), 'surface-sunken': P('paper',200), 'border': P('paper',300), 'border-strong': P('paper',400), 'border-control': '#7A86A0',
-  'text': P('ink',900), 'text-muted': P('ink',600), 'text-subtle': P('ink',500), 'text-inverse': P('paper',50),
+  'bg': P('paper',200), 'surface': P('paper',50), 'surface-sunken': P('paper',300), 'border': P('paper',300), 'border-strong': P('paper',400), 'border-control': '#7A86A0',
+  'text': P('ink',900), 'text-muted': P('ink',600), 'text-subtle': '#5F6B85', 'text-inverse': P('paper',50),
   'side-a': P('teal',600), 'side-a-soft': P('teal',100), 'side-a-text': P('teal',700),
   'side-b': P('violet',600), 'side-b-soft': P('violet',100), 'side-b-text': P('violet',700),
   'accent': P('red',600), 'accent-soft': P('red',50),
@@ -64,13 +64,12 @@ shadow_l = {'sm': '0 1px 2px rgba(20,33,61,.06), 0 1px 1px rgba(20,33,61,.04)',
 shadow_d = {'sm': '0 1px 2px rgba(0,0,0,.4)', 'md': '0 6px 16px -4px rgba(0,0,0,.5)', 'lg': '0 20px 48px -12px rgba(0,0,0,.6)'}
 motion = {'duration-fast': '120ms', 'duration-base': '200ms', 'duration-slow': '320ms', 'duration-reveal': '640ms',
           'ease-standard': 'cubic-bezier(.2,0,0,1)', 'ease-out': 'cubic-bezier(.16,1,.3,1)', 'ease-in': 'cubic-bezier(.4,0,1,1)'}
-font = {'display': "Georgia, 'Times New Roman', 'Nimbus Roman', serif",
+font = {'display': "'Manrope', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif",
         'sans': "'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif",
         'mono': "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace"}
-# Display is a system serif (Georgia), not a hosted file: the GitHub connector cannot push binary
-# font files, so no new woff2 can land from this side. Georgia is Matthew Carter's screen serif —
-# editorial, readable, and already on every Mac, iPhone and Windows machine. When a hosted serif
-# (e.g. Newsreader) lands in brand/fonts, point 'display' at it here and regenerate the tokens.
+# "Clean app" restyle (zack, 2026-12-22): headlines and the numbers that matter are Manrope, self-hosted from brand/fonts
+# (the app loads it through next/font/local). The page ground is one step darker than the cards (paper 200 under
+# paper 50 surfaces), so cards read as soft white tiles; sunken fills step down with it.
 # data series for non-party, multi-option questions (party questions use official party colours instead)
 series_l = [P('teal',600), P('violet',600), P('amber',600), P('ink',600), P('teal',400), P('violet',400)]
 series_d = [P('teal',400), P('violet',400), P('amber',400), '#A9B1C2', P('teal',200), P('violet',200)]

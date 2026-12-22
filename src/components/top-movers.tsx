@@ -8,13 +8,13 @@ import { formatPercent } from "@/lib/format";
 export function TopMovers({ rows, locale, t }: { rows: readonly BoardRow[]; locale: Locale; t: Dictionary["board"] }) {
   if (rows.length === 0) return null;
   return (
-    <section aria-labelledby="movers-label" className="grid gap-3 border-t-2 border-ink pt-3">
+    <section aria-labelledby="movers-label" className="grid gap-3 rounded-card border border-line bg-surface shadow-card p-4">
       <h2 id="movers-label" className="m-0 text-caption font-bold uppercase tracking-widest text-ink-2">
         {t.moversLabel}
       </h2>
       <ul className="m-0 grid list-none gap-3 p-0 sm:grid-cols-2 lg:grid-cols-3">
         {rows.map((r) => (
-          <li key={r.slug} className="relative grid content-start gap-2 rounded-card border border-line bg-surface p-4 transition-colors duration-[var(--cn-duration-fast)] hover:border-line-strong">
+          <li key={r.slug} className="relative grid content-start gap-2 rounded-card border border-line bg-surface shadow-card p-4 transition-colors duration-[var(--cn-duration-fast)] hover:border-line-strong">
             <Link href={`/${locale}/q/${r.slug}`} className="font-display text-body font-bold leading-snug text-balance text-ink after:absolute after:inset-0 after:rounded-card hover:underline focus-visible:underline">
               {r.title[locale]}
             </Link>

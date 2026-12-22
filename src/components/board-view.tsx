@@ -163,7 +163,7 @@ export function BoardView({ rows, locale, t, fixedTopic, todayHref }: Props) {
             title={t.board.emptyMineTitle}
             body={t.board.emptyMineBody}
             action={
-              <Link href={todayHref} className="rounded-control bg-ink px-4 py-2 text-body-sm font-bold text-paper hover:opacity-90 press">
+              <Link href={todayHref} className="rounded-full bg-ink px-4 py-2 text-body-sm font-bold text-paper hover:opacity-90 press">
                 {t.board.emptyMineAction}
               </Link>
             }
@@ -173,7 +173,7 @@ export function BoardView({ rows, locale, t, fixedTopic, todayHref }: Props) {
             title={query.filter === "trending" || query.filter === "breaking" || query.filter === "new" ? t.board.emptyFilter[query.filter] : t.board.emptyTitle}
             body={t.board.emptyBody}
             action={
-              <button type="button" onClick={() => update({ filter: "all", topic: "all" })} className="rounded-control bg-ink px-4 py-2 text-body-sm font-bold text-paper hover:opacity-90 press">
+              <button type="button" onClick={() => update({ filter: "all", topic: "all" })} className="rounded-full bg-ink px-4 py-2 text-body-sm font-bold text-paper hover:opacity-90 press">
                 {t.board.emptyAction}
               </button>
             }
@@ -182,7 +182,7 @@ export function BoardView({ rows, locale, t, fixedTopic, todayHref }: Props) {
       ) : (
         <div ref={listRef} className="grid gap-6">
           {/* Desktop and tablet: a real table, scannable by column. */}
-          <div className="hidden border-t-2 border-ink md:block">
+          <div className="hidden rounded-card border border-line bg-surface shadow-card md:block">
             <table className="w-full border-collapse text-left">
               <caption className="sr-only">{t.browse.tableCaption}</caption>
               <thead>
@@ -243,7 +243,7 @@ export function BoardView({ rows, locale, t, fixedTopic, todayHref }: Props) {
           </div>
 
           {/* Phones: compact rows, same order of information. */}
-          <ul className="m-0 grid list-none border-t-2 border-ink p-0 md:hidden">
+          <ul className="m-0 grid list-none rounded-card border border-line bg-surface shadow-card px-4 sm:px-5 md:hidden">
             {page.visible.map((r, i) => (
               <li key={r.slug} data-row={i} className="relative grid gap-2 border-b border-line py-4">
                 <span className="flex flex-wrap items-center gap-2">
@@ -284,7 +284,7 @@ export function BoardView({ rows, locale, t, fixedTopic, todayHref }: Props) {
               <button
                 type="button"
                 onClick={showMore}
-                className="min-h-11 w-full rounded-control border border-ink px-5 py-2.5 text-body-sm font-bold text-ink transition-colors duration-[var(--cn-duration-fast)] hover:bg-ink hover:text-paper sm:w-auto sm:min-w-64"
+                className="min-h-11 w-full rounded-full border border-ink px-5 py-2.5 text-body-sm font-bold text-ink transition-colors duration-[var(--cn-duration-fast)] hover:bg-ink hover:text-paper sm:w-auto sm:min-w-64"
               >
                 {page.next === 1 ? t.board.showMoreOne : fill(t.board.showMore, { n: formatCount(page.next, locale) })}
               </button>

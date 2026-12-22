@@ -69,7 +69,7 @@ export default async function TodayPage({ params }: { params: Promise<{ locale: 
       <header className="grid gap-6 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end sm:gap-10">
         <div className="grid gap-2">
           <p className={`${kicker} text-ink-2`}>{capitalizeFirst(formatDayHeading(new Date().toISOString(), locale, "America/Toronto"))}</p>
-          <h1 className="m-0 font-display text-headline font-bold tracking-tight text-balance sm:text-display">{t.today.title}</h1>
+          <h1 className="m-0 font-display text-headline font-extrabold tracking-tight text-balance sm:text-display">{t.today.title}</h1>
           <p className="m-0 max-w-prose text-body text-ink-2">{t.today.subtitle}</p>
           <NumbersAsOf label={fill(t.board.asOf, { time: formatEasternTime(siteNow().toISOString(), locale) })} />
         </div>
@@ -84,8 +84,8 @@ export default async function TodayPage({ params }: { params: Promise<{ locale: 
         t={t.today.shareFive}
       />
 
-      {/* The lead earns the one strong move: Canada-red top rule, serif question, the number at stat size. No shadow. */}
-      <article aria-labelledby="lead-q" className="relative grid gap-6 rounded-card border border-line border-t-4 border-t-canada bg-surface p-5 sm:p-8">
+      {/* The lead earns the one strong move: the biggest card, the number at stat size. */}
+      <article aria-labelledby="lead-q" className="relative grid gap-6 rounded-card border border-line bg-surface shadow-card p-5 sm:p-8">
         <p className={`${kicker} flex flex-wrap items-center justify-between gap-x-4 gap-y-1`}>
           <span className="text-canada">{t.today.lead}</span>
           {/* On a phone the scored/poll badge takes its own line, so no separator is left hanging at a line end (as on the question page). */}
@@ -109,7 +109,7 @@ export default async function TodayPage({ params }: { params: Promise<{ locale: 
           <>
             <div className="grid gap-3">
               <p className="m-0 flex items-baseline gap-3">
-                <span className="font-display text-stat font-bold tabular text-side-a-text">{pct(leadYes)}</span>
+                <span className="font-display text-stat font-extrabold tabular text-side-a-text">{pct(leadYes)}</span>
                 <span className="grid text-body-sm text-ink-2">
                   <span className="font-bold text-canada">{t.question.canadaSays}</span>
                   {t.question.chance}
@@ -149,7 +149,7 @@ export default async function TodayPage({ params }: { params: Promise<{ locale: 
       </article>
 
       {/* The other four: a numbered running order under a heavy rule, not four identical cards. */}
-      <ol className="m-0 grid list-none border-t-2 border-ink p-0" aria-label={t.today.title}>
+      <ol className="m-0 grid list-none rounded-card border border-line bg-surface shadow-card px-4 sm:px-5" aria-label={t.today.title}>
         {rest.flatMap((q, i) => {
           const state = questionState(q, siteNow());
           const yes = crowdNow(q);
@@ -196,7 +196,7 @@ export default async function TodayPage({ params }: { params: Promise<{ locale: 
                 </div>
                 {hasCrowd(q) ? (
                   <p className="col-start-2 m-0 flex items-baseline gap-2 sm:col-start-3 sm:grid sm:justify-items-end sm:gap-0 sm:text-right">
-                    <span className={`font-display text-headline font-bold tabular ${yes < 50 ? "text-side-b-text" : "text-side-a-text"}`}>{pct(yes)}</span>
+                    <span className={`font-display text-headline font-extrabold tabular ${yes < 50 ? "text-side-b-text" : "text-side-a-text"}`}>{pct(yes)}</span>
                     <span className="text-caption text-ink-2">
                       <span className="font-bold text-canada">{t.question.canadaSays}</span> {t.question.chance}
                     </span>

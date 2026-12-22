@@ -161,7 +161,7 @@ export function OnboardingFlow({ locale, t, regionNames, codeT, disclaimer, next
   if (signedIn && step !== "done") {
     return (
       <Panel headingRef={heading} title={t.signedIn.title} body={t.signedIn.body}>
-        <Link href={landingPath(locale, next)} className="justify-self-start rounded-control bg-ink px-5 py-3 text-body font-bold text-paper hover:opacity-90 press">
+        <Link href={landingPath(locale, next)} className="justify-self-start rounded-full bg-ink px-5 py-3 text-body font-bold text-paper hover:opacity-90 press">
           {t.signedIn.action}
         </Link>
       </Panel>
@@ -171,7 +171,7 @@ export function OnboardingFlow({ locale, t, regionNames, codeT, disclaimer, next
   if (blocked) {
     return (
       <Panel headingRef={heading} title={t.age.underTitle} body={t.age.underBody}>
-        <Link href={`/${locale}`} className="justify-self-start rounded-control bg-ink px-5 py-3 text-body font-bold text-paper hover:opacity-90 press">
+        <Link href={`/${locale}`} className="justify-self-start rounded-full bg-ink px-5 py-3 text-body font-bold text-paper hover:opacity-90 press">
           {t.age.underAction}
         </Link>
       </Panel>
@@ -234,7 +234,7 @@ export function OnboardingFlow({ locale, t, regionNames, codeT, disclaimer, next
             </div>
           </fieldset>
           <Actions back={backButton}>
-            <button type="button" disabled={!draft.region} onClick={() => go("account")} className="min-h-11 rounded-control bg-ink px-5 py-3 text-body font-bold text-paper hover:opacity-90 press disabled:cursor-not-allowed disabled:opacity-40">
+            <button type="button" disabled={!draft.region} onClick={() => go("account")} className="min-h-11 rounded-full bg-ink px-5 py-3 text-body font-bold text-paper hover:opacity-90 press disabled:cursor-not-allowed disabled:opacity-40">
               {t.next}
             </button>
           </Actions>
@@ -293,7 +293,7 @@ export function OnboardingFlow({ locale, t, regionNames, codeT, disclaimer, next
               <p role="alert" className="m-0 rounded-control border border-[var(--cn-danger)] bg-sunken p-3 text-body-sm">
                 {t.disposable}
               </p>
-              <button type="button" onClick={() => { setLinkFailed(null); go("account"); }} className="min-h-11 justify-self-start rounded-control bg-ink px-5 py-3 text-body font-bold text-paper hover:opacity-90 press">
+              <button type="button" onClick={() => { setLinkFailed(null); go("account"); }} className="min-h-11 justify-self-start rounded-full bg-ink px-5 py-3 text-body font-bold text-paper hover:opacity-90 press">
                 {t.useAnother}
               </button>
             </div>
@@ -302,7 +302,7 @@ export function OnboardingFlow({ locale, t, regionNames, codeT, disclaimer, next
               <p role="alert" className="m-0 rounded-control border border-[var(--cn-danger)] bg-sunken p-3 text-body-sm">
                 {`${t.failed} ${fill(t.errorCode, { code: linkFailed })}`}
               </p>
-              <button type="button" disabled={sending} onClick={() => void sendCode(saved)} className="min-h-11 justify-self-start rounded-control bg-ink px-5 py-3 text-body font-bold text-paper hover:opacity-90 disabled:opacity-60 press">
+              <button type="button" disabled={sending} onClick={() => void sendCode(saved)} className="min-h-11 justify-self-start rounded-full bg-ink px-5 py-3 text-body font-bold text-paper hover:opacity-90 disabled:opacity-60 press">
                 {t.check.retry}
               </button>
             </div>
@@ -321,7 +321,7 @@ export function OnboardingFlow({ locale, t, regionNames, codeT, disclaimer, next
       {step === "done" && saved && !accountsEnabled && (
         <>
           <Panel headingRef={heading} title={t.done.title} body={t.done.body}>
-            <dl className="m-0 grid border-t-2 border-ink">
+            <dl className="m-0 grid rounded-card border border-line bg-surface shadow-card">
               <Row term={t.done.language} value={saved.locale === "fr" ? t.language.fr : t.language.en} />
               <Row term={t.done.region} value={saved.region === "none" ? t.region.none : regionNames[saved.region]} />
               <Row
@@ -329,7 +329,7 @@ export function OnboardingFlow({ locale, t, regionNames, codeT, disclaimer, next
                 value={fill(t.done.consents, { data: saved.consents.dataLicensing ? t.done.yes : t.done.no, analytics: saved.consents.analytics ? t.done.yes : t.done.no, marketing: saved.consents.marketing ? t.done.yes : t.done.no })}
               />
             </dl>
-            <Link href={landingPath(locale, next)} className="inline-flex items-center justify-center gap-2 rounded-control bg-ink px-5 py-3 text-body font-bold text-paper hover:opacity-90 press sm:justify-self-start">
+            <Link href={landingPath(locale, next)} className="inline-flex items-center justify-center gap-2 rounded-full bg-ink px-5 py-3 text-body font-bold text-paper hover:opacity-90 press sm:justify-self-start">
               {t.done.action}
               <Icon name="arrow" className="size-4" />
             </Link>
@@ -384,7 +384,7 @@ function Panel({ headingRef, title, body, children }: { headingRef: React.RefObj
   return (
     <section className="grid gap-6">
       <div className="grid gap-2">
-        <h2 ref={headingRef} tabIndex={-1} className="m-0 font-display text-headline font-bold tracking-tight text-balance outline-none">
+        <h2 ref={headingRef} tabIndex={-1} className="m-0 font-display text-headline font-extrabold tracking-tight text-balance outline-none">
           {title}
         </h2>
         <p className="m-0 text-body-lg text-ink-2">{body}</p>
@@ -451,7 +451,7 @@ function AgeStep({ t, headingRef, back, onAdult, onUnder }: { t: Dictionary["onb
           )}
         </div>
         <Actions back={back}>
-          <button type="submit" className="min-h-11 rounded-control bg-ink px-5 py-3 text-body font-bold text-paper hover:opacity-90 press">
+          <button type="submit" className="min-h-11 rounded-full bg-ink px-5 py-3 text-body font-bold text-paper hover:opacity-90 press">
             {t.next}
           </button>
         </Actions>
@@ -634,7 +634,7 @@ function AccountStep({
         </fieldset>
 
         <Actions back={back}>
-          <button type="submit" className="min-h-11 rounded-control bg-ink px-5 py-3 text-body font-bold text-paper hover:opacity-90 press">
+          <button type="submit" className="min-h-11 rounded-full bg-ink px-5 py-3 text-body font-bold text-paper hover:opacity-90 press">
             {t.account.submit}
           </button>
         </Actions>

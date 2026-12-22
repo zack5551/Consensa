@@ -47,10 +47,10 @@
   --text-stat--line-height: var(--cn-leading-stat);
 
   --radius-full: var(--cn-radius-full);
-  --radius-card: var(--cn-radius-xl);
-  --radius-control: var(--cn-radius-md);
+  --radius-card: var(--cn-radius-2xl);
+  --radius-control: var(--cn-radius-lg);
   --shadow-card: var(--cn-shadow-md);
-  --font-display: var(--cn-font-display);
+  --font-display: var(--font-manrope), var(--cn-font-display);
   --font-sans: var(--font-inter), var(--cn-font-sans);
 
   /* The shell's two bars, as sizes: h-header, min-h-tab-bar. */
@@ -65,7 +65,8 @@
 :root {
   --app-header-height: 3.5rem;
   --app-tab-bar-height: 3.5rem;
-  --app-tab-bar-space: calc(var(--app-tab-bar-height) + env(safe-area-inset-bottom));
+  --app-tab-bar-gap: var(--cn-space-2);
+  --app-tab-bar-space: calc(var(--app-tab-bar-height) + var(--app-tab-bar-gap) * 2 + env(safe-area-inset-bottom));
 }
 
 @layer base {

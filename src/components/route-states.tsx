@@ -35,10 +35,10 @@ export function RouteLoading() {
 export function RouteError({ reset }: { reset: () => void }) {
   const t = useStatus();
   return (
-    <div role="alert" className="grid justify-items-start gap-3 rounded-card border border-line bg-surface p-6">
+    <div role="alert" className="grid justify-items-start gap-3 rounded-card border border-line bg-surface shadow-card p-6">
       <h1 className="m-0 font-display text-title font-extrabold">{t.errorTitle}</h1>
       <p className="m-0 text-body text-ink-2">{t.errorBody}</p>
-      <button type="button" onClick={reset} className="rounded-control bg-ink px-4 py-2 text-body-sm font-bold text-paper hover:opacity-90 press">
+      <button type="button" onClick={reset} className="rounded-full bg-ink px-4 py-2 text-body-sm font-bold text-paper hover:opacity-90 press">
         {t.retry}
       </button>
     </div>

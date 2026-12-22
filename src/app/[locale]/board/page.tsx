@@ -48,7 +48,7 @@ export default async function BoardPage({ params }: { params: Promise<{ locale: 
       <ScreenView locale={locale} screen="board" />
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="grid gap-3">
-          <h1 className="m-0 font-display text-headline font-bold tracking-tight text-balance sm:text-display">{t.board.title}</h1>
+          <h1 className="m-0 font-display text-headline font-extrabold tracking-tight text-balance sm:text-display">{t.board.title}</h1>
           <p className="m-0 max-w-[60ch] text-body-lg text-ink-2">{t.board.subtitle}</p>
           <NumbersAsOf label={fill(t.board.asOf, { time: formatEasternTime(siteNow().toISOString(), locale) })} />
         </div>

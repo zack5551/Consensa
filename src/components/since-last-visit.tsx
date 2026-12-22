@@ -77,7 +77,7 @@ export function SinceLastVisit({ items, t, answerLabels, recordHref, locale, now
   const compareLine = compare && (one ? { sharper: t.sharperOne, behind: t.behindOne, level: t.levelOne } : { sharper: t.sharper, behind: t.behind, level: t.level })[compare.lean];
 
   return (
-    <section aria-labelledby="since-last-visit" className="grid gap-4 rounded-card border border-line border-t-4 border-t-canada bg-surface p-5 shadow-card sm:p-6" data-testid="since-last-visit">
+    <section aria-labelledby="since-last-visit" className="grid gap-4 rounded-card border border-line bg-surface p-5 shadow-card sm:p-6" data-testid="since-last-visit">
       <div className="grid gap-2">
         <p className="m-0 text-caption font-bold uppercase tracking-widest text-ink-2">{t.eyebrow}</p>
         <h2 id="since-last-visit" className="m-0 font-display text-title font-bold tracking-tight text-balance sm:text-headline">
@@ -121,7 +121,7 @@ export function SinceLastVisit({ items, t, answerLabels, recordHref, locale, now
       )}
 
       <div className="flex flex-wrap items-center gap-3">
-        <Link href={recordHref} className="inline-flex min-h-11 items-center rounded-control bg-ink px-4 py-2 text-body-sm font-bold text-paper hover:opacity-90 press">
+        <Link href={recordHref} className="inline-flex min-h-11 items-center rounded-full bg-ink px-4 py-2 text-body-sm font-bold text-paper hover:opacity-90 press">
           {t.seeRecord}
         </Link>
         <button type="button" onClick={() => setOpen(false)} className="inline-flex min-h-11 items-center rounded-control border border-line-strong bg-surface px-4 py-2 text-body-sm font-semibold text-ink hover:bg-sunken">

@@ -99,7 +99,7 @@ export function WelcomeBack({ locale, t }: { locale: Locale; t: Dictionary["welc
         <Link href={`/${locale}/disclaimer`} onClick={close} className="w-fit text-body-sm font-semibold text-link underline underline-offset-2">
           {t.more}
         </Link>
-        <button ref={ok} type="button" onClick={close} className="min-h-12 w-full rounded-control bg-ink px-5 py-3 text-body font-bold text-paper hover:opacity-90 press">
+        <button ref={ok} type="button" onClick={close} className="min-h-12 w-full rounded-full bg-ink px-5 py-3 text-body font-bold text-paper hover:opacity-90 press">
           {t.ok}
         </button>
       </div>

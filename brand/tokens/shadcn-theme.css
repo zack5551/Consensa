@@ -1,7 +1,7 @@
 /* shadcn/ui bridge: maps CANsensus tokens onto shadcn variable names (Tailwind v4). Import after tokens.css. Generated. */
 :root {
   --radius: 0.625rem;
-  --background: #FAF8F5;
+  --background: #F2F0ED;
   --foreground: #14213D;
   --card: #FEFCF9;
   --card-foreground: #14213D;
@@ -9,9 +9,9 @@
   --popover-foreground: #14213D;
   --primary: #0F766E;
   --primary-foreground: #FEFCF9;
-  --secondary: #F2F0ED;
+  --secondary: #E4E2E0;
   --secondary-foreground: #14213D;
-  --muted: #F2F0ED;
+  --muted: #E4E2E0;
   --muted-foreground: #4D5972;
   --accent: #F0EAFF;
   --accent-foreground: #583490;

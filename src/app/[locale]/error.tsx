@@ -35,7 +35,7 @@ export default function ErrorScreen({ error, reset }: { error: Error & { digest?
       </h1>
       <p className="m-0 text-body text-ink-2">{status.errorBody}</p>
       <div className="flex flex-wrap justify-center gap-3">
-        <button type="button" onClick={reset} className="rounded-control bg-ink px-5 py-3 text-body font-bold text-paper hover:opacity-90 press">
+        <button type="button" onClick={reset} className="rounded-full bg-ink px-5 py-3 text-body font-bold text-paper hover:opacity-90 press">
           {status.retry}
         </button>
         <Link href={`/${locale}/today`} className="rounded-control border border-line px-5 py-3 text-body font-semibold text-ink hover:bg-sunken">

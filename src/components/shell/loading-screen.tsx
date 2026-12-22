@@ -20,7 +20,7 @@ export function LoadingScreen() {
       </div>
       <ul className="m-0 grid list-none gap-4 p-0 sm:grid-cols-2 lg:grid-cols-3" aria-hidden="true">
         {[0, 1, 2, 3, 4, 5].map((i) => (
-          <li key={i} className="grid gap-3 rounded-card border border-line bg-surface p-4">
+          <li key={i} className="grid gap-3 rounded-card border border-line bg-surface shadow-card p-4">
             <span className="block h-3 w-24 animate-pulse rounded-full bg-sunken motion-reduce:animate-none" />
             <span className="block h-5 w-full animate-pulse rounded-control bg-sunken motion-reduce:animate-none" />
             <span className="block h-5 w-2/3 animate-pulse rounded-control bg-sunken motion-reduce:animate-none" />

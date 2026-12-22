@@ -9,7 +9,7 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "What Canada thinks happens next. · Ce que le Canada prévoit.",
     start_url: "/",
     display: "standalone",
-    background_color: "#FAF8F5",
+    background_color: "#F2F0ED",
     theme_color: "#14213D",
     icons: [
       { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },

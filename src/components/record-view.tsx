@@ -67,9 +67,9 @@ export function RecordView({ locale, t, forecaster, board, youLabel, emptyAction
 
   return (
     <div className="grid gap-12">
-      <section aria-labelledby="record-headline" className="grid gap-5 rounded-card border border-line border-t-4 border-t-canada bg-surface p-5 sm:p-8">
+      <section aria-labelledby="record-headline" className="grid gap-5 rounded-card border border-line bg-surface shadow-card p-5 sm:p-8">
         <div className="grid gap-2">
-          <h2 id="record-headline" className={`m-0 font-display text-headline font-bold tracking-tight text-balance sm:text-display ${s.skill !== null && s.skill > 0 ? "text-side-a-text" : "text-ink"}`}>
+          <h2 id="record-headline" className={`m-0 font-display text-headline font-extrabold tracking-tight text-balance sm:text-display ${s.skill !== null && s.skill > 0 ? "text-side-a-text" : "text-ink"}`}>
             {headline}
           </h2>
           <p className="m-0 text-body-sm text-ink-2">{fill(r.skillHelp, { n: s.count })}</p>
@@ -115,7 +115,7 @@ export function RecordView({ locale, t, forecaster, board, youLabel, emptyAction
       ) : null}
 
       <div className="grid gap-8 lg:grid-cols-2">
-        <section className="grid content-start gap-3 border-t-2 border-ink pt-4">
+        <section className="grid content-start gap-3 rounded-card border border-line bg-surface shadow-card p-5">
           <CalibrationChart
             bins={s.calibration}
             title={r.calibrationTitle}
@@ -129,7 +129,7 @@ export function RecordView({ locale, t, forecaster, board, youLabel, emptyAction
           />
           <p className="m-0 rounded-control bg-sunken p-3 text-body-sm">{lean ? fill(r.lean[lean.lean], { n: lean.points }) : r.lean.thin}</p>
         </section>
-        <section className="grid content-start gap-3 border-t-2 border-ink pt-4">
+        <section className="grid content-start gap-3 rounded-card border border-line bg-surface shadow-card p-5">
           <TrendChart
             points={s.trend}
             title={r.trendTitle}
@@ -143,10 +143,10 @@ export function RecordView({ locale, t, forecaster, board, youLabel, emptyAction
       </div>
 
       <section aria-labelledby="by-topic" className="grid gap-6">
-        <h2 id="by-topic" className="m-0 font-display text-headline font-bold tracking-tight text-balance">
+        <h2 id="by-topic" className="m-0 font-display text-headline font-extrabold tracking-tight text-balance">
           {r.topicsTitle}
         </h2>
-        <div className="overflow-x-auto border-t-2 border-ink">
+        <div className="overflow-x-auto rounded-card border border-line bg-surface shadow-card">
           <table className="w-full border-collapse text-left text-body-sm">
             <thead className="text-caption text-ink-2">
               <tr>
@@ -176,10 +176,10 @@ export function RecordView({ locale, t, forecaster, board, youLabel, emptyAction
       </section>
 
       <section aria-labelledby="results" className="grid gap-6">
-        <h2 id="results" className="m-0 font-display text-headline font-bold tracking-tight text-balance">
+        <h2 id="results" className="m-0 font-display text-headline font-extrabold tracking-tight text-balance">
           {r.historyTitle}
         </h2>
-        <ol className="m-0 grid list-none border-t-2 border-ink p-0" aria-label={r.resultsLabel}>
+        <ol className="m-0 grid list-none rounded-card border border-line bg-surface shadow-card px-4 sm:px-5" aria-label={r.resultsLabel}>
           {s.recent.map((c) => {
             const res = getResult(c.slug);
             const title = res?.question[locale] ?? c.slug;

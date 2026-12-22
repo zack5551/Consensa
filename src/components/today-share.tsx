@@ -47,11 +47,11 @@ export function TodayShare({ questions, date, url, t }: Props) {
   };
 
   return (
-    <section className="grid gap-3 rounded-card border border-line bg-surface p-4 sm:p-5" aria-label={t.button}>
+    <section className="grid gap-3 rounded-card border border-line bg-surface shadow-card p-4 sm:p-5" aria-label={t.button}>
       <p className="m-0 whitespace-pre-line text-body font-semibold tabular">{text}</p>
       <p className="m-0 text-caption text-ink-2">{t.help}</p>
       <div className="flex flex-wrap items-center gap-3">
-        <button type="button" onClick={share} className="press inline-flex min-h-11 items-center rounded-control bg-ink px-5 text-body font-semibold text-paper hover:opacity-90">
+        <button type="button" onClick={share} className="press inline-flex min-h-11 items-center rounded-full bg-ink px-5 text-body font-semibold text-paper hover:opacity-90">
           {t.button}
         </button>
         <span role="status" className="text-body-sm text-ink-2">

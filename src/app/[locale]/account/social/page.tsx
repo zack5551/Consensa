@@ -38,7 +38,7 @@ export default async function SocialLinkPage({ params, searchParams }: { params:
     <div className="mx-auto grid w-full max-w-[640px] gap-8 py-4 sm:py-8">
       <ScreenView locale={locale} screen="socialLink" />
       <header className="grid gap-3">
-        <h1 className="m-0 font-display text-headline font-bold tracking-tight text-balance">{t.socialLink.title}</h1>
+        <h1 className="m-0 font-display text-headline font-extrabold tracking-tight text-balance">{t.socialLink.title}</h1>
         <p className="m-0 text-body-lg text-ink-2">{t.socialLink.intro}</p>
       </header>
 
