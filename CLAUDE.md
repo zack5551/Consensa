@@ -10,7 +10,7 @@ CANsensus is a free, no-stakes Canadian prediction and polling app. People make 
 4. **AI explains, never tips.** "Why it moved" copy describes what changed and cites sources. It never says what to call.
 5. **Branch-only.** Never commit to `main`. Work on a branch and open a PR. CI must be green before merge.
 6. **Nothing deleted without asking.** Don't delete files, data, branches or migrations unless zack asked for that specific deletion.
-7. **Data stays in Canada.** Supabase and self-hosted PostHog run in ca-central-1 (Montreal). Never add a tracker, font CDN or analytics script that sends user data elsewhere without a privacy review. Server functions run in Montréal (`yul1`, `vercel.json`). The one approved exception (zack, 2026-11-11): Vercel, a US company, keeps short request logs with IP addresses. The PIA and Vercel's DPA cover it. Any other flow out of Canada needs LEX's check and zack's sign-off.
+7. **Data stays in Canada.** Supabase runs in ca-central-1 (Montreal). Product analytics, if switched on, is only the self-hosted PostHog in Montreal (`src/lib/analytics.ts`). Never add a tracker, font CDN or analytics script that sends user data elsewhere without a privacy review. Server functions run in Montréal (`yul1`, `vercel.json`). The one approved exception (zack, 2026-11-11): Vercel, a US company, keeps short request logs with IP addresses. The PIA and Vercel's DPA cover it. Any other flow out of Canada needs LEX's check and zack's sign-off.
 8. **No gambling advertisers or links.** No sportsbook, casino, lottery, prediction-market or crypto-trading ads, affiliates or links.
 
 ## Legal guardrails (LEX)
@@ -29,20 +29,17 @@ Full checklist: `docs/legal/consensa-build-guardrails.md`. Read it before touchi
 
 ## Stack
 
-- Next.js 15 (App Router) + React 19 + TypeScript (strict, `noUncheckedIndexedAccess`). pnpm.
-- Tailwind CSS 4 on PRISM's tokens (see Design system). Components use tokens only: no raw hex colours or one-off pixel values.
+Versions and libraries are in `package.json`. The rules that aren't:
+
+- Components use PRISM's tokens only (see Design system): no raw hex colours or one-off pixel values.
 - Zod validates every external input (route params, API bodies, data from the source feeds).
-- Vitest for unit tests (`tests/unit`). Playwright + axe for end-to-end and accessibility (`tests/e2e`).
-- Coming next: Supabase (Postgres, ca-central-1), realtime, self-hosted PostHog, Sentry with personal info scrubbed.
+- No Sentry or other outside error tracker (LEX, 2026-11-17, data residency): errors go to our own Supabase error log.
 
-## Layout
+## Layout rules
 
-- `src/app/[locale]/…`: routes. `locale` is `en` or `fr`, and `/` redirects to one of them based on the browser's language.
-- `src/i18n/`: locale config, dictionaries and `getDictionary()`.
-- `src/lib/`: pure logic (scoring, formatting, data types). Keep it framework-free and unit-tested.
-- `src/engine/`: PULSE, the question engine (feeds → stories → bilingual drafts → safety checks → editor queue → auto-resolution). Framework-free and unit-tested. See `docs/engine/README.md`.
-- `src/content/`: sample questions until the database lands. Each question has EN and FR text, an official resolution source and a close date.
-- `src/components/`: UI. A component gets its strings as props or from the dictionary, never inline.
+- `src/lib/` and `src/engine/` (PULSE, the question engine; see `docs/engine/README.md`) stay framework-free and unit-tested.
+- Every question in `src/content/` has EN and FR text, an official resolution source and a close date.
+- A component in `src/components/` gets its strings as props or from the dictionary, never inline.
 
 ## Design system (PRISM's brand kit is the source of truth)
 
@@ -64,12 +61,7 @@ Full checklist: `docs/legal/consensa-build-guardrails.md`. Read it before touchi
 
 ## Commands
 
-```
-pnpm dev          # local dev server
-pnpm check        # typecheck + lint + unit tests
-pnpm build        # production build
-pnpm test:e2e     # Playwright (builds and serves the app)
-```
+`pnpm check` runs typecheck, lint and unit tests. `pnpm test:e2e` builds and serves the app for Playwright (run `fuser -k 3100/tcp` first, see below). Other scripts are in `package.json`.
 
 ## When something goes wrong
 
@@ -81,10 +73,9 @@ Add a rule to this file so it doesn't happen twice.
 - No AI-drafted question or "why it moved" text is published without approval. `publishApproved` publishes approved items only. The one automatic approver (zack, 2026-11-25, `ENGINE_AUTO_APPROVE`, on by default) is `autoApprovable` in `src/engine/pipeline.ts`: a draft the checker rated under 7 in every area and 4 or less in legal, gambling and sensitive, not sports, with no flag that needs a person. Never loosen it without zack, and "why it moved" text always needs an editor.
 - **French words that trip the vocabulary test (2026-11-06, ORBIT).** `tests/unit/vocabulary.test.ts` blocks *mise(s)* and *cote(s)* everywhere, including innocent phrases. Write « Dernière révision » (not « mise à jour »), « logements commencés » (not « mises en chantier ») and « auditoires » (not « cotes d’écoute »). Don't weaken the test.
 - **No `loading.tsx` at the `[locale]` root (2026-11-06, ORBIT).** A root Suspense boundary streams every page, so `notFound()` returns 200 instead of 404. Put `loading.tsx` only in routes that stream data, and render `LoadingScreen` from `src/components/shell/loading-screen.tsx`.
-- **Bank of Canada Valet dates (2026-11-11, PULSE).** Valet's overnight-target series shows a new rate from the business day *after* the decision (Oct 28, 2026 read 2.25; Oct 29 read 2.50). Compare the decision date with the next day, and check any new official feed against a known past event before trusting it.
 - **Playwright install in CI (2026-11-11, PULSE).** `playwright install --with-deps` uses apt, and Ubuntu's mirror failed to resolve on GitHub's runner twice in a row, failing e2e before any test ran. CI falls back to `playwright install chromium` (the runner already has the libraries). Keep that fallback.
-- **Renamed to Cansensa (zack, 2026-11-17).** Old internal names stay on purpose: `consensa:` localStorage keys (renaming them would wipe people's saved calls, profile and theme), the `CONSENSA_LIVE_QUESTIONS` env var (set in Vercel), the `consensa-voice` skill folder, the repo name and the Supabase migrations. Logos come from `brand/scripts/build.py` (WORD); OG cards from `brand/scripts/render-app-assets.mjs`.
-- **Renamed to CANsensus (zack, 2026-11-19).** Written exactly "CANsensus": "CAN" in capitals, the rest lowercase, in EN and FR, in the wordmark too. The capitals are the emphasis, so never recolour "CAN". The name lives once in `BRAND_NAME` (`src/lib/brand.ts`); the logo SVGs come from `brand/scripts/build.py` (WORD) and the OG cards from `brand/scripts/render-app-assets.mjs`. Every internal name from the Cansensa rename note above still stays as it is. Supabase migrations keep their old comments: never edit a migration to rename.
+- **Renamed to Cansensa (zack, 2026-11-17), then CANsensus.** Old internal names stay on purpose: `consensa:` localStorage keys (renaming them would wipe people's saved calls, profile and theme), the `CONSENSA_LIVE_QUESTIONS` env var (set in Vercel), the `consensa-voice` skill folder, the repo name and the Supabase migrations.
+- **Renamed to CANsensus (zack, 2026-11-19).** Written exactly "CANsensus": "CAN" in capitals, the rest lowercase, in EN and FR, in the wordmark too. The capitals are the emphasis, so never recolour "CAN". The name lives once in `BRAND_NAME` (`src/lib/brand.ts`); the logo SVGs come from `brand/scripts/build.py` (WORD) and the OG cards from `brand/scripts/render-app-assets.mjs`. Supabase migrations keep their old comments: never edit a migration to rename.
 - **Share card fonts (2026-11-19, FORGE).** `ImageResponse` reads ttf, otf and woff, not woff2, and it fetches a fallback font from an outside service for any character its fonts lack. So `brand/fonts/ttf` holds fontTools unpacks of the brand woff2 files (same glyphs, nothing downloaded), `next.config.ts` ships them with the card route, and every string on a card goes through `cardSafe` (`src/lib/share.ts`). Add a face by unpacking the woff2 in `brand/fonts`, never by downloading one.
 - **Real clock vs. test date (2026-11-23, FORGE).** The site reads the time from `siteNow()` (`src/lib/clock.ts`). Unit tests and the e2e build run on a fixed date (Nov 6, 2026). Settling a real question with its result can break e2e tests that used it for an open, closing-soon or closed state. Point those tests at the made-up fixtures in `src/content/test-fixtures.ts` (they're e2e only), and run `pnpm test:e2e` before opening the PR.
 - **No `dynamicParams = false` in a layout (2026-11-27).** Next applies a layout's `dynamicParams = false` to every page below it, overriding the page's own `true`. In `[locale]/layout.tsx` it made every question published after the last build a 404. Lock params per page only; `tests/unit/route-params.test.ts` checks it.
