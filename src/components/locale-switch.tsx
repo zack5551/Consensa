@@ -40,7 +40,11 @@ function SwitchLink({ locale, label, switchTo, next }: Props & { next: string | 
         }}
         className="rounded-full border border-line px-3 py-1 text-body-sm font-semibold text-ink transition-colors duration-[var(--cn-duration-fast)] hover:bg-sunken"
       >
-        {switchTo}
+        {/* Under 360 px (older and budget phones) the header can't fit "Français", so it shows "FR"; the link's name stays the full word. */}
+        <span aria-hidden="true" className="min-[360px]:hidden">
+          {other.toUpperCase()}
+        </span>
+        <span className="max-[359px]:sr-only">{switchTo}</span>
       </Link>
     </nav>
   );

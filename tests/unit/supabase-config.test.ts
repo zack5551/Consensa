@@ -95,10 +95,13 @@ describe("signupMetadataSchema", () => {
     expect(signupMetadataSchema.safeParse({ ...ok, adult: false }).success).toBe(false);
     expect(signupMetadataSchema.safeParse({ ...ok, terms: false }).success).toBe(false);
   });
-  it("keeps the disclaimer read-to-the-end record, and only a real one", () => {
-    const disclaimer = { version: "2026-12-20", readToEnd: true, at: "2026-12-20T02:30:00.000Z" };
+  it("keeps the disclaimer record, and only a real one", () => {
+    const disclaimer = { version: "2026-12-20", agreed: true, at: "2026-12-22T02:30:00.000Z" };
     expect(signupMetadataSchema.safeParse({ ...ok, disclaimer }).success).toBe(true);
-    expect(signupMetadataSchema.safeParse({ ...ok, disclaimer: { ...disclaimer, readToEnd: false } }).success).toBe(false);
+    // The scroll-box record from before the one-tick sign-up still parses.
+    expect(signupMetadataSchema.safeParse({ ...ok, disclaimer: { version: "2026-12-20", readToEnd: true, at: disclaimer.at } }).success).toBe(true);
+    expect(signupMetadataSchema.safeParse({ ...ok, disclaimer: { version: "2026-12-20", at: disclaimer.at } }).success).toBe(false);
+    expect(signupMetadataSchema.safeParse({ ...ok, disclaimer: { ...disclaimer, agreed: false } }).success).toBe(false);
     expect(signupMetadataSchema.safeParse({ ...ok, disclaimer: { ...disclaimer, version: "latest" } }).success).toBe(false);
   });
 });
