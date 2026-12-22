@@ -13,7 +13,7 @@ export function PrimaryNav({ locale, labels, navLabel }: Props) {
   const active = activeNav(usePathname() ?? "", locale);
   return (
     <nav aria-label={navLabel} className="hidden md:block">
-      <ul className="m-0 flex list-none items-center gap-0.5 rounded-full bg-surface p-1 shadow-card">
+      <ul className="m-0 flex list-none items-center gap-0 rounded-full bg-surface p-0.5 shadow-card lg:gap-0.5 lg:p-1">
         {navItems.map((item) => {
           const current = active === item.key;
           return (
@@ -21,7 +21,7 @@ export function PrimaryNav({ locale, labels, navLabel }: Props) {
               <Link
                 href={localeHref(locale, item.path)}
                 aria-current={current ? "page" : undefined}
-                className={`inline-flex h-9 items-center whitespace-nowrap rounded-full px-2.5 lg:px-4 text-body-sm font-semibold transition-colors duration-[var(--cn-duration-fast)] ${
+                className={`inline-flex h-9 items-center whitespace-nowrap rounded-full px-2 lg:px-4 text-body-sm font-semibold transition-colors duration-[var(--cn-duration-fast)] ${
                   current ? "bg-ink text-paper" : "text-ink-2 hover:bg-sunken hover:text-ink"
                 }`}
               >

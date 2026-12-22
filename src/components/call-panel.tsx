@@ -110,6 +110,11 @@ function signedInOnce(): Promise<boolean | null> {
  */
 export function CallPanel({ slug, crowd, locale, t, canadaSays, sides, calls, fewCalls, closes = "", crowdShown = true, state = "open", startsAt, scored = true, outcome, closedOn = "", regions, calledItShare, legal }: Props) {
   const [side, setSide] = useState<Side | null>(null);
+  // A Yes or No tapped on the front page arrives as ?call=yes|no: start with that side chosen (still saved only on "Save").
+  useEffect(() => {
+    const want = new URLSearchParams(window.location.search).get("call");
+    if (want === "yes" || want === "no") setSide((s) => s ?? want);
+  }, []);
   const [sure, setSure] = useState<number>(SURE_DEFAULT);
   // Fetch the rolling-digits code once the page is idle, so it is ready before the slider first shows.
   useEffect(() => {

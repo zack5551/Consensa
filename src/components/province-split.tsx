@@ -43,7 +43,7 @@ export function ProvinceSplit({ values, title, summary, short, names, format, re
           return (
             <li
               key={p}
-              className={`grid gap-0.5 rounded-card border border-line px-2 py-2.5 ${placement[p]}`}
+              className={`grid gap-0.5 rounded-control border border-line px-2 py-2.5 ${placement[p]}`}
               style={{ background: `color-mix(in srgb, var(--cn-side-a) ${shade}%, var(--cn-surface))` }}
             >
               <abbr title={names[p]} className={`text-caption font-semibold no-underline ${relative ? "text-ink" : "text-ink-2"}`}>

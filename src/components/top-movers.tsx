@@ -8,7 +8,7 @@ import { formatPercent } from "@/lib/format";
 export function TopMovers({ rows, locale, t }: { rows: readonly BoardRow[]; locale: Locale; t: Dictionary["board"] }) {
   if (rows.length === 0) return null;
   return (
-    <section aria-labelledby="movers-label" className="grid gap-3 rounded-card border border-line bg-surface shadow-card p-4">
+    <section aria-labelledby="movers-label" className="grid gap-3">
       <h2 id="movers-label" className="m-0 text-caption font-bold uppercase tracking-widest text-ink-2">
         {t.moversLabel}
       </h2>

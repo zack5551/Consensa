@@ -56,7 +56,7 @@ export function QuestionCard({ q, locale, t, states, state = "open", href, lead 
       )}
       {children}
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="inline-flex items-center gap-2 text-body-sm text-ink-2">
+        <span className="inline-flex items-center gap-2 text-body-sm font-semibold text-ink tabular">
           <span className={`size-2 rounded-full ${open ? "bg-canada" : "bg-ink-3"}`} aria-hidden="true" />
           {hasCrowd(q) ? `${formatCallCount(q, locale)} ${t.forecasters}` : t.firstCallShort}
         </span>

@@ -121,6 +121,15 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
               {lead.question[locale]}
             </Link>
           </h2>
+          {/* The news behind the question, like a front page: the approved "why it moved" note, with its sources named. */}
+          {lead.why && (
+            <div className="grid gap-1">
+              <p className="m-0 line-clamp-3 max-w-[62ch] text-body text-ink">{lead.why.body[locale]}</p>
+              <p className="m-0 text-caption text-ink-2">
+                <span className="font-bold">{t.why.sources}:</span> {lead.why.sources.map((s) => s[locale]).join(" · ")}
+              </p>
+            </div>
+          )}
           {hasCrowd(lead) ? (
             <>
               <div className="grid gap-3">
@@ -133,6 +142,19 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
                   <span className="sr-only">{fill(l.showcaseSays, { value: pct(leadYes) })}</span>
                 </p>
                 <CrowdBar yes={leadYes} yesLabel={`${t.question.yes} ${pct(leadYes)}`} noLabel={`${t.question.no} ${pct(100 - leadYes)}`} />
+              </div>
+              {/* Make the call right from the front page: each answer opens the question with that side already chosen. */}
+              <div className="relative z-10 grid grid-cols-2 gap-3">
+                {(["yes", "no"] as const).map((s) => (
+                  <Link
+                    key={s}
+                    href={href(`/q/${lead.slug}?call=${s}`)}
+                    className={`flex min-h-14 items-center justify-center rounded-control border-2 border-transparent font-display text-title font-extrabold press ${s === "yes" ? "bg-side-a-soft text-side-a-text hover:border-side-a" : "bg-side-b-soft text-side-b-text hover:border-side-b"}`}
+                  >
+                    {t.question[s]}
+                    <span className="sr-only"> · {lead.question[locale]}</span>
+                  </Link>
+                ))}
               </div>
               <ProvinceSplit
                 relative
@@ -150,7 +172,7 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
             <NoCrowdBar label={t.question.firstCall} />
           )}
           <p className="m-0 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4 text-body-sm text-ink-2">
-            <span className="tabular">{hasCrowd(lead) ? fill(l.showcaseCount, { n: formatCallCount(lead, locale) }) : null}</span>
+            <span className="font-semibold text-ink tabular">{hasCrowd(lead) ? fill(l.showcaseCount, { n: formatCallCount(lead, locale) }) : null}</span>
             <span className="font-semibold text-link underline underline-offset-4" aria-hidden="true">
               {l.showcaseOpen}
             </span>

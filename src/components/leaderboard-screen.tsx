@@ -161,7 +161,7 @@ export function LeaderboardScreen({ locale, t, scope }: { locale: Locale; t: Dic
             <p className="m-0 max-w-[70ch] text-body-sm text-ink-2">{fill(l.sharpestHelp, { n: SHARPEST_N })}</p>
           </div>
           {/* A ruled list with the two numbers in fixed columns, so the eye reads down each column instead of box by box. */}
-          <div className="grid rounded-card border border-line bg-surface shadow-card">
+          <div className="grid rounded-card border border-line bg-surface px-4 shadow-card sm:px-5">
             <div className="hidden grid-cols-[minmax(0,1fr)_7rem_7rem_3rem] gap-4 border-b border-line py-2 text-caption sm:grid" aria-hidden="true">
               <span />
               <span className="text-right font-bold text-canada">{l.sharpestColumns.canada}</span>

@@ -182,7 +182,7 @@ export function BoardView({ rows, locale, t, fixedTopic, todayHref }: Props) {
       ) : (
         <div ref={listRef} className="grid gap-6">
           {/* Desktop and tablet: a real table, scannable by column. */}
-          <div className="hidden rounded-card border border-line bg-surface shadow-card md:block">
+          <div className="hidden rounded-card border border-line bg-surface px-5 shadow-card md:block">
             <table className="w-full border-collapse text-left">
               <caption className="sr-only">{t.browse.tableCaption}</caption>
               <thead>

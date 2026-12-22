@@ -345,9 +345,9 @@ export default async function QuestionPage({ params }: { params: Params }) {
           {social}
         </div>
 
-        <ShareBar t={t.share} text={shareText} url={shareUrl} links={shareLinks(shareText, shareUrl)} />
+        <ShareBar card t={t.share} text={shareText} url={shareUrl} links={shareLinks(shareText, shareUrl)} />
 
-        {crowd && <section className="border-t border-line pt-5">
+        {crowd && <section className="rounded-card border border-line bg-surface p-5 shadow-card sm:p-6">
           <ForecastChart
             history={q.history}
             events={q.events.map((e) => ({ dayIndex: e.dayIndex, label: e.label[locale] }))}
