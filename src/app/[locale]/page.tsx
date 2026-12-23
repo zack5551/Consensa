@@ -5,7 +5,7 @@
  * Order, like a news site's front page: date masthead and topic nav, the lead question with its photo and news line,
  * three related questions, then "More questions" with photos; a numbered "Closing soon" rail and a small "How it works"
  * box on the side. Every count starts at zero on the live site ("No calls yet. Yours could be the first.").
- * Returning visitors whose calls got an answer since they were last here see a one-time "Since your last visit" panel first.
+ * Returning visitors whose calls got an answer since they were last here get the call sheet, at most once a day.
  */
 import type { Metadata } from "next";
 import { pageAlternates } from "@/lib/alternates";
@@ -18,7 +18,8 @@ import { FrontPhoto } from "@/components/front-photo";
 import { NewsLine } from "@/components/news-line";
 import { ProvinceSplit } from "@/components/province-split";
 import { ScreenView } from "@/components/screen-view";
-import { SinceLastVisit } from "@/components/since-last-visit";
+import { CallSheetAuto } from "@/components/call-sheet";
+import { callSheetProps } from "@/components/call-sheet-props";
 import { localeHref } from "@/components/shell/nav-items";
 import { photoFor } from "@/content/photos";
 import { todaysFive } from "@/content/sample-questions";
@@ -28,7 +29,6 @@ import { recentCallCounts, withLiveCrowd } from "@/lib/live";
 import { isLocale, type Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { formatDayHeading, formatPercent, formatShortDate } from "@/lib/format";
-import { localizedAnswered } from "@/lib/come-back";
 import { callsCloseAt, categories, crowdNow, hasCrowd, isOpen, provinces, questionState, type Question } from "@/lib/question";
 import { provinceSummary } from "@/lib/province-summary";
 import { fill } from "@/lib/text";
@@ -98,15 +98,8 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
     <div className="grid gap-10 sm:gap-12">
       <ScreenView locale={locale} screen="landing" />
 
-      {/* Shows once, only to someone whose calls got an answer since their last visit: their numbers stay in their browser. */}
-      <SinceLastVisit
-        items={localizedAnswered(all, locale, now)}
-        t={t.comeBack}
-        answerLabels={{ yes: t.question.yes, no: t.question.no, answerIs: t.resolution.answerIs }}
-        recordHref={href("/record")}
-        locale={locale}
-        now={now.toISOString()}
-      />
+      {/* The call sheet: opens by itself at most once a day, after one of your calls got its answer. Your numbers stay in your browser. */}
+      <CallSheetAuto {...callSheetProps(all, locale, now)} />
 
       {/* Masthead: the promise and today's date, then the topics, like a news site's section bar. */}
       <div className="grid gap-4 border-b border-line pb-3">

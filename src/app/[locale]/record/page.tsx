@@ -2,6 +2,7 @@
  * Screen: My record / « Mon bilan ».
  * One message: how sharp your calls are compared with Canada ("26% sharper than Canada").
  * One action: make today's calls (the record only grows with new calls).
+ * The header also opens the call sheet (your results, best call and weekly streak) any time.
  * Under the header: "Your October", the month in review built from this browser's calls (accuracy only, shareable).
  * Foot of the page: the account area (choices, download my data, delete my account) once accounts are on.
  */
@@ -12,6 +13,9 @@ import { AccountPanel } from "@/components/account-panel";
 import { LeaderboardTable } from "@/components/leaderboard-table";
 import { PendingCalls } from "@/components/pending-calls";
 import { MonthlyRecap } from "@/components/monthly-recap";
+import { CallSheetButton } from "@/components/call-sheet";
+import { callSheetProps } from "@/components/call-sheet-props";
+import { siteQuestions } from "@/lib/site-questions";
 import { askedByLabel } from "@/lib/asked-by";
 import { RecordView } from "@/components/record-view";
 import { ScreenView } from "@/components/screen-view";
@@ -83,7 +87,10 @@ export default async function RecordPage({ params }: { params: Params }) {
           <p className="m-0 max-w-[60ch] text-body-lg text-ink-2">{t.record.subtitle}</p>
           {!realNumbersOnly() && <p className="m-0 text-caption text-ink-2">{t.record.sampleNote}</p>}
         </div>
-        {todayLink}
+        <div className="flex flex-wrap items-center gap-3">
+          <CallSheetButton {...callSheetProps(await siteQuestions(), locale, now)} />
+          {todayLink}
+        </div>
       </header>
 
       <MonthlyRecap

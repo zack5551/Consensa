@@ -68,3 +68,15 @@ export function weekStreak(days: readonly string[], today: string): number {
   }
   return n;
 }
+
+/** The last `n` weeks, oldest first, each true when it had at least one call: the small bars beside the streak. */
+export function recentWeeks(days: readonly string[], today: string, n: number): boolean[] {
+  const weeks = new Set(days.map(weekOf));
+  const out: boolean[] = [];
+  let week = weekOf(today);
+  for (let i = 0; i < n; i++) {
+    out.unshift(weeks.has(week));
+    week = previousWeek(week);
+  }
+  return out;
+}
