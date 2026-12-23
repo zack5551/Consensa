@@ -21,7 +21,7 @@ export function PrimaryNav({ locale, labels, navLabel }: Props) {
               <Link
                 href={localeHref(locale, item.path)}
                 aria-current={current ? "page" : undefined}
-                className={`inline-flex h-9 items-center whitespace-nowrap rounded-full px-2 lg:px-4 text-body-sm font-semibold transition-colors duration-[var(--cn-duration-fast)] ${
+                className={`inline-flex h-9 items-center whitespace-nowrap rounded-full px-2 lg:px-4 text-caption lg:text-body-sm font-semibold transition-colors duration-[var(--cn-duration-fast)] ${
                   current ? "bg-ink text-paper" : "text-ink-2 hover:bg-sunken hover:text-ink"
                 }`}
               >

@@ -253,14 +253,14 @@ export function CallPanel({ slug, crowd, locale, t, canadaSays, sides, calls, fe
         <div className="mt-4 grid gap-3">
           <ResultBars crowd={crowdShown ? crowd : null} chosen={side} sides={sides} summary={`${crowdShown ? `${fill(t.resultsCrowd, { label: canadaSays, yes: pct(crowd), n: count })} ` : ""}${fill(t.resultsYou, { side: sides[side] })}`} pct={pct} />
           <p className="m-0 text-caption text-ink-2 tabular">
-            {crowdShown && <span className="whitespace-nowrap font-bold uppercase tracking-wide text-canada">{canadaSays}</span>}
+            {crowdShown && <span className="whitespace-nowrap font-bold text-canada">{canadaSays}</span>}
             {crowdShown && meta.length > 0 ? "\u00A0· " : null}
             {metaLine}
           </p>
           {/* Too few calls for a number yet (real numbers only): say when Canada's number shows, so the payoff isn't a blank. */}
           {!crowdShown && (
             <p className="m-0 rounded-control border border-dashed border-line-strong p-3 text-body-sm text-ink-2">
-              <span className="text-caption font-bold uppercase tracking-wide text-canada">{canadaSays}</span>
+              <span className="text-body-sm font-bold text-canada">{canadaSays}</span>
               {"\u00A0· "}
               {fill(t.waitingCrowd, { n: String(MIN_CROWD) })}
             </p>
@@ -326,7 +326,30 @@ export function CallPanel({ slug, crowd, locale, t, canadaSays, sides, calls, fe
           </div>
 
           {side === null ? (
-            meta.length > 0 && <p className="mt-3 mb-0 text-caption text-ink-2 tabular">{metaLine}</p>
+            <>
+              {meta.length > 0 && <p className="mt-3 mb-0 text-caption text-ink-2 tabular">{metaLine}</p>}
+              {/* The slider shows from the start (zack, 2026-12-23), so the whole call is clear before a tap. It wakes up once Yes or No is chosen. */}
+              <label htmlFor={`${id}-slider`} className="mt-5 block text-body font-semibold">
+                {t.howSure}
+              </label>
+              <input
+                id={`${id}-slider`}
+                type="range"
+                min={SURE_MIN}
+                max={SURE_MAX}
+                value={sure}
+                disabled
+                aria-describedby={`${id}-first`}
+                className="mt-2 h-8 w-full cursor-not-allowed opacity-50"
+              />
+              <div className="flex justify-between gap-3 text-caption text-ink-2" aria-hidden="true">
+                <span>{t.sure.low}</span>
+                <span>{t.sure.high}</span>
+              </div>
+              <p id={`${id}-first`} className="mt-3 mb-0 rounded-control bg-sunken px-4 py-3 text-body-sm text-ink">
+                {t.pickFirst}
+              </p>
+            </>
           ) : (
             <>
               <label htmlFor={`${id}-slider`} className="mt-5 block text-body font-semibold">

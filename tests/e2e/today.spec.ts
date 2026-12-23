@@ -15,7 +15,7 @@ for (const locale of ["en", "fr"] as const) {
 
 test("the lead card shows the province split", async ({ page }) => {
   await page.goto("/en/today");
-  await expect(page.getByText("Canada says yes, by province")).toBeVisible();
+  await expect(page.getByText("CANsensus says yes, by province")).toBeVisible();
 });
 
 test("making a call counts toward today's progress and shows on the card", async ({ page }) => {

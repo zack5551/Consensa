@@ -9,6 +9,7 @@ import { pageAlternates } from "@/lib/alternates";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CrowdBar, NoCrowdBar } from "@/components/crowd-bar";
+import { QuestionCard } from "@/components/question-card";
 import { ProvinceSplit } from "@/components/province-split";
 import { ScreenView } from "@/components/screen-view";
 import { SinceLastVisit } from "@/components/since-last-visit";
@@ -16,7 +17,6 @@ import { localeHref } from "@/components/shell/nav-items";
 import { todaysFive } from "@/content/sample-questions";
 import { siteQuestions } from "@/lib/site-questions";
 import { siteNow } from "@/lib/clock";
-import { DayMove } from "@/components/day-move";
 import { recentCallCounts, withLiveCrowd } from "@/lib/live";
 import { realNumbersOnly } from "@/lib/real-numbers";
 import { isLocale, type Locale } from "@/i18n/config";
@@ -24,7 +24,7 @@ import { getDictionary } from "@/i18n/get-dictionary";
 import { formatCount, formatPercent, formatShortDate, formatCallCount } from "@/lib/format";
 import { buildLandingStats } from "@/lib/landing-stats";
 import { localizedAnswered } from "@/lib/come-back";
-import { callsCloseAt, categories, crowdChange, crowdNow, crowdRecord, hasCrowd, isOpen, questionState, scoreBadge } from "@/lib/question";
+import { callsCloseAt, categories, crowdNow, crowdRecord, hasCrowd, isOpen, questionState } from "@/lib/question";
 import { provinceSummary } from "@/lib/province-summary";
 import { fill } from "@/lib/text";
 
@@ -53,6 +53,7 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
   const lead = sampleQuestions.find((q) => q.slug === firstSlug) ?? open[0] ?? sampleQuestions[0]!;
   const leadYes = crowdNow(lead);
   const trending = [...open].filter((q) => q.slug !== lead.slug).sort((a, b) => b.forecasters - a.forecasters).slice(0, 3);
+  const more = [...open].filter((q) => q.slug !== lead.slug).sort((a, b) => b.forecasters - a.forecasters).slice(0, 6);
   const totalCalls = open.reduce((sum, q) => sum + q.forecasters, 0);
   const openByTopic = Object.fromEntries(categories.map((c) => [c, open.filter((q) => q.category === c).length])) as Record<(typeof categories)[number], number>;
 
@@ -99,8 +100,28 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
               {l.secondary}
             </Link>
           </div>
+          {/* Open for calls: real questions right under the rule, so the front page leads with questions (zack, 2026-12-23). */}
+          {trending.length > 0 && (
+            <div className="grid gap-2 border-t border-line pt-4">
+              <h2 className="m-0 text-body-sm font-bold text-canada">{l.trending.open}</h2>
+              <ul className="m-0 grid list-none rounded-card border border-line bg-surface p-0 px-4 shadow-card">
+                {trending.map((q) => (
+                  <li key={q.slug} className="relative flex items-center justify-between gap-4 border-b border-line py-3 last:border-b-0">
+                    <Link href={href(`/q/${q.slug}`)} className="text-body font-semibold text-ink text-balance after:absolute after:inset-0 hover:underline focus-visible:underline active:opacity-70">
+                      {q.question[locale]}
+                    </Link>
+                    {hasCrowd(q) ? (
+                      <span className="shrink-0 font-display text-title-sm font-extrabold text-side-a-text">{pct(crowdNow(q))}</span>
+                    ) : (
+                      <span className="shrink-0 text-caption font-semibold text-ink-2">{t.question.firstCallShort}</span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
           {/* The disclaimer, one plain link from the home page (Sean, 2026-12-22: a link, not a pop-up). */}
-          <p className="m-0 border-t border-line pt-4 text-caption text-ink-2">
+          <p className="m-0 text-caption text-ink-2">
             {t.legal.crowdForecast} {t.legal.noValue}{" "}
             <Link href={href("/disclaimer")} className="font-semibold text-link underline underline-offset-2">
               {t.legal.readDisclaimer}
@@ -133,11 +154,12 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
           {hasCrowd(lead) ? (
             <>
               <div className="grid gap-3">
-                <p className="m-0 flex items-baseline gap-3">
-                  <span className="font-display text-stat font-extrabold tabular text-side-a-text">{pct(leadYes)}</span>
-                  <span className="grid text-body-sm text-ink-2">
-                    <span className="font-bold text-canada">{t.question.canadaSays}</span>
-                    {t.question.chance}
+                {/* Label on top, then the number and "chance" on one baseline, all flush left. */}
+                <p className="m-0 grid gap-1">
+                  <span className="text-body-sm font-bold text-canada" aria-hidden>{t.question.canadaSays}</span>
+                  <span className="flex items-baseline gap-2" aria-hidden>
+                    <span className="font-display text-stat font-extrabold leading-none tracking-tight text-side-a-text">{pct(leadYes)}</span>
+                    <span className="text-body text-ink-2">{t.question.chance}</span>
                   </span>
                   <span className="sr-only">{fill(l.showcaseSays, { value: pct(leadYes) })}</span>
                 </p>
@@ -193,6 +215,23 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
         {!realNumbersOnly() && <p className="mt-4 mb-0 text-caption text-ink-2">{t.legal.sample}</p>}
       </section>
 
+      {/* More questions, like a front page of cards: browse and pick one (zack, 2026-12-23, Polymarket's browsing layout, no money). */}
+      {more.length > 0 && (
+        <section aria-labelledby="trending-title" className="grid gap-6">
+          <header className="flex flex-wrap items-end justify-between gap-3">
+            <h2 id="trending-title" className={sectionTitle}>{l.trending.title}</h2>
+            <Link href={href("/board")} className="text-body-sm font-semibold text-link underline underline-offset-4 active:opacity-70">
+              {l.trending.all}
+            </Link>
+          </header>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {more.map((q) => (
+              <QuestionCard key={q.slug} q={q} locale={locale} t={t.question} states={t.states} state={questionState(q, siteNow())} href={href(`/q/${q.slug}`)} />
+            ))}
+          </div>
+        </section>
+      )}
+
       {/* How it works: three numbered columns divided by hairlines. */}
       <section id="how" aria-labelledby="how-title" className="grid scroll-mt-20 gap-8">
         <header className="grid gap-2">
@@ -241,65 +280,6 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
         </ul>
       </section>
 
-      {/* Trending: a ranked list with the crowd's number at the end of each row. */}
-      {trending.length > 0 && (
-        <section aria-labelledby="trending-title" className="grid gap-6">
-          <header className="flex flex-wrap items-end justify-between gap-3">
-            <h2 id="trending-title" className={sectionTitle}>{l.trending.title}</h2>
-            <Link href={href("/board")} className="text-body-sm font-semibold text-link underline underline-offset-4 active:opacity-70">
-              {l.trending.all}
-            </Link>
-          </header>
-          <ol className="m-0 grid list-none rounded-card border border-line bg-surface shadow-card px-4 sm:px-5">
-            {trending.map((q, i) => {
-              const yes = crowdNow(q);
-              return (
-                <li key={q.slug} className="relative grid grid-cols-[2rem_minmax(0,1fr)] items-start gap-x-4 gap-y-3 border-b border-line py-5 transition-colors duration-[var(--cn-duration-fast)] hover:bg-surface sm:grid-cols-[3rem_minmax(0,1fr)_11rem] sm:items-center sm:gap-x-6 sm:py-6">
-                  <span className="font-display text-headline leading-none text-ink-3 tabular" aria-hidden="true">{i + 1}</span>
-                  <div className="grid gap-1">
-                    <h3 className="m-0 font-display text-title-sm font-bold text-balance sm:text-title">
-                      <Link href={href(`/q/${q.slug}`)} className="after:absolute after:inset-0 hover:underline focus-visible:underline active:opacity-70">
-                        {q.question[locale]}
-                      </Link>
-                    </h3>
-                    <p className="m-0 flex flex-wrap gap-x-2 text-body-sm text-ink-2 tabular">
-                      <span className={scoreBadge(q) === "poll" ? "text-side-b-text" : ""}>{t.question[scoreBadge(q)]}</span>
-                      <span aria-hidden="true">·</span>
-                      <span>
-                        {t.question.closes} {formatShortDate(callsCloseAt(q), locale)}
-                      </span>
-                      {hasCrowd(q) && (
-                        <>
-                          <span aria-hidden="true">·</span>
-                          <span>
-                            {formatCallCount(q, locale)} {t.question.forecasters}
-                          </span>
-                          <DayMove n={crowdChange(q, 1)} open t={t.board} />
-                        </>
-                      )}
-                    </p>
-                  </div>
-                  <div className="col-start-2 grid gap-2 sm:col-start-3">
-                    {hasCrowd(q) ? (
-                      <>
-                        <p className="m-0 flex items-baseline gap-2 sm:justify-end">
-                          <span className="font-display text-headline font-extrabold leading-none tabular text-side-a-text">{pct(yes)}</span>
-                          <span className="text-body-sm text-ink-2">{t.question.chance}</span>
-                        </p>
-                        <span className="flex h-1.5 bg-side-b" aria-hidden="true">
-                          <span className="block h-full bg-side-a" style={{ width: `${yes}%` }} />
-                        </span>
-                      </>
-                    ) : (
-                      <p className="m-0 text-body-sm font-semibold text-ink-2 sm:text-right">{t.question.firstCall}</p>
-                    )}
-                  </div>
-                </li>
-              );
-            })}
-          </ol>
-        </section>
-      )}
 
       {/* FAQ */}
       <section aria-labelledby="faq-title" className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-16">

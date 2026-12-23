@@ -74,7 +74,7 @@ export async function shareCardImage(q: Question, locale: Locale, now: Date): Pr
 
         <div style={{ display: "flex", alignItems: "baseline", gap: 12, marginTop: 14, fontSize: 22, fontWeight: 600, color: c.inkMuted }}>
           {crowd !== null && (
-            <span style={{ fontFamily: "Manrope", fontWeight: 700, fontSize: 19, letterSpacing: 1.6, textTransform: "uppercase", color: c.canada }}>{cardSafe(settled ? t.question.canadaSaid : t.question.canadaSays)}</span>
+            <span style={{ fontFamily: "Manrope", fontWeight: 700, fontSize: 22, color: c.canada }}>{cardSafe(settled ? t.question.canadaSaid : t.question.canadaSays)}</span>
           )}
           <span>{crowd !== null ? `· ${meta}` : meta}</span>
         </div>

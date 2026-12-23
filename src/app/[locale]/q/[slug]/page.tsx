@@ -291,13 +291,13 @@ export default async function QuestionPage({ params }: { params: Params }) {
           {crowd && <CrowdRing yes={yes} />}
           <p className="m-0 grid min-w-0 flex-1 gap-1">
             <span className="text-caption">
-              <span className="font-bold uppercase tracking-wide text-canada">{settled ? t.question.canadaSaid : t.question.canadaSays}</span>
+              <span className="font-bold text-canada">{settled ? t.question.canadaSaid : t.question.canadaSays}</span>
               <span className="text-ink-2"> · {t.question.canadaSource}</span>
             </span>
             <span className="flex flex-wrap items-baseline gap-x-3">
               {crowd ? (
                 <>
-                  <span className="font-display text-display-lg font-extrabold leading-none tabular text-side-a-text">{pct(yes)}</span>
+                  <span className="font-display text-display-lg font-extrabold leading-none tracking-tight text-side-a-text">{pct(yes)}</span>
                   <span className="text-body-lg text-ink-2">{t.question.chance}</span>
                 </>
               ) : (
@@ -310,11 +310,8 @@ export default async function QuestionPage({ params }: { params: Params }) {
             </span>
           </p>
           </div>
-          {crowd ? (
-            <CrowdBar yes={yes} yesLabel={`${t.question.yes} ${pct(yes)}`} noLabel={`${t.question.no} ${pct(100 - yes)}`} />
-          ) : (
-            <div className="h-3 rounded-full border border-dashed border-line-strong bg-sunken" aria-hidden="true" />
-          )}
+          {/* No calls yet: no empty bar, which read as a broken gap (zack, 2026-12-23). The headline stands alone. */}
+          {crowd && <CrowdBar yes={yes} yesLabel={`${t.question.yes} ${pct(yes)}`} noLabel={`${t.question.no} ${pct(100 - yes)}`} />}
           {/* On a phone the week's move takes its own line, so the separator never hangs at a line end. */}
           {crowd && <p className="m-0 flex flex-wrap items-center gap-x-2 gap-y-1 text-body-sm text-ink-2">
             <span className={`size-2 rounded-full ${settled ? "bg-ink-3" : "bg-canada"}`} aria-hidden="true" />
