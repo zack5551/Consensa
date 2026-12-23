@@ -52,6 +52,8 @@
   --shadow-card: var(--cn-shadow-md);
   --font-display: var(--font-manrope), var(--cn-font-display);
   --font-sans: var(--font-inter), var(--cn-font-sans);
+  /* Question headlines only (zack, 2026-12-23): a news face, so questions read like a front page. */
+  --font-headline: var(--font-newsreader), Georgia, serif;
 
   /* The shell's two bars, as sizes: h-header, min-h-tab-bar. */
   --spacing-header: var(--app-header-height);
