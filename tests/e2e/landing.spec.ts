@@ -32,3 +32,13 @@ test("How it works in the footer jumps to the section", async ({ page }) => {
   await expect(page).toHaveURL(/\/en#how$/);
   await expect(page.getByRole("heading", { name: "How it works" })).toBeInViewport();
 });
+
+test("the lead story and the small row each flip with their own arrows", async ({ page }) => {
+  await page.goto("/en");
+  const [lead, row] = [page.locator("section[aria-roledescription=carousel]").nth(0), page.locator("section[aria-roledescription=carousel]").nth(1)];
+  await lead.getByRole("button", { name: "2 of 5" }).click();
+  await expect(lead.getByRole("button", { name: "2 of 5" })).toHaveAttribute("aria-current", "true");
+  await expect(row.getByRole("button", { name: "Previous" })).toBeDisabled();
+  await row.getByRole("button", { name: "Next" }).click();
+  await expect(row.getByRole("button", { name: "Previous" })).toBeEnabled();
+});

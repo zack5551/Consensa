@@ -2,8 +2,9 @@
  * Screen: Today's five.
  * One message: five questions Canada is calling today, and where the crowd stands on each.
  * One action: make your call on the next one (the 60-second daily habit).
- * Layout (zack, 2026-12-23): one big lead question, the other four as a short "Open for calls" list, then medium
- * cards with Yes and No on each: "Closing soon", then one question from every topic.
+ * Layout (zack, 2026-12-23): the five flip by, one at a time, in the front page's look (picture, news headline,
+ * arrows, dots, swipe; "1 of 5" by the topic), then medium cards with Yes and No on each: "Closing soon", then one
+ * question from every topic. The "Open for calls" list went: the flip-through already holds all five (zack, 2026-12-23).
  */
 import type { Metadata } from "next";
 import { pageAlternates } from "@/lib/alternates";
@@ -12,15 +13,12 @@ import { notFound } from "next/navigation";
 import { AnswerCard } from "@/components/answer-card";
 import { InlineCall } from "@/components/inline-call";
 import { inlineCallCopy, inlineCallQuestion } from "@/components/inline-call-props";
-import { OpenForCalls } from "@/components/open-for-calls";
 import { FlipRow } from "@/components/flip-row";
 import { FrontPhoto } from "@/components/front-photo";
 import { CardMeta } from "@/components/card-meta";
 import { photoFor } from "@/content/photos";
 import { ProvinceSplit } from "@/components/province-split";
-import { CrowdBar, NoCrowdBar } from "@/components/crowd-bar";
 import { Icon } from "@/components/shell/icons";
-import { StateBadge } from "@/components/state-badge";
 import { YourCallBadge } from "@/components/your-call-badge";
 import { ScreenView } from "@/components/screen-view";
 import { TodayProgress } from "@/components/today-progress";
@@ -29,14 +27,14 @@ import { siteUrl } from "@/lib/site-url";
 import { todaysFive } from "@/content/sample-questions";
 import { siteQuestions } from "@/lib/site-questions";
 import { siteNow } from "@/lib/clock";
-import { DayMove, NumbersAsOf } from "@/components/day-move";
+import { NumbersAsOf } from "@/components/day-move";
 import { CallSheetAuto } from "@/components/call-sheet";
 import { callSheetProps } from "@/components/call-sheet-props";
 import { recentCallCounts, withLiveCrowd } from "@/lib/live";
 import { isLocale, type Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
-import { formatDayHeading, formatEasternTime, formatPercent, formatShortDate, formatCallCount } from "@/lib/format";
-import { callsCloseAt, cardTitle, keepUnits, categories, crowdChange, crowdNow, hasCrowd, isOpen, questionState, scoreBadge } from "@/lib/question";
+import { formatDayHeading, formatEasternTime, formatPercent, formatShortDate } from "@/lib/format";
+import { callsCloseAt, cardTitle, keepUnits, categories, crowdNow, hasCrowd, isOpen, questionState } from "@/lib/question";
 import { provinceSummary } from "@/lib/province-summary";
 import { fill } from "@/lib/text";
 
@@ -61,8 +59,7 @@ export default async function TodayPage({ params }: { params: Promise<{ locale: 
   const locale: Locale = raw;
   const t = getDictionary(locale);
   const five = await withLiveCrowd(todaysFive(siteNow(), await siteQuestions(), await recentCallCounts()));
-  const [lead, ...rest] = five;
-  if (!lead) notFound();
+  if (five.length === 0) notFound();
   // Medium cards: open questions outside today's five. First the three that close soonest, then the most-called
   // question in three different topics (six cards in all, two even rows) (a mix for everyone: sign-up no longer asks for topics).
   const now = siteNow();
@@ -81,8 +78,6 @@ export default async function TodayPage({ params }: { params: Promise<{ locale: 
 
   const kicker = "m-0 text-caption font-bold uppercase tracking-widest";
   const copy = inlineCallCopy(t);
-  const leadYes = crowdNow(lead);
-  const leadState = questionState(lead, siteNow());
 
   return (
     <div className="grid gap-10 sm:gap-12">
@@ -130,6 +125,19 @@ export default async function TodayPage({ params }: { params: Promise<{ locale: 
                 ) : (
                   <p className="m-0 text-body font-semibold text-ink">{t.landing.front.noCalls}</p>
                 )}
+                {hasCrowd(q) && (
+                  <ProvinceSplit
+                    relative
+                    values={q.provinces}
+                    title={t.province.title}
+                    summary={provinceSummary(q, t.province, pct)}
+                    hidden={q.hiddenProvinces}
+                    hiddenNote={t.province.hiddenNote}
+                    short={t.province.short}
+                    names={t.province.names}
+                    format={pct}
+                  />
+                )}
                 {isOpen(state) && <InlineCall q={inlineCallQuestion(q, state, locale, t)} copy={copy} locale={locale} size="lg" />}
                 <YourCallBadge slug={q.slug} template={t.question.yourCall} format={locale} />
               </div>
@@ -137,11 +145,6 @@ export default async function TodayPage({ params }: { params: Promise<{ locale: 
           );
         })}
       </FlipRow>
-
-      {/* Mockup switch: the other four as a short "Open for calls" list, or not (zack deciding, 2026-12-23). */}
-      {process.env.CONSENSA_MOCK_TODAY_LIST === "1" && (
-        <OpenForCalls questions={rest} locale={locale} title={t.landing.trending.open} chance={t.question.chance} href={href} yourCall={t.question.yourCall} />
-      )}
 
       {/* Medium cards you can answer right here: first what closes soonest, then one question from each topic. */}
       {[
