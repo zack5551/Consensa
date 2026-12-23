@@ -80,6 +80,9 @@ Supabase (Authentication):
 3. Sign In / Providers → **Phone** on. The SMS provider fields don't matter once the hook is on. "SMS OTP
    Expiry" 300 seconds, "SMS OTP Length" 6.
 4. Keep **Allow new users to sign up OFF**. Accounts are only made by our server, after the 18+ and terms step.
+   Turn the Phone provider on in Supabase only when `NEXT_PUBLIC_SIGNIN_PHONE=1` goes on: once it is on, anyone with
+   the public key can call Supabase directly, whatever our switch says. The hook refuses `phone_change` codes (we offer
+   no "change my number"), so nobody can attach a number they don't hold to an account (AEGIS, 2026-12-23).
 5. Rate Limits → SMS: keep it low (for example 30 an hour) until launch.
 
 Then redeploy with `NEXT_PUBLIC_SIGNIN_PHONE=1`, sign up with zack's verified cell, and check that a call saves.

@@ -21,7 +21,8 @@ export const dynamic = "force-dynamic";
 
 const payloadSchema = z.object({
   user: z.object({ phone: z.string().max(20), user_metadata: z.object({ locale: z.string().max(5).optional() }).passthrough().optional() }).passthrough(),
-  sms: z.object({ otp: z.string().regex(/^\d{4,10}$/) }).passthrough(),
+  // `sms.phone` is the number Supabase wants the code sent to; `user.phone` is the account's current one.
+  sms: z.object({ otp: z.string().regex(/^\d{4,10}$/), phone: z.string().max(20).optional(), sms_type: z.string().max(40).optional() }).passthrough(),
 });
 
 /**
@@ -41,7 +42,10 @@ export async function POST(request: NextRequest) {
   if (body.length > 20_000 || !verifyWebhook(secret, request.headers, body)) return fail(401, "bad signature");
   const parsed = payloadSchema.safeParse(parseJson(body));
   if (!parsed.success) return fail(400, "bad payload");
-  const to = canadianPhone(parsed.data.user.phone);
+  // We offer no "change my number": a phone_change code would prove a new number, so it is refused outright
+  // (AEGIS, 2026-12-23). Otherwise the code goes to the number Supabase names, never assumed to be the account's own.
+  if (parsed.data.sms.sms_type === "phone_change") return fail(400, "number changes are off");
+  const to = canadianPhone(parsed.data.sms.phone ?? parsed.data.user.phone);
   // Only Canadian numbers: the form checks too, and AWS blocks other countries, but a hook call is the last place it can stop for free.
   if (!to) return fail(400, "canadian numbers only");
   const key = emailHash(`tel:${to}`);

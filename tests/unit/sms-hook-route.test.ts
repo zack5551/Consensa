@@ -48,6 +48,14 @@ describe("POST /api/auth/sms-hook", () => {
     expect(sendText).not.toHaveBeenCalled();
   });
 
+  it("texts the number Supabase names, and never sends a code that would prove a new number for an account", async () => {
+    const own = hook();
+    expect((await post({ ...own, sms: { otp: "123456", phone: "15145559876", sms_type: "phone_change" } })).status).toBe(400);
+    expect(sendText).not.toHaveBeenCalled();
+    expect((await post({ ...own, sms: { otp: "123456", phone: "15145559876", sms_type: "sms" } })).status).toBe(200);
+    expect(sendText).toHaveBeenCalledWith("+15145559876", expect.any(String));
+  });
+
   it("sends nothing outside Canada", async () => {
     expect((await post(hook("442079460958"))).status).toBe(400);
     expect((await post(hook("12125551234"))).status).toBe(400);
