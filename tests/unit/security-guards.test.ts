@@ -158,6 +158,9 @@ const allowedDomains = [
   "billboard.com", "netflix.com", "thepwhl.com", "mlb.com", "hockeycanada.ca", "couche-tard.com", "stellantis.com",
   // Big dates the events scout writes about (src/engine/sources/events.ts): the awards' own sites
   "goldenglobes.com", "grammy.com", "oscars.org",
+  // The confederation that runs the Champions Cup: official results for the Atlético Ottawa question (zack, 2026-12-23).
+  // A plain link to its competition page; we load nothing from it.
+  "concacaf.com",
   // Read by the engine on the server only; no user data is sent
   "trends.google.com",
   // A credit link on the methodology page (CC BY-SA 4.0 attribution for the IP2Proxy LITE database). The lookup itself

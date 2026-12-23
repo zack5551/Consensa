@@ -332,15 +332,17 @@ const sameText = (a: { en: string; fr: string }, b: { en: string; fr: string }) 
 /**
  * The editors' topic and headline for a published question (src/content/editorial.ts). A headline shows only when it
  * was written for the question exactly as it reads now and passes the headline checks in both languages; otherwise
- * the cards show the exact question. A headline the engine drafted gets the same checks.
+ * the cards show the exact question. A headline the engine drafted gets the same checks. A corrected source and rule
+ * (`resolution`) replaces the stored one only while the stored rule still matches it.
  */
 export function withEditorial(q: Question, notes: Readonly<Record<string, EditorialNote>> = editorial): Question {
   const note = notes[q.slug];
   const category = note?.category ?? q.category;
   const written = note?.headline && note.question && sameText(note.question, q.question) ? note.headline : q.headline;
   const headline = written && headlineProblems(written, q.question).length === 0 ? written : undefined;
-  if (category === q.category && headline === q.headline) return q;
-  return { ...q, category, headline };
+  const fix = note?.resolution && sameText(note.resolution.replaces, q.resolution.rule) ? note.resolution : undefined;
+  if (category === q.category && headline === q.headline && !fix) return q;
+  return { ...q, category, headline, ...(fix ? { resolution: { ...q.resolution, source: fix.source, rule: fix.rule } } : {}) };
 }
 /**
  * The hand-written questions. On the live site (real numbers only) their made-up crowds come off, so every number
