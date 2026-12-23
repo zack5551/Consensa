@@ -106,15 +106,22 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
               <h2 className="m-0 text-body-sm font-bold text-canada">{l.trending.open}</h2>
               <ul className="m-0 grid list-none rounded-card border border-line bg-surface p-0 px-4 shadow-card">
                 {trending.map((q) => (
-                  <li key={q.slug} className="relative flex items-center justify-between gap-4 border-b border-line py-3 last:border-b-0">
+                  <li key={q.slug} className="relative flex items-center justify-between gap-4 border-b border-line py-3 transition-colors duration-[var(--cn-duration-fast)] last:border-b-0 hover:bg-sunken">
                     <Link href={href(`/q/${q.slug}`)} className="text-body font-semibold text-ink text-balance after:absolute after:inset-0 hover:underline focus-visible:underline active:opacity-70">
                       {q.question[locale]}
                     </Link>
-                    {hasCrowd(q) ? (
-                      <span className="shrink-0 font-display text-title-sm font-extrabold text-side-a-text">{pct(crowdNow(q))}</span>
-                    ) : (
-                      <span className="shrink-0 text-caption font-semibold text-ink-2">{t.question.firstCallShort}</span>
-                    )}
+                    <span className="flex shrink-0 items-center gap-3">
+                      {hasCrowd(q) ? (
+                        <span className="flex items-baseline gap-1 whitespace-nowrap">
+                          <span className="font-display text-title-sm font-extrabold text-side-a-text">{pct(crowdNow(q))}</span>
+                          <span className="text-caption text-ink-2">{t.question.chance}</span>
+                        </span>
+                      ) : (
+                        <span className="text-caption font-semibold text-ink-2">{t.question.firstCallShort}</span>
+                      )}
+                      {/* The whole row opens the question; the arrow says so. */}
+                      <span className="text-title-sm text-ink-3" aria-hidden="true">→</span>
+                    </span>
                   </li>
                 ))}
               </ul>
@@ -208,7 +215,7 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
           {stats.map(([value, label]) => (
             <div key={label} className="grid content-start gap-1 rounded-card border border-line bg-surface shadow-card p-4">
               <dt className="order-2 text-balance text-body-sm text-ink-2">{label}</dt>
-              <dd className="order-1 m-0 font-display text-headline font-extrabold tabular lg:text-display">{value}</dd>
+              <dd className="order-1 m-0 font-display text-headline font-extrabold tabular lg:text-display-sm">{value}</dd>
             </div>
           ))}
         </dl>
