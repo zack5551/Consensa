@@ -2,13 +2,15 @@
  * Screen: Today's five.
  * One message: five questions Canada is calling today, and where the crowd stands on each.
  * One action: make your call on the next one (the 60-second daily habit).
- * Layout: one lead with a Canada-red rule, then a numbered running order, so the five never read as identical cards.
+ * Layout (zack, 2026-12-23): one big lead question, the other four as a short "Open for calls" list, then medium
+ * cards with Yes and No on each: "Closing soon", then one question from every topic.
  */
 import type { Metadata } from "next";
 import { pageAlternates } from "@/lib/alternates";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { AdSlot } from "@/components/ad-slot";
+import { AnswerCard } from "@/components/answer-card";
+import { OpenForCalls } from "@/components/open-for-calls";
 import { ProvinceSplit } from "@/components/province-split";
 import { CrowdBar, NoCrowdBar } from "@/components/crowd-bar";
 import { Icon } from "@/components/shell/icons";
@@ -27,7 +29,7 @@ import { recentCallCounts, withLiveCrowd } from "@/lib/live";
 import { isLocale, type Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { formatDayHeading, formatEasternTime, formatPercent, formatShortDate, formatCallCount } from "@/lib/format";
-import { callsCloseAt, crowdChange, crowdNow, hasCrowd, isOpen, questionState, scoreBadge } from "@/lib/question";
+import { callsCloseAt, categories, crowdChange, crowdNow, hasCrowd, isOpen, questionState, scoreBadge } from "@/lib/question";
 import { provinceSummary } from "@/lib/province-summary";
 import { fill } from "@/lib/text";
 
@@ -54,6 +56,19 @@ export default async function TodayPage({ params }: { params: Promise<{ locale: 
   const five = await withLiveCrowd(todaysFive(siteNow(), await siteQuestions(), await recentCallCounts()));
   const [lead, ...rest] = five;
   if (!lead) notFound();
+  // Medium cards: open questions outside today's five. First the three that close soonest, then the most-called
+  // question in three different topics (six cards in all, two even rows) (a mix for everyone: sign-up no longer asks for topics).
+  const now = siteNow();
+  const inFive = new Set(five.map((q) => q.slug));
+  const others = (await siteQuestions()).filter((q) => !inFive.has(q.slug) && isOpen(questionState(q, now)));
+  const closing = await withLiveCrowd([...others].sort((a, b) => Date.parse(callsCloseAt(a)) - Date.parse(callsCloseAt(b))).slice(0, 3));
+  const shown = new Set(closing.map((q) => q.slug));
+  const byTopic = await withLiveCrowd(
+    categories.flatMap((c) => {
+      const pick = others.filter((q) => q.category === c && !shown.has(q.slug)).sort((a, b) => b.forecasters - a.forecasters)[0];
+      return pick ? [pick] : [];
+    }).slice(0, 3),
+  );
   const pct = (v: number) => formatPercent(v, locale);
   const href = (slug: string) => `/${locale}/q/${slug}`;
 
@@ -133,83 +148,66 @@ export default async function TodayPage({ params }: { params: Promise<{ locale: 
         ) : (
           <NoCrowdBar label={t.question.firstCall} />
         )}
+        {/* Answer the lead right here: each answer opens the question with that side already chosen (as on the front page). */}
+        {isOpen(leadState) && (
+          <div className="relative z-10 grid grid-cols-2 gap-3">
+            {(["yes", "no"] as const).map((s) => (
+              <Link
+                key={s}
+                href={`${href(lead.slug)}?call=${s}`}
+                aria-label={fill(t.today.answerLabel, { side: t.question[s], question: lead.question[locale] })}
+                className={`flex min-h-14 items-center justify-center rounded-control font-display text-title font-extrabold press ${s === "yes" ? "bg-side-a-soft text-side-a-text hover:bg-side-a hover:text-paper" : "bg-side-b-soft text-side-b-text hover:bg-side-b hover:text-paper"}`}
+              >
+                {t.question[s]}
+              </Link>
+            ))}
+          </div>
+        )}
+        {hasCrowd(lead) && (
         <p className="m-0 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4 text-body-sm text-ink-2">
           <span className="inline-flex items-center gap-2 tabular">
             <span className="size-2 rounded-full bg-canada" aria-hidden="true" />
-            {hasCrowd(lead) ? `${formatCallCount(lead, locale)} ${t.question.forecasters}` : t.question.firstCallShort}
+            {`${formatCallCount(lead, locale)} ${t.question.forecasters}`}
           </span>
-          {hasCrowd(lead) && <DayMove n={crowdChange(lead, 1)} open={isOpen(leadState)} t={t.board} />}
+          <DayMove n={crowdChange(lead, 1)} open={isOpen(leadState)} t={t.board} />
           <span className="relative z-10 flex items-center gap-3">
             <YourCallBadge slug={lead.slug} template={t.question.yourCall} format={locale} />
-            <span className="inline-flex items-center gap-1 font-semibold text-ink" aria-hidden="true">
-              {t.question.makeYourCall}
-              <Icon name="arrow" className="size-4" />
-            </span>
+            {!isOpen(leadState) && (
+              <span className="inline-flex items-center gap-1 font-semibold text-ink" aria-hidden="true">
+                {t.question.makeYourCall}
+                <Icon name="arrow" className="size-4" />
+              </span>
+            )}
           </span>
         </p>
+        )}
       </article>
 
-      {/* The other four: a numbered running order under a heavy rule, not four identical cards. */}
-      <ol className="m-0 grid list-none rounded-card border border-line bg-surface shadow-card px-4 sm:px-5" aria-label={t.today.title}>
-        {rest.flatMap((q, i) => {
-          const state = questionState(q, siteNow());
-          const yes = crowdNow(q);
-          return [
-            ...(i === 2
-              ? [
-                  <li key="ad" className="grid py-6">
-                    <AdSlot slot="today-native" locale={locale} t={t.ads} />
-                  </li>,
-                ]
-              : []),
-            <li key={q.slug} className="grid border-b border-line">
-              <article
-                aria-labelledby={`q-${q.slug}`}
-                className={`relative grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-3 py-5 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:items-center sm:gap-x-8 sm:py-6`}
-              >
-                <span className="font-display text-title font-bold text-ink-3 tabular" aria-hidden="true">
-                  {String(i + 2).padStart(2, "0")}
-                </span>
-                <div className="grid gap-2">
-                  <p className={`${kicker} flex flex-wrap items-center gap-x-3 gap-y-1 text-ink-2`}>
-                    {state === "closingSoon" ? <StateBadge state={state} label={t.states[state]} /> : null}
-                    <span className="tabular">
-                      {t.question.closes} {formatShortDate(callsCloseAt(q), locale)}
-                    </span>
-                    {!q.scored && <span className="text-side-b-text">{t.question.poll}</span>}
-                  </p>
-                  <h3 id={`q-${q.slug}`} className="m-0 font-display text-title-sm font-bold text-balance sm:text-title">
-                    <Link href={href(q.slug)} className="after:absolute after:inset-0 hover:underline focus-visible:underline">
-                      {q.question[locale]}
-                    </Link>
-                  </h3>
-                  <p className="m-0 flex flex-wrap items-center gap-x-4 gap-y-1 text-body-sm text-ink-2">
-                    {hasCrowd(q) && (
-                      <span className="tabular">
-                        {formatCallCount(q, locale)} {t.question.forecasters}
-                      </span>
-                    )}
-                    {hasCrowd(q) && <DayMove n={crowdChange(q, 1)} open={isOpen(state)} t={t.board} />}
-                    <span className="relative z-10">
-                      <YourCallBadge slug={q.slug} template={t.question.yourCall} format={locale} />
-                    </span>
-                  </p>
-                </div>
-                {hasCrowd(q) ? (
-                  <p className="col-start-2 m-0 flex items-baseline gap-2 sm:col-start-3 sm:grid sm:justify-items-end sm:gap-0 sm:text-right">
-                    <span className={`font-display text-headline font-extrabold tabular ${yes < 50 ? "text-side-b-text" : "text-side-a-text"}`}>{pct(yes)}</span>
-                    <span className="text-caption text-ink-2">
-                      <span className="font-bold text-canada">{t.question.canadaSays}</span> {t.question.chance}
-                    </span>
-                  </p>
-                ) : (
-                  <p className="col-start-2 m-0 text-body-sm font-semibold text-ink-2 sm:col-start-3 sm:max-w-[12rem] sm:text-right">{t.question.firstCall}</p>
-                )}
-              </article>
-            </li>,
-          ];
-        })}
-      </ol>
+      {/* The other four of today's five: a short list, one tappable row each (zack, 2026-12-23). */}
+      <OpenForCalls questions={rest} locale={locale} title={t.landing.trending.open} chance={t.question.chance} href={href} yourCall={t.question.yourCall} />
+
+      {/* Medium cards you can answer right here: first what closes soonest, then one question from each topic. */}
+      {[
+        { id: "closing", title: t.today.closingSoonTitle, sub: t.today.closingSoonSub, list: closing },
+        { id: "topics", title: t.today.topicsTitle, sub: t.today.topicsSub, list: byTopic },
+      ].map(
+        (block) =>
+          block.list.length > 0 && (
+            <section key={block.id} aria-labelledby={`${block.id}-title`} className="grid gap-4">
+              <header className="grid gap-1">
+                <h2 id={`${block.id}-title`} className="m-0 font-display text-title font-extrabold tracking-tight">
+                  {block.title}
+                </h2>
+                <p className="m-0 text-body-sm text-ink-2">{block.sub}</p>
+              </header>
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {block.list.map((q) => (
+                  <AnswerCard key={q.slug} q={q} locale={locale} t={t.question} states={t.states} state={questionState(q, siteNow())} answerLabel={t.today.answerLabel} />
+                ))}
+              </div>
+            </section>
+          ),
+      )}
 
       <div className="grid justify-items-start gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
         <p className="m-0 text-caption text-ink-2">

@@ -402,6 +402,11 @@ const en = {
       copied: "Copied. Paste it anywhere.",
       help: "Green: same side as Canada. Purple: the other side. White: no number yet. Your percentages stay private.",
     },
+    closingSoonTitle: "Closing soon",
+    closingSoonSub: "Make these calls before they close.",
+    topicsTitle: "From every topic",
+    topicsSub: "One question from each topic, so there’s something for everyone.",
+    answerLabel: "Answer {side}: {question}",
     seeBoard: "See every question on the Board",
   },
   states: {
