@@ -63,17 +63,17 @@ export default async function ProvincesPage({ params }: { params: Params }) {
     <div className="grid gap-12">
       <ScreenView locale={locale} screen="provinces" />
       <header className="grid gap-3">
-        <h1 className="m-0 font-display text-headline font-bold tracking-tight text-balance sm:text-display">{p.title}</h1>
+        <h1 className="m-0 font-display text-headline font-extrabold tracking-tight text-balance sm:text-display">{p.title}</h1>
         <p className="m-0 max-w-[60ch] text-body-lg text-ink-2">{p.subtitle}</p>
         {!realNumbersOnly() && <p className="m-0 text-caption text-ink-2">{t.legal.sample}</p>}
       </header>
 
       {bell ? (
-        <section aria-labelledby="bellwether" className="grid gap-2 rounded-card border border-line border-t-4 border-t-canada bg-surface p-5 sm:p-8">
+        <section aria-labelledby="bellwether" className="grid gap-2 rounded-card border border-line bg-surface shadow-card p-5 sm:p-8">
           <h2 id="bellwether" className="m-0 text-caption font-bold uppercase tracking-wide text-canada">
             {p.bellwetherTitle}
           </h2>
-          <p className="m-0 font-display text-headline font-bold tracking-tight text-balance">{p.headings[bell.region]}</p>
+          <p className="m-0 font-display text-headline font-extrabold tracking-tight text-balance">{p.headings[bell.region]}</p>
           <p className="m-0 max-w-[60ch] text-body text-ink-2">
             {fill(p.bellwetherBody, { region: p.headings[bell.region], n: formatOneDecimal(bell.distance, locale) })}
           </p>
@@ -81,7 +81,7 @@ export default async function ProvincesPage({ params }: { params: Params }) {
       ) : null}
 
       <nav aria-label={p.regionsLabel}>
-        <ul className="m-0 grid list-none grid-cols-1 gap-x-8 border-t-2 border-ink p-0 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="m-0 grid list-none grid-cols-1 gap-x-8 rounded-card border border-line bg-surface shadow-card px-4 sm:px-5 sm:grid-cols-2 lg:grid-cols-3">
           {regions.map((r) => {
             const d = meanDistance(open, r);
             const acc = accuracyBy.get(r);
@@ -108,7 +108,7 @@ export default async function ProvincesPage({ params }: { params: Params }) {
 
       <section aria-labelledby="splits" className="grid gap-6">
         <div className="grid gap-1">
-          <h2 id="splits" className="m-0 font-display text-headline font-bold tracking-tight text-balance">
+          <h2 id="splits" className="m-0 font-display text-headline font-extrabold tracking-tight text-balance">
             {p.splitsTitle}
           </h2>
           <p className="m-0 max-w-[60ch] text-body text-ink-2">{p.splitsHelp}</p>
@@ -116,7 +116,7 @@ export default async function ProvincesPage({ params }: { params: Params }) {
         <ul className="m-0 grid list-none gap-8 p-0 lg:grid-cols-3">
           {splits.map(({ q, spread }) => {
             return (
-              <li key={q.slug} className="grid content-start gap-3 border-t-2 border-ink pt-4">
+              <li key={q.slug} className="grid content-start gap-3 rounded-card border border-line bg-surface shadow-card p-5">
                 <Link href={`/${locale}/q/${q.slug}`} className="font-display text-body-lg font-bold text-balance hover:underline">
                   {q.question[locale]}
                 </Link>
@@ -139,12 +139,12 @@ export default async function ProvincesPage({ params }: { params: Params }) {
 
       <section aria-labelledby="accuracy" className="grid gap-6">
         <div className="grid gap-1">
-          <h2 id="accuracy" className="m-0 font-display text-headline font-bold tracking-tight text-balance">
+          <h2 id="accuracy" className="m-0 font-display text-headline font-extrabold tracking-tight text-balance">
             {p.accuracyTitle}
           </h2>
           <p className="m-0 max-w-[60ch] text-body text-ink-2">{accuracy.length > 0 ? fill(p.accuracyHelp, { n: sampleResults.length }) : p.accuracyEmpty}</p>
         </div>
-        {accuracy.length > 0 && <div className="overflow-x-auto border-t-2 border-ink">
+        {accuracy.length > 0 && <div className="overflow-x-auto rounded-card border border-line bg-surface shadow-card">
           <table className="w-full border-collapse text-left text-body-sm">
             <caption className="sr-only">
               {best && worst ? fill(p.accuracySummary, { best: p.headings[best.region], worst: p.headings[worst.region] }) : p.accuracyTitle}

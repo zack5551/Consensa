@@ -69,7 +69,7 @@ export default async function RecordPage({ params }: { params: Params }) {
     .map((q) => ({ slug: q.slug, href: `/${locale}/q/${q.slug}`, question: q.question[locale], askedBy: q.askedBy && askedByLabel(q.askedBy, t.question.askedBy), closes: fill(t.record.closesOn, { date: formatLongDate(callsCloseAt(q), locale) }) }));
 
   const todayLink = (
-    <Link href={`/${locale}`} className="rounded-control bg-ink px-4 py-2 text-body-sm font-bold text-paper hover:opacity-90 press">
+    <Link href={`/${locale}`} className="rounded-full bg-ink px-4 py-2 text-body-sm font-bold text-paper hover:opacity-90 press">
       {t.record.action}
     </Link>
   );
@@ -79,7 +79,7 @@ export default async function RecordPage({ params }: { params: Params }) {
       <ScreenView locale={locale} screen="record" />
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="grid gap-3">
-          <h1 className="m-0 font-display text-headline font-bold tracking-tight text-balance sm:text-display">{t.record.title}</h1>
+          <h1 className="m-0 font-display text-headline font-extrabold tracking-tight text-balance sm:text-display">{t.record.title}</h1>
           <p className="m-0 max-w-[60ch] text-body-lg text-ink-2">{t.record.subtitle}</p>
           {!realNumbersOnly() && <p className="m-0 text-caption text-ink-2">{t.record.sampleNote}</p>}
         </div>
@@ -111,7 +111,7 @@ export default async function RecordPage({ params }: { params: Params }) {
         />
         {teaser.length > 0 && <section aria-labelledby="record-board" className="grid gap-6">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 id="record-board" className="m-0 font-display text-headline font-bold tracking-tight text-balance">
+            <h2 id="record-board" className="m-0 font-display text-headline font-extrabold tracking-tight text-balance">
               {t.record.leaderboardTitle}
             </h2>
             <Link href={`/${locale}/leaderboard`} className="text-body-sm font-semibold text-link underline underline-offset-4">

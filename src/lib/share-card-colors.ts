@@ -4,9 +4,9 @@
  * change it here too (tests/unit/social.test.ts checks they still match).
  */
 export const shareCardColors = {
-  paper: "#FAF8F5", // --cn-bg
+  paper: "#F2F0ED", // --cn-bg
   surface: "#FEFCF9", // --cn-surface (the poll card)
-  sunken: "#F2F0ED", // --cn-surface-sunken (behind the card)
+  sunken: "#E4E2E0", // --cn-surface-sunken (behind the card)
   onFill: "#FEFCF9", // --cn-text-inverse (an answer on its fill)
   line: "#E4E2E0", // --cn-border
   ink: "#14213D", // --cn-text

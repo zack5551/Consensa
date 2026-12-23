@@ -104,7 +104,7 @@ export default async function DesignSystemPage({ params }: { params: Promise<{ l
         <h2 id="ds-states" className="m-0 text-title-sm font-bold">{t.design.states}</h2>
         <ul className="m-0 grid list-none gap-3 p-0 md:grid-cols-2">
           {questionStates.map((s) => (
-            <li key={s} className="grid gap-2 rounded-card border border-line bg-surface p-4">
+            <li key={s} className="grid gap-2 rounded-card border border-line bg-surface shadow-card p-4">
               <StateBadge state={s} label={t.states[s]} />
               {s === "open" ? (
                 <p className="m-0 text-body-sm text-ink-2">{t.today.subtitle}</p>
@@ -131,10 +131,10 @@ export default async function DesignSystemPage({ params }: { params: Promise<{ l
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
           <div className="grid gap-6">
             <QuestionCard q={q} locale={locale} t={t.question} states={t.states} href={`/${locale}/q/${q.slug}`} />
-            <div className="rounded-card border border-line bg-surface p-5">
+            <div className="rounded-card border border-line bg-surface shadow-card p-5">
               <CrowdBar yes={yes} yesLabel={`${t.question.yes} ${pct(yes)}`} noLabel={`${t.question.no} ${pct(100 - yes)}`} />
             </div>
-            <div className="rounded-card border border-line bg-surface p-5">
+            <div className="rounded-card border border-line bg-surface shadow-card p-5">
               <ForecastChart
                 history={q.history}
                 events={q.events.map((e) => ({ dayIndex: e.dayIndex, label: e.label[locale] }))}
@@ -143,7 +143,7 @@ export default async function DesignSystemPage({ params }: { params: Promise<{ l
                 summary={fill(t.chart.summary, { days: q.history.length, from: pct(q.history[0] ?? yes), to: pct(yes) })}
               />
             </div>
-            <div className="rounded-card border border-line bg-surface p-5">
+            <div className="rounded-card border border-line bg-surface shadow-card p-5">
               <ProvinceSplit
                 values={q.provinces}
                 title={t.province.title}

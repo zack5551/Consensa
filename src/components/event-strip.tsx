@@ -17,13 +17,13 @@ export function eventWhen(at: string, now: Date, locale: Locale, t: Dictionary["
 export function EventStrip({ events, locale, t, now }: { events: readonly EventHub[]; locale: Locale; t: Dictionary; now: Date }) {
   if (events.length === 0) return null;
   return (
-    <section aria-labelledby="events-label" className="grid gap-3 border-t-2 border-ink pt-3">
+    <section aria-labelledby="events-label" className="grid gap-3">
       <h2 id="events-label" className="m-0 text-caption font-bold uppercase tracking-widest text-ink-2">
         {t.board.eventsLabel}
       </h2>
       <ul className="m-0 grid list-none gap-3 p-0 sm:grid-cols-2 lg:grid-cols-3">
         {events.map(({ event, questions }) => (
-          <li key={event.id} className="relative grid gap-1 rounded-card border border-line bg-surface p-4 transition-colors duration-[var(--cn-duration-fast)] hover:border-line-strong">
+          <li key={event.id} className="relative grid gap-1 rounded-card border border-line bg-surface shadow-card p-4 transition-colors duration-[var(--cn-duration-fast)] hover:border-line-strong">
             <Link href={`/${locale}/event/${event.id}`} className="font-display text-title-sm font-bold leading-snug text-balance text-ink after:absolute after:inset-0 after:rounded-card hover:underline focus-visible:underline">
               {event.name[locale]}
             </Link>

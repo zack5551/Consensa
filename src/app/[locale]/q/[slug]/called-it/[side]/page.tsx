@@ -67,9 +67,9 @@ export default async function CalledItPage({ params }: { params: Params }) {
   return (
     <article className="mx-auto grid w-full max-w-2xl gap-6">
       {/* The same card as the picture: an ink rule (as on the call panel), the headline, the question, the official answer. */}
-      <section aria-labelledby="called-it-title" className="grid gap-5 rounded-card border border-line border-t-4 border-t-ink bg-surface p-6 shadow-card">
+      <section aria-labelledby="called-it-title" className="grid gap-5 rounded-card border border-line bg-surface p-6 shadow-card">
         <header className="grid gap-3">
-          <h1 id="called-it-title" className="m-0 font-display text-display font-bold leading-none tracking-tight text-ink">
+          <h1 id="called-it-title" className="m-0 font-display text-display font-extrabold leading-none tracking-tight text-ink">
             {t.call.calledIt}
           </h1>
           <AskedByLabel label={q.askedBy && askedByLabel(q.askedBy, t.question.askedBy)} className="text-body-sm" />
@@ -93,7 +93,7 @@ export default async function CalledItPage({ params }: { params: Params }) {
           </p>
         )}
 
-        <Link href={`/${locale}/board`} className="inline-flex min-h-12 items-center justify-center justify-self-start rounded-control bg-ink px-5 py-3 text-body font-bold text-paper hover:opacity-90 press">
+        <Link href={`/${locale}/board`} className="inline-flex min-h-12 items-center justify-center justify-self-start rounded-full bg-ink px-5 py-3 text-body font-bold text-paper hover:opacity-90 press">
           {t.question.makeYourCall}
         </Link>
       </section>

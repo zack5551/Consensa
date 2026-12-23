@@ -61,9 +61,9 @@ export default async function RecapMonthPage({ params }: { params: Params }) {
 
   return (
     <article className="mx-auto grid w-full max-w-2xl gap-6">
-      <section aria-labelledby="recap-title" className="grid gap-5 rounded-card border border-line border-t-4 border-t-canada bg-surface p-6 shadow-card">
+      <section aria-labelledby="recap-title" className="grid gap-5 rounded-card border border-line bg-surface p-6 shadow-card">
         <header className="grid gap-3">
-          <h1 id="recap-title" className="m-0 font-display text-headline font-bold tracking-tight text-balance sm:text-display-sm">
+          <h1 id="recap-title" className="m-0 font-display text-headline font-extrabold tracking-tight text-balance sm:text-display-sm">
             {capitalize(fill(t.recapPage.title, { month: name }))}
           </h1>
           <p className="m-0 max-w-[62ch] text-body text-ink-2">{fill(t.recapPage.lead, { month: name })}</p>
@@ -83,7 +83,7 @@ export default async function RecapMonthPage({ params }: { params: Params }) {
           ))}
         </ul>
 
-        <Link href={`/${locale}/board`} className="inline-flex min-h-12 items-center justify-center justify-self-start rounded-control bg-ink px-5 py-3 text-body font-bold text-paper hover:opacity-90 press">
+        <Link href={`/${locale}/board`} className="inline-flex min-h-12 items-center justify-center justify-self-start rounded-full bg-ink px-5 py-3 text-body font-bold text-paper hover:opacity-90 press">
           {t.question.makeYourCall}
         </Link>
       </section>

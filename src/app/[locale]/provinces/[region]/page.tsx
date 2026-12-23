@@ -85,7 +85,7 @@ export default async function RegionPage({ params }: { params: Params }) {
           {!realNumbersOnly() && <p className="m-0 text-caption text-ink-2">{t.legal.sample}</p>}
         </div>
         {firstGap ? (
-          <Link href={`/${locale}/q/${firstGap.slug}`} className="rounded-control bg-ink px-4 py-2 text-body-sm font-bold text-paper hover:opacity-90 press">
+          <Link href={`/${locale}/q/${firstGap.slug}`} className="rounded-full bg-ink px-4 py-2 text-body-sm font-bold text-paper hover:opacity-90 press">
             {t.question.makeYourCall}
           </Link>
         ) : null}
@@ -103,7 +103,7 @@ export default async function RegionPage({ params }: { params: Params }) {
         </h2>
         <ul className="m-0 grid list-none gap-3 p-0 lg:grid-cols-2">
           {gaps.map((g) => (
-            <li key={g.slug} className="grid content-start gap-3 rounded-card border border-line bg-surface p-4">
+            <li key={g.slug} className="grid content-start gap-3 rounded-card border border-line bg-surface shadow-card p-4">
               <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
                 <Link href={`/${locale}/q/${g.slug}`} className="min-w-0 sm:flex-1 text-body-sm font-semibold text-balance hover:underline">
                   {titles.get(g.slug)}
@@ -124,9 +124,9 @@ export default async function RegionPage({ params }: { params: Params }) {
           {fill(p.resultsTitle, { in: inName })}
         </h2>
         {sampleResults.length === 0 ? (
-          <p className="m-0 rounded-card border border-dashed border-line-strong bg-surface p-4 text-body-sm text-ink-2">{p.accuracyEmpty}</p>
+          <p className="m-0 rounded-card border border-dashed border-line-strong bg-surface shadow-card p-4 text-body-sm text-ink-2">{p.accuracyEmpty}</p>
         ) : (
-        <div className="overflow-hidden rounded-card border border-line bg-surface">
+        <div className="overflow-hidden rounded-card border border-line bg-surface shadow-card">
           <table className="w-full border-collapse text-left text-body-sm">
             <thead className="bg-sunken text-caption text-ink-2">
               <tr>
@@ -168,7 +168,7 @@ export default async function RegionPage({ params }: { params: Params }) {
         {top.length >= MIN_CELL ? (
           <LeaderboardTable rows={top} me={SAMPLE_ME} locale={locale} t={t} label={fill(t.leaderboard.tableLabel, { board: t.province.names[region] })} compact />
         ) : (
-          <p className="m-0 rounded-card border border-dashed border-line-strong bg-surface p-4 text-body-sm text-ink-2">{fill(t.leaderboard.emptyTitle, { in: inName })}</p>
+          <p className="m-0 rounded-card border border-dashed border-line-strong bg-surface shadow-card p-4 text-body-sm text-ink-2">{fill(t.leaderboard.emptyTitle, { in: inName })}</p>
         )}
       </section>
 

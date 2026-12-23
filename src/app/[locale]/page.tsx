@@ -87,12 +87,12 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
       {/* Hero: the promise on the left, the proof (the day's lead question) on the right. */}
       <section aria-labelledby="hero-title" className="grid items-start gap-10 pt-2 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-16 lg:pt-10">
         <div className="grid gap-6 lg:pt-6">
-          <h1 id="hero-title" className="m-0 font-display text-display-sm font-bold tracking-tight text-balance sm:text-display">
+          <h1 id="hero-title" className="m-0 font-display text-display-sm font-extrabold tracking-tight text-balance sm:text-display">
             {l.title}
           </h1>
           <p className="m-0 max-w-[46ch] text-body-lg text-ink-2">{l.lede}</p>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3 pt-1">
-            <Link href={href("/today")} className="inline-block rounded-control bg-ink px-5 py-3 text-body font-bold text-paper transition-[opacity,transform] duration-[var(--cn-duration-fast)] not-active:hover:opacity-90 active:translate-y-px">
+            <Link href={href("/today")} className="inline-block rounded-full bg-ink px-5 py-3 text-body font-bold text-paper transition-[opacity,transform] duration-[var(--cn-duration-fast)] not-active:hover:opacity-90 active:translate-y-px">
               {l.primary}
             </Link>
             <Link href={href("/board")} className="py-3 text-body font-semibold text-ink underline decoration-line-strong underline-offset-8 transition-[color,text-decoration-color,opacity] duration-[var(--cn-duration-fast)] hover:decoration-ink active:opacity-70">
@@ -108,8 +108,8 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
           </p>
         </div>
 
-        {/* The lead: one strong move (red top rule, serif question), no shadow. */}
-        <article aria-labelledby="showcase-q" className="relative grid gap-6 rounded-card border border-line border-t-4 border-t-canada bg-surface p-5 sm:p-8">
+        {/* The lead: one strong move, the biggest card on the page. */}
+        <article aria-labelledby="showcase-q" className="relative grid gap-6 rounded-card border border-line bg-surface shadow-card p-5 sm:p-8">
           <p className={`${kicker} flex flex-wrap items-center justify-between gap-x-4 gap-y-1`}>
             <span className="text-canada">{hasCrowd(lead) ? l.showcaseLabel : l.showcaseOpenCalls}</span>
             <span className="font-semibold text-ink-2 tabular">
@@ -121,11 +121,20 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
               {lead.question[locale]}
             </Link>
           </h2>
+          {/* The news behind the question, like a front page: the approved "why it moved" note, with its sources named. */}
+          {lead.why && (
+            <div className="grid gap-1">
+              <p className="m-0 line-clamp-3 max-w-[62ch] text-body text-ink">{lead.why.body[locale]}</p>
+              <p className="m-0 text-caption text-ink-2">
+                <span className="font-bold">{t.why.sources}:</span> {lead.why.sources.map((s) => s[locale]).join(" · ")}
+              </p>
+            </div>
+          )}
           {hasCrowd(lead) ? (
             <>
               <div className="grid gap-3">
                 <p className="m-0 flex items-baseline gap-3">
-                  <span className="font-display text-stat font-bold tabular text-side-a-text">{pct(leadYes)}</span>
+                  <span className="font-display text-stat font-extrabold tabular text-side-a-text">{pct(leadYes)}</span>
                   <span className="grid text-body-sm text-ink-2">
                     <span className="font-bold text-canada">{t.question.canadaSays}</span>
                     {t.question.chance}
@@ -133,6 +142,19 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
                   <span className="sr-only">{fill(l.showcaseSays, { value: pct(leadYes) })}</span>
                 </p>
                 <CrowdBar yes={leadYes} yesLabel={`${t.question.yes} ${pct(leadYes)}`} noLabel={`${t.question.no} ${pct(100 - leadYes)}`} />
+              </div>
+              {/* Make the call right from the front page: each answer opens the question with that side already chosen. */}
+              <div className="relative z-10 grid grid-cols-2 gap-3">
+                {(["yes", "no"] as const).map((s) => (
+                  <Link
+                    key={s}
+                    href={href(`/q/${lead.slug}?call=${s}`)}
+                    className={`flex min-h-14 items-center justify-center rounded-control border-2 border-transparent font-display text-title font-extrabold press ${s === "yes" ? "bg-side-a-soft text-side-a-text hover:border-side-a" : "bg-side-b-soft text-side-b-text hover:border-side-b"}`}
+                  >
+                    {t.question[s]}
+                    <span className="sr-only"> · {lead.question[locale]}</span>
+                  </Link>
+                ))}
               </div>
               <ProvinceSplit
                 relative
@@ -150,7 +172,7 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
             <NoCrowdBar label={t.question.firstCall} />
           )}
           <p className="m-0 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4 text-body-sm text-ink-2">
-            <span className="tabular">{hasCrowd(lead) ? fill(l.showcaseCount, { n: formatCallCount(lead, locale) }) : null}</span>
+            <span className="font-semibold text-ink tabular">{hasCrowd(lead) ? fill(l.showcaseCount, { n: formatCallCount(lead, locale) }) : null}</span>
             <span className="font-semibold text-link underline underline-offset-4" aria-hidden="true">
               {l.showcaseOpen}
             </span>
@@ -162,9 +184,9 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
       <section aria-label={l.stats.label}>
         <dl className={`m-0 grid grid-cols-2 gap-x-6 gap-y-8 lg:gap-x-10 ${columns}`}>
           {stats.map(([value, label]) => (
-            <div key={label} className="grid content-start gap-1 border-t-2 border-ink pt-3">
+            <div key={label} className="grid content-start gap-1 rounded-card border border-line bg-surface shadow-card p-4">
               <dt className="order-2 text-balance text-body-sm text-ink-2">{label}</dt>
-              <dd className="order-1 m-0 font-display text-headline font-bold tabular lg:text-display">{value}</dd>
+              <dd className="order-1 m-0 font-display text-headline font-extrabold tabular lg:text-display">{value}</dd>
             </div>
           ))}
         </dl>
@@ -194,7 +216,7 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
           <h2 id="diff-title" className={sectionTitle}>{l.different.title}</h2>
           <p className="m-0 text-body-lg text-ink-2">{l.different.lede}</p>
         </header>
-        <ul className="m-0 grid list-none border-t-2 border-ink p-0">
+        <ul className="m-0 grid list-none rounded-card border border-line bg-surface shadow-card px-4 sm:px-5">
           {Object.entries(l.different.points).map(([key, point]) => (
             <li key={key} className="grid gap-x-8 gap-y-1 border-b border-line py-5 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
               <h3 className="m-0 font-display text-title-sm font-bold text-balance">{point.title}</h3>
@@ -228,7 +250,7 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
               {l.trending.all}
             </Link>
           </header>
-          <ol className="m-0 grid list-none border-t-2 border-ink p-0">
+          <ol className="m-0 grid list-none rounded-card border border-line bg-surface shadow-card px-4 sm:px-5">
             {trending.map((q, i) => {
               const yes = crowdNow(q);
               return (
@@ -261,7 +283,7 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
                     {hasCrowd(q) ? (
                       <>
                         <p className="m-0 flex items-baseline gap-2 sm:justify-end">
-                          <span className="font-display text-headline font-bold leading-none tabular text-side-a-text">{pct(yes)}</span>
+                          <span className="font-display text-headline font-extrabold leading-none tabular text-side-a-text">{pct(yes)}</span>
                           <span className="text-body-sm text-ink-2">{t.question.chance}</span>
                         </p>
                         <span className="flex h-1.5 bg-side-b" aria-hidden="true">
@@ -297,12 +319,12 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
         </div>
       </section>
 
-      {/* Closing call to action: a last line under a heavy rule. */}
-      <section aria-labelledby="closing-title" className="grid gap-6 border-t-4 border-ink pt-8 pb-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-end lg:gap-16 lg:pt-12">
-        <h2 id="closing-title" className="m-0 font-display text-display-sm font-bold tracking-tight text-balance sm:text-display">{l.closing.title}</h2>
+      {/* Closing call to action: a last line on its own raised card. */}
+      <section aria-labelledby="closing-title" className="grid gap-6 rounded-card border border-line bg-surface p-6 shadow-card sm:p-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-end lg:gap-16 lg:p-12">
+        <h2 id="closing-title" className="m-0 font-display text-display-sm font-extrabold tracking-tight text-balance sm:text-display">{l.closing.title}</h2>
         <div className="grid justify-items-start gap-5">
           <p className="m-0 max-w-[44ch] text-body-lg text-ink-2">{l.closing.body}</p>
-          <Link href={href("/today")} className="inline-block rounded-control bg-ink px-5 py-3 text-body font-bold text-paper transition-[opacity,transform] duration-[var(--cn-duration-fast)] not-active:hover:opacity-90 active:translate-y-px">
+          <Link href={href("/today")} className="inline-block rounded-full bg-ink px-5 py-3 text-body font-bold text-paper transition-[opacity,transform] duration-[var(--cn-duration-fast)] not-active:hover:opacity-90 active:translate-y-px">
             {l.closing.action}
           </Link>
         </div>

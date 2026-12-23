@@ -69,7 +69,7 @@ export function LeaderboardScreen({ locale, t, scope }: { locale: Locale; t: Dic
       <LeaderboardViewed locale={locale} tab={tab} />
 
       <header className="grid gap-3">
-        <h1 className="m-0 font-display text-headline font-bold tracking-tight text-balance sm:text-display">{l.title}</h1>
+        <h1 className="m-0 font-display text-headline font-extrabold tracking-tight text-balance sm:text-display">{l.title}</h1>
         <p className="m-0 max-w-[60ch] text-body-lg text-ink-2">{l.subtitle}</p>
         {!realNumbersOnly() && <p className="m-0 text-caption text-ink-2">{l.sampleNote}</p>}
       </header>
@@ -84,7 +84,7 @@ export function LeaderboardScreen({ locale, t, scope }: { locale: Locale; t: Dic
           title={l.friendsTitle}
           body={t.record.friendsEmpty}
           action={
-            <Link href={`/${locale}/leaderboard`} className="rounded-control bg-ink px-4 py-2 text-body-sm font-bold text-paper hover:opacity-90 press">
+            <Link href={`/${locale}/leaderboard`} className="rounded-full bg-ink px-4 py-2 text-body-sm font-bold text-paper hover:opacity-90 press">
               {l.emptyAction}
             </Link>
           }
@@ -94,7 +94,7 @@ export function LeaderboardScreen({ locale, t, scope }: { locale: Locale; t: Dic
           title={l.openingTitle}
           body={l.openingBody}
           action={
-            <Link href={`/${locale}/board`} className="rounded-control bg-ink px-4 py-2 text-body-sm font-bold text-paper hover:opacity-90 press">
+            <Link href={`/${locale}/board`} className="rounded-full bg-ink px-4 py-2 text-body-sm font-bold text-paper hover:opacity-90 press">
               {t.question.makeYourCall}
             </Link>
           }
@@ -104,7 +104,7 @@ export function LeaderboardScreen({ locale, t, scope }: { locale: Locale; t: Dic
           title={fill(l.emptyTitle, { in: t.provinces.inNames[scope.region] })}
           body={fill(l.emptyBody, { min: MIN_CELL, calls: DEFAULT_MIN_CALLS })}
           action={
-            <Link href={`/${locale}/leaderboard`} className="rounded-control bg-ink px-4 py-2 text-body-sm font-bold text-paper hover:opacity-90 press">
+            <Link href={`/${locale}/leaderboard`} className="rounded-full bg-ink px-4 py-2 text-body-sm font-bold text-paper hover:opacity-90 press">
               {l.emptyAction}
             </Link>
           }
@@ -112,14 +112,14 @@ export function LeaderboardScreen({ locale, t, scope }: { locale: Locale; t: Dic
       ) : (
         <>
           <section aria-label={l.podiumLabel}>
-            {/* The top three as stat blocks under a rule, not mini-cards. First place gets the heavier rule. */}
+            {/* The top three as raised tiles. First place sits on the yes-side wash. */}
             <ol className="m-0 grid list-none gap-x-8 gap-y-6 p-0 sm:grid-cols-3">
               {podium.map((r) => (
-                <li key={r.handle} className={`grid content-start gap-2 pt-3 ${r.rank === 1 ? "border-t-4 border-ink" : "border-t-2 border-line-strong"}`}>
+                <li key={r.handle} className={`grid content-start gap-2 rounded-card border p-5 shadow-card ${r.rank === 1 ? "border-side-a bg-side-a-soft" : "border-line bg-surface"}`}>
                   <span className="flex items-baseline justify-between gap-3">
                     <span className="font-display text-title font-bold tabular text-ink-3">{r.rank}</span>
                     <span className="flex items-baseline gap-1.5">
-                      <span className="font-display text-headline font-bold tabular text-side-a-text">{r.skill === null ? "—" : formatSignedSkill(r.skill, locale)}</span>
+                      <span className="font-display text-headline font-extrabold tabular text-side-a-text">{r.skill === null ? "—" : formatSignedSkill(r.skill, locale)}</span>
                       <span className="text-caption font-semibold text-ink-2">{l.columns.skill}</span>
                     </span>
                   </span>
@@ -155,13 +155,13 @@ export function LeaderboardScreen({ locale, t, scope }: { locale: Locale; t: Dic
       {sharpest.length > 0 ? (
         <section aria-labelledby="sharpest" className="grid gap-4">
           <div className="grid gap-1">
-            <h2 id="sharpest" className="m-0 font-display text-headline font-bold tracking-tight text-balance">
+            <h2 id="sharpest" className="m-0 font-display text-headline font-extrabold tracking-tight text-balance">
               {l.sharpestTitle}
             </h2>
             <p className="m-0 max-w-[70ch] text-body-sm text-ink-2">{fill(l.sharpestHelp, { n: SHARPEST_N })}</p>
           </div>
           {/* A ruled list with the two numbers in fixed columns, so the eye reads down each column instead of box by box. */}
-          <div className="grid border-t-2 border-ink">
+          <div className="grid rounded-card border border-line bg-surface px-4 shadow-card sm:px-5">
             <div className="hidden grid-cols-[minmax(0,1fr)_7rem_7rem_3rem] gap-4 border-b border-line py-2 text-caption sm:grid" aria-hidden="true">
               <span />
               <span className="text-right font-bold text-canada">{l.sharpestColumns.canada}</span>

@@ -8,12 +8,12 @@ import { activeNav, localeHref, navItems, type NavKey } from "./nav-items";
 
 type Props = { locale: Locale; labels: Record<NavKey, string>; navLabel: string };
 
-/** Desktop and tablet: the five destinations inline in the header. Hidden on phones, where the tab bar takes over. */
+/** Desktop and tablet: the five destinations in one pill in the header, the current one filled. Hidden on phones, where the tab bar takes over. */
 export function PrimaryNav({ locale, labels, navLabel }: Props) {
   const active = activeNav(usePathname() ?? "", locale);
   return (
     <nav aria-label={navLabel} className="hidden md:block">
-      <ul className="m-0 flex list-none items-center gap-0 p-0 lg:gap-1">
+      <ul className="m-0 flex list-none items-center gap-0 rounded-full bg-surface p-0.5 shadow-card lg:gap-0.5 lg:p-1">
         {navItems.map((item) => {
           const current = active === item.key;
           return (
@@ -21,12 +21,11 @@ export function PrimaryNav({ locale, labels, navLabel }: Props) {
               <Link
                 href={localeHref(locale, item.path)}
                 aria-current={current ? "page" : undefined}
-                className={`relative inline-flex h-10 items-center whitespace-nowrap rounded-control px-2 lg:px-3 text-body-sm font-semibold transition-colors duration-[var(--cn-duration-fast)] hover:bg-sunken ${
-                  current ? "text-ink" : "text-ink-2 hover:text-ink"
+                className={`inline-flex h-9 items-center whitespace-nowrap rounded-full px-2 lg:px-4 text-body-sm font-semibold transition-colors duration-[var(--cn-duration-fast)] ${
+                  current ? "bg-ink text-paper" : "text-ink-2 hover:bg-sunken hover:text-ink"
                 }`}
               >
                 {labels[item.key]}
-                {current ? <span className="absolute inset-x-2 lg:inset-x-3 -bottom-[9px] h-0.5 rounded-full bg-ink" aria-hidden="true" /> : null}
               </Link>
             </li>
           );
@@ -37,14 +36,15 @@ export function PrimaryNav({ locale, labels, navLabel }: Props) {
 }
 
 /**
- * Phones: a bottom tab bar, thumb-reachable, --app-tab-bar-height tall (globals.css) plus the home-indicator inset.
+ * Phones: a floating bottom tab bar, thumb-reachable, --app-tab-bar-height tall (globals.css), lifted off the edge by
+ * --app-tab-bar-gap above the home-indicator inset. The current tab's icon sits in a filled pill.
  * html's scroll padding uses the same size, so a focused control never sits behind the bar.
  * Labels come from nav.short (one word each) so they fit five across at 320px in French.
  */
 export function TabBar({ locale, labels, navLabel }: Props) {
   const active = activeNav(usePathname() ?? "", locale);
   return (
-    <nav aria-label={navLabel} className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
+    <nav aria-label={navLabel} className="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+var(--app-tab-bar-gap))] z-40 rounded-card border border-line bg-surface/95 shadow-[var(--cn-shadow-lg)] backdrop-blur md:hidden">
       <ul className="m-0 grid list-none grid-cols-5 p-0">
         {navItems.map((item) => {
           const current = active === item.key;
@@ -57,7 +57,7 @@ export function TabBar({ locale, labels, navLabel }: Props) {
                   current ? "text-ink" : "text-ink-2"
                 }`}
               >
-                <span className={`grid h-7 w-12 place-items-center rounded-full transition-colors duration-[var(--cn-duration-fast)] ${current ? "bg-sunken" : ""}`}>
+                <span className={`grid h-7 w-12 place-items-center rounded-full transition-colors duration-[var(--cn-duration-fast)] ${current ? "bg-ink text-paper" : ""}`}>
                   <Icon name={item.icon} className="size-5" />
                 </span>
                 <span className="max-w-full whitespace-nowrap tracking-tight">{labels[item.key]}</span>

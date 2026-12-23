@@ -60,7 +60,7 @@ export default async function SearchPage({ params }: { params: Promise<{ locale:
   return (
     <div className="mx-auto grid w-full max-w-[760px] gap-8">
       <ScreenView locale={locale} screen="search" />
-      <h1 className="m-0 font-display text-headline font-bold tracking-tight text-balance sm:text-display">{t.search.title}</h1>
+      <h1 className="m-0 font-display text-headline font-extrabold tracking-tight text-balance sm:text-display">{t.search.title}</h1>
       <SearchView docs={buildDocs(await siteQuestions())} locale={locale} t={t.search} states={t.states} categories={t.board.categories} forecasters={t.question.forecasters} newLabel={t.question.firstCallShort} browseHref={`/${locale}/browse`} />
     </div>
   );

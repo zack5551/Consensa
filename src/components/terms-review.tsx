@@ -65,7 +65,7 @@ export function TermsReview({ locale, t }: { locale: Locale; t: Dictionary["lega
               disabled={state === "saving"}
               aria-busy={state === "saving" || undefined}
               onClick={() => void accept()}
-              className="min-h-11 rounded-control bg-ink px-4 py-2 text-body-sm font-bold text-paper hover:opacity-90 press disabled:opacity-60"
+              className="min-h-11 rounded-full bg-ink px-4 py-2 text-body-sm font-bold text-paper hover:opacity-90 press disabled:opacity-60"
             >
               {state === "saving" ? t.accepting : t.accept}
             </button>

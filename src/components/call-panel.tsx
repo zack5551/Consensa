@@ -78,14 +78,14 @@ const tone = {
     soft: "bg-side-a-soft",
     fill: "bg-side-a",
     accent: "accent-[var(--cn-side-a)]",
-    choice: "text-side-a-text hover:bg-side-a-soft aria-pressed:border-side-a aria-pressed:bg-side-a-soft",
+    choice: "bg-side-a-soft text-side-a-text hover:border-side-a aria-pressed:border-side-a",
   },
   no: {
     text: "text-side-b-text",
     soft: "bg-side-b-soft",
     fill: "bg-side-b",
     accent: "accent-[var(--cn-side-b)]",
-    choice: "text-side-b-text hover:bg-side-b-soft aria-pressed:border-side-b aria-pressed:bg-side-b-soft",
+    choice: "bg-side-b-soft text-side-b-text hover:border-side-b aria-pressed:border-side-b",
   },
 } as const satisfies Record<Side, Record<string, string>>;
 
@@ -110,6 +110,11 @@ function signedInOnce(): Promise<boolean | null> {
  */
 export function CallPanel({ slug, crowd, locale, t, canadaSays, sides, calls, fewCalls, closes = "", crowdShown = true, state = "open", startsAt, scored = true, outcome, closedOn = "", regions, calledItShare, legal }: Props) {
   const [side, setSide] = useState<Side | null>(null);
+  // A Yes or No tapped on the front page arrives as ?call=yes|no: start with that side chosen (still saved only on "Save").
+  useEffect(() => {
+    const want = new URLSearchParams(window.location.search).get("call");
+    if (want === "yes" || want === "no") setSide((s) => s ?? want);
+  }, []);
   const [sure, setSure] = useState<number>(SURE_DEFAULT);
   // Fetch the rolling-digits code once the page is idle, so it is ready before the slider first shows.
   useEffect(() => {
@@ -204,7 +209,7 @@ export function CallPanel({ slug, crowd, locale, t, canadaSays, sides, calls, fe
 
   if (!accepting) {
     return (
-      <section aria-labelledby={`${id}-title`} className="rounded-card border border-line border-t-4 border-t-ink bg-surface p-5">
+      <section aria-labelledby={`${id}-title`} className="rounded-card border border-line bg-surface shadow-card p-5">
         <h2 id={`${id}-title`} className="m-0 font-display text-title font-bold tracking-tight">
           {t.closedTitle}
         </h2>
@@ -239,7 +244,7 @@ export function CallPanel({ slug, crowd, locale, t, canadaSays, sides, calls, fe
   const regionLine = region !== null && regions ? regionCallsLine(t, regions.names[region], regionCount, locale) : null;
 
   return (
-    <section aria-labelledby={`${id}-title`} className="rounded-card border border-line border-t-4 border-t-ink bg-surface p-5">
+    <section aria-labelledby={`${id}-title`} className="rounded-card border border-line bg-surface shadow-card p-5">
       <h2 id={`${id}-title`} className="m-0 font-display text-title font-bold tracking-tight">
         {t.title}
       </h2>
@@ -304,15 +309,15 @@ export function CallPanel({ slug, crowd, locale, t, canadaSays, sides, calls, fe
           <p id={`${id}-hint`} className="mt-1 mb-0 text-body-sm text-ink-2">
             {t.hint}
           </p>
-          {/* Two answers of equal weight, like a poll. The other side stays one tap away after you choose. */}
-          <div role="group" aria-labelledby={`${id}-title`} aria-describedby={`${id}-hint`} className="mt-4 grid gap-3">
+          {/* Two big answers of equal weight side by side, like a poll, easy to hit with a thumb. The other side stays one tap away after you choose. */}
+          <div role="group" aria-labelledby={`${id}-title`} aria-describedby={`${id}-hint`} className="mt-4 grid grid-cols-2 gap-3">
             {sideOrder.map((s) => (
               <button
                 key={s}
                 type="button"
                 aria-pressed={side === s}
                 onClick={() => setSide(s)}
-                className={`flex min-h-12 w-full items-center justify-center gap-2 rounded-full border-2 border-control bg-surface px-5 py-2 text-body-lg font-bold press ${tone[s].choice}`}
+                className={`flex min-h-16 w-full items-center justify-center gap-2 rounded-control border-2 border-transparent px-3 py-2 font-display text-title font-extrabold press ${tone[s].choice}`}
               >
                 {sides[s]}
                 {side === s && <span aria-hidden="true">✓</span>}
@@ -327,7 +332,7 @@ export function CallPanel({ slug, crowd, locale, t, canadaSays, sides, calls, fe
               <label htmlFor={`${id}-slider`} className="mt-5 block text-body font-semibold">
                 {t.howSure}
               </label>
-              <output htmlFor={`${id}-slider`} className={`mt-1 block text-center font-display text-display-sm font-bold tabular ${tone[side].text}`} aria-live="polite">
+              <output htmlFor={`${id}-slider`} className={`mt-1 block text-center font-display text-display-sm font-extrabold tabular ${tone[side].text}`} aria-live="polite">
                 {/* The number rolls as the slider moves; the words around it come from the dictionary ("{value} chance").
                     Readers and search get the plain text; the rolling digits are for the eye only. */}
                 <span className="sr-only">{fill(t.chance, { value: pct(sure) })}</span>
@@ -357,7 +362,7 @@ export function CallPanel({ slug, crowd, locale, t, canadaSays, sides, calls, fe
                 </p>
               )}
 
-              <button type="button" onClick={() => save(side)} className="mt-4 min-h-12 w-full rounded-control bg-ink px-4 py-3 text-body font-bold text-paper hover:opacity-90 press">
+              <button type="button" onClick={() => save(side)} className="mt-4 min-h-12 w-full rounded-full bg-ink px-4 py-3 text-body font-bold text-paper hover:opacity-90 press">
                 {t.save}
               </button>
               {legal && signedIn !== true && (
@@ -489,7 +494,7 @@ function ClosedResult({
           <dt className="text-caption font-bold text-canada">{canadaSays}</dt>
           <dd className="m-0 font-display text-title font-bold tabular">{crowdShown ? pct(crowd) : "—"}</dd>
         </div>
-        <div className="border-t-2 border-ink pt-2">
+        <div className="rounded-card border border-line bg-surface shadow-card p-5">
           <dt className="text-caption font-bold text-ink-2">{t.you}</dt>
           <dd className="m-0 font-display text-title font-bold tabular">{stored === null ? "—" : pct(stored)}</dd>
         </div>

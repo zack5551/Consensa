@@ -79,7 +79,7 @@ export function SignInForm({
   if (sent) {
     return (
       <section className="grid gap-4">
-        <h2 ref={heading} tabIndex={-1} className="m-0 font-display text-headline font-bold tracking-tight text-balance outline-none">
+        <h2 ref={heading} tabIndex={-1} className="m-0 font-display text-headline font-extrabold tracking-tight text-balance outline-none">
           {t.sentTitle}
         </h2>
         <p className="m-0 text-body-lg text-ink-2">{fill(t.sentBody, { email: sent })}</p>
@@ -138,7 +138,7 @@ export function SignInForm({
         )}
         <EmailSuggestion email={email} show={left} t={t} onUse={setEmail} />
       </div>
-      <button type="submit" disabled={busy} aria-busy={busy || undefined} className="min-h-11 disabled:opacity-60 rounded-control bg-ink px-5 py-3 text-body font-bold text-paper hover:opacity-90 press">
+      <button type="submit" disabled={busy} aria-busy={busy || undefined} className="min-h-11 disabled:opacity-60 rounded-full bg-ink px-5 py-3 text-body font-bold text-paper hover:opacity-90 press">
         {t.submit}
       </button>
       {/* LEX's sign-in line (2026-12-19), also in the sign-in email. */}

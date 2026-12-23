@@ -49,12 +49,12 @@ export default async function BrowsePage({ params }: { params: Promise<{ locale:
     <div className="grid gap-12">
       <ScreenView locale={locale} screen="browse" />
       <header className="grid gap-3">
-        <h1 className="m-0 font-display text-headline font-bold tracking-tight text-balance sm:text-display">{t.browse.title}</h1>
+        <h1 className="m-0 font-display text-headline font-extrabold tracking-tight text-balance sm:text-display">{t.browse.title}</h1>
         <p className="m-0 max-w-[60ch] text-body-lg text-ink-2">{t.browse.subtitle}</p>
       </header>
       <ul className="m-0 grid list-none gap-x-8 gap-y-10 p-0 sm:grid-cols-2 lg:grid-cols-3">
         {topics.map(({ c, open, lead, calls }) => (
-          <li key={c} className="relative grid content-start gap-4 border-t-2 border-ink pt-4">
+          <li key={c} className="relative grid content-start gap-4 rounded-card border border-line bg-surface shadow-card p-5">
             <div className="grid gap-1">
               <h2 className="m-0 flex items-center justify-between gap-2 font-display text-title font-bold tracking-tight">
                 <Link href={`/${locale}/browse/${c}`} className="after:absolute after:inset-0 hover:underline focus-visible:underline">

@@ -57,7 +57,7 @@ export default async function EventPage({ params }: { params: Params }) {
       </nav>
       <header className="grid gap-3">
         <p className="m-0 text-caption font-bold uppercase tracking-widest text-ink-2 tabular">{eventWhen(hub.event.at, now, locale, t.event)}</p>
-        <h1 className="m-0 font-display text-headline font-bold tracking-tight text-balance sm:text-display">{name}</h1>
+        <h1 className="m-0 font-display text-headline font-extrabold tracking-tight text-balance sm:text-display">{name}</h1>
         <p className="m-0 max-w-[60ch] text-body-lg text-ink-2">{fill(t.event.subtitle, { name })}</p>
       </header>
       <BoardView rows={rows} locale={locale} t={boardStrings(t)} todayHref={`/${locale}/today`} />

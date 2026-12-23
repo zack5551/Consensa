@@ -91,7 +91,7 @@ export function CodeEntry({ t, email, landing }: { t: Dictionary["signIn"]["code
         )}
       </div>
       <div className="flex flex-wrap items-center gap-3">
-      <button type="submit" disabled={busy || done} aria-busy={busy || done || undefined} className="min-h-11 justify-self-start rounded-control bg-ink px-5 py-3 text-body font-bold text-paper hover:opacity-90 disabled:opacity-60 press">
+      <button type="submit" disabled={busy || done} aria-busy={busy || done || undefined} className="min-h-11 justify-self-start rounded-full bg-ink px-5 py-3 text-body font-bold text-paper hover:opacity-90 disabled:opacity-60 press">
         {busy || done ? t.checking : t.submit}
       </button>
       {/* A shortcut to the inbox for the big providers only: a plain link, opened in a new tab so this screen stays put. */}

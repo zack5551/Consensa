@@ -13,6 +13,8 @@ type Props = {
   links: ShareLinks;
   /** A heading other than "Share this question", for the "Share your call" bar under a "Called it!". */
   title?: string;
+  /** Stand on its own raised card (the question page) instead of under a rule inside another card. */
+  card?: boolean;
 };
 
 type Status = "" | "copied" | "instagramShared" | "instagramSaved" | "instagramFailed";
@@ -37,7 +39,7 @@ function canShareImages(): boolean {
  * with the card image (pick Instagram, add a Link sticker); on a computer it saves the card and copies the link. Without scripts it is a plain
  * download link to the card. YouTube has no way for a visitor to post a link, so it has no button.
  */
-export function ShareBar({ t, text, url, links, title = t.title }: Props) {
+export function ShareBar({ t, text, url, links, title = t.title, card = false }: Props) {
   const [canShare, setCanShare] = useState(false);
   const [imageShare, setImageShare] = useState(false);
   const [status, setStatus] = useState<Status>("");
@@ -118,7 +120,7 @@ export function ShareBar({ t, text, url, links, title = t.title }: Props) {
   }
 
   return (
-    <section aria-label={title} className="grid gap-3 border-t border-line pt-5">
+    <section aria-label={title} className={`grid gap-3 ${card ? "rounded-card border border-line bg-surface p-5 shadow-card sm:p-6" : "border-t border-line pt-5"}`}>
       <h2 className="m-0 text-caption font-bold uppercase tracking-wide text-ink-2">{title}</h2>
       <div className="flex flex-wrap gap-2">
         {([

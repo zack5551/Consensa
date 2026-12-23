@@ -95,8 +95,8 @@ export function AccountPanel({
   }
 
   return (
-    <section id="account" aria-labelledby={`${ids}-title`} className="grid scroll-mt-24 gap-6 border-t-2 border-ink pt-5">
-      <h2 id={`${ids}-title`} className="m-0 font-display text-headline font-bold tracking-tight text-balance">
+    <section id="account" aria-labelledby={`${ids}-title`} className="grid scroll-mt-24 gap-6 rounded-card border border-line bg-surface shadow-card p-5 sm:p-6">
+      <h2 id={`${ids}-title`} className="m-0 font-display text-headline font-extrabold tracking-tight text-balance">
         {t.title}
       </h2>
 
@@ -107,7 +107,7 @@ export function AccountPanel({
       ) : state.kind === "signedOut" ? (
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="m-0 max-w-[60ch] text-body-sm text-ink-2">{t.signedOut}</p>
-          <Link href={`/${locale}/sign-in`} className="rounded-control bg-ink px-4 py-2 text-body-sm font-bold text-paper hover:opacity-90 press">
+          <Link href={`/${locale}/sign-in`} className="rounded-full bg-ink px-4 py-2 text-body-sm font-bold text-paper hover:opacity-90 press">
             {t.signIn}
           </Link>
         </div>

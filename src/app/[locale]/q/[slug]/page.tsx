@@ -10,6 +10,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { FirstCallLabel } from "@/components/first-call-label";
 import { CallPanel, type CalledItShare } from "@/components/call-panel";
+import { CrowdRing } from "@/components/crowd-ring";
 import { CrowdBar } from "@/components/crowd-bar";
 import { ForecastChart } from "@/components/forecast-chart";
 import { LanguageSplit } from "@/components/language-split";
@@ -264,7 +265,7 @@ export default async function QuestionPage({ params }: { params: Params }) {
             )}
           </div>
           <AskedByLabel label={askedBy} className="text-body-sm" />
-          <h1 className="m-0 font-display text-headline font-bold leading-tight tracking-tight text-balance">{q.question[locale]}</h1>
+          <h1 className="m-0 font-display text-headline font-extrabold leading-tight tracking-tight text-balance">{q.question[locale]}</h1>
           {/* A game question names its matchup and scheduled start in words only (LEX: no team or league logos, no photos). */}
           {q.game && (
             <p className="m-0 text-body-sm text-ink-2" data-testid="game-line">
@@ -281,12 +282,14 @@ export default async function QuestionPage({ params }: { params: Params }) {
           </StateNote>
         </header>
 
-        {/* The page's one strong move: a Canada-red rule over the crowd's number, open rather than carded. Settled questions sit on a sunken ground. */}
+        {/* The page's one strong move: the crowd's number beside its ring, on a raised card. Settled questions sit on a sunken ground. */}
         <section
           aria-label={settled ? t.question.canadaSaid : t.question.canadaSays}
-          className={`grid gap-4 border-t-4 pt-5 ${settled ? "border-ink-3 bg-sunken px-5 pb-5" : "border-canada"}`}
+          className={`grid gap-4 rounded-card p-5 sm:p-6 ${settled ? "bg-sunken" : "border border-line bg-surface shadow-card"}`}
         >
-          <p className="m-0 grid gap-1">
+          <div className="flex items-center gap-4 sm:gap-6">
+          {crowd && <CrowdRing yes={yes} />}
+          <p className="m-0 grid min-w-0 flex-1 gap-1">
             <span className="text-caption">
               <span className="font-bold uppercase tracking-wide text-canada">{settled ? t.question.canadaSaid : t.question.canadaSays}</span>
               <span className="text-ink-2"> · {t.question.canadaSource}</span>
@@ -294,7 +297,7 @@ export default async function QuestionPage({ params }: { params: Params }) {
             <span className="flex flex-wrap items-baseline gap-x-3">
               {crowd ? (
                 <>
-                  <span className="font-display text-display-lg font-bold leading-none tabular text-side-a-text">{pct(yes)}</span>
+                  <span className="font-display text-display-lg font-extrabold leading-none tabular text-side-a-text">{pct(yes)}</span>
                   <span className="text-body-lg text-ink-2">{t.question.chance}</span>
                 </>
               ) : (
@@ -306,6 +309,7 @@ export default async function QuestionPage({ params }: { params: Params }) {
               )}
             </span>
           </p>
+          </div>
           {crowd ? (
             <CrowdBar yes={yes} yesLabel={`${t.question.yes} ${pct(yes)}`} noLabel={`${t.question.no} ${pct(100 - yes)}`} />
           ) : (
@@ -341,9 +345,9 @@ export default async function QuestionPage({ params }: { params: Params }) {
           {social}
         </div>
 
-        <ShareBar t={t.share} text={shareText} url={shareUrl} links={shareLinks(shareText, shareUrl)} />
+        <ShareBar card t={t.share} text={shareText} url={shareUrl} links={shareLinks(shareText, shareUrl)} />
 
-        {crowd && <section className="border-t border-line pt-5">
+        {crowd && <section className="rounded-card border border-line bg-surface p-5 shadow-card sm:p-6">
           <ForecastChart
             history={q.history}
             events={q.events.map((e) => ({ dayIndex: e.dayIndex, label: e.label[locale] }))}
@@ -355,7 +359,7 @@ export default async function QuestionPage({ params }: { params: Params }) {
 
         {/* The crowd, split two ways: ruled columns, not cards. Only once real calls stand behind it. */}
         {crowd && <div className="grid gap-8 md:grid-cols-2">
-          <section className="border-t-2 border-ink pt-4">
+          <section className="rounded-card border border-line bg-surface shadow-card p-5">
             <ProvinceSplit
               values={q.provinces}
               title={t.province.title}
@@ -369,7 +373,7 @@ export default async function QuestionPage({ params }: { params: Params }) {
             />
           </section>
           {q.languages && (
-            <section className="border-t-2 border-ink pt-4">
+            <section className="rounded-card border border-line bg-surface shadow-card p-5">
               <LanguageSplit
                 en={q.languages.en}
                 fr={q.languages.fr}
@@ -385,7 +389,7 @@ export default async function QuestionPage({ params }: { params: Params }) {
 
         {/* Why it moved: an upright, readable note with its sources as footnotes, not chips. */}
         {q.why && (
-          <section aria-labelledby="why-title" className="grid gap-3 border-t-2 border-ink pt-5">
+          <section aria-labelledby="why-title" className="grid gap-3 rounded-card border border-line bg-surface shadow-card p-5 sm:p-6">
             <h2 id="why-title" className="m-0 font-display text-title font-bold tracking-tight text-balance">
               {t.why.title}
             </h2>
@@ -403,7 +407,7 @@ export default async function QuestionPage({ params }: { params: Params }) {
           </section>
         )}
 
-        <section aria-labelledby="res-title" className="grid gap-3 border-t-2 border-ink pt-5">
+        <section aria-labelledby="res-title" className="grid gap-3 rounded-card border border-line bg-surface shadow-card p-5 sm:p-6">
           <h2 id="res-title" className="m-0 font-display text-title font-bold tracking-tight text-balance">
             {resolutionTitle(state, t.resolution)}
           </h2>
@@ -434,7 +438,7 @@ export default async function QuestionPage({ params }: { params: Params }) {
 
         {/* The loop goes on: open questions to call next, same topic first. Plain ruled rows, not cards. */}
         {next.length > 0 && (
-          <section aria-labelledby="next-title" className="grid gap-2 border-t-2 border-ink pt-5">
+          <section aria-labelledby="next-title" className="grid gap-2 rounded-card border border-line bg-surface shadow-card p-5 sm:p-6">
             <h2 id="next-title" className="m-0 font-display text-title font-bold tracking-tight text-balance">
               {t.question.nextUp.title}
             </h2>

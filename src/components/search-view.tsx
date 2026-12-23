@@ -78,7 +78,7 @@ export function SearchView({ docs, locale, t, states, categories, forecasters, n
             autoComplete="off"
             spellCheck={false}
             enterKeyHint="search"
-            className="h-14 w-full rounded-card border border-control bg-surface pl-12 pr-12 text-body-lg text-ink placeholder:text-ink-3 [&::-webkit-search-cancel-button]:hidden"
+            className="h-14 w-full rounded-card border border-control bg-surface shadow-card pl-12 pr-12 text-body-lg text-ink placeholder:text-ink-3 [&::-webkit-search-cancel-button]:hidden"
           />
           {query && (
             <button
@@ -104,7 +104,7 @@ export function SearchView({ docs, locale, t, states, categories, forecasters, n
       </p>
 
       {!trimmed ? (
-        <section aria-labelledby={`${ids}-idle`} className="grid gap-4 border-t-2 border-ink pt-5">
+        <section aria-labelledby={`${ids}-idle`} className="grid gap-4 rounded-card border border-line bg-surface shadow-card p-5 sm:p-6">
           <div className="grid gap-1">
             <h2 id={`${ids}-idle`} className="m-0 font-display text-title font-bold tracking-tight text-balance">
               {t.idleTitle}
@@ -129,7 +129,7 @@ export function SearchView({ docs, locale, t, states, categories, forecasters, n
           title={fill(t.emptyTitle, { q: trimmed })}
           body={t.emptyBody}
           action={
-            <Link href={browseHref} className="rounded-control bg-ink px-4 py-2 text-body-sm font-bold text-paper hover:opacity-90 press">
+            <Link href={browseHref} className="rounded-full bg-ink px-4 py-2 text-body-sm font-bold text-paper hover:opacity-90 press">
               {t.browse}
             </Link>
           }
@@ -139,7 +139,7 @@ export function SearchView({ docs, locale, t, states, categories, forecasters, n
           <p className="m-0 text-caption text-ink-2" aria-hidden="true">
             {summary}
           </p>
-          <ul className="m-0 grid list-none border-t-2 border-ink p-0">
+          <ul className="m-0 grid list-none rounded-card border border-line bg-surface shadow-card px-4 sm:px-5">
             {hits.map(({ item: r }) => (
               <li key={r.slug} className="relative grid gap-2 border-b border-line py-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-6">
                 <div className="grid gap-1">

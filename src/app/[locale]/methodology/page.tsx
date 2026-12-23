@@ -78,18 +78,18 @@ export default async function MethodologyPage({ params }: { params: Promise<{ lo
 
       <article className="grid max-w-[68ch] gap-10">
         <header className="grid gap-3">
-          <h1 className="m-0 font-display text-headline font-bold tracking-tight text-balance sm:text-display">{m.title}</h1>
+          <h1 className="m-0 font-display text-headline font-extrabold tracking-tight text-balance sm:text-display">{m.title}</h1>
           <p className="m-0 text-body-lg text-ink-2">{m.intro}</p>
         </header>
 
-        <section id="crowd" aria-labelledby="crowd-h" className="grid scroll-mt-20 gap-4 border-t-2 border-ink pt-5">
-          <h2 id="crowd-h" className="m-0 font-display text-headline font-bold tracking-tight text-balance">{m.crowd.title}</h2>
+        <section id="crowd" aria-labelledby="crowd-h" className="grid scroll-mt-20 gap-4 rounded-card border border-line bg-surface shadow-card p-5 sm:p-6">
+          <h2 id="crowd-h" className="m-0 font-display text-headline font-extrabold tracking-tight text-balance">{m.crowd.title}</h2>
           <p className="m-0">{m.crowd.body}</p>
-          <p className="m-0 border-l-4 border-side-a py-1 pl-4 font-display text-title-sm font-bold text-balance">{m.crowd.onePerson}</p>
+          <p className="m-0 rounded-control bg-side-a-soft px-4 py-3 text-side-a-text font-display text-title-sm font-bold text-balance">{m.crowd.onePerson}</p>
         </section>
 
-        <section id="scoring" aria-labelledby="scoring-h" className="grid scroll-mt-20 gap-4 border-t-2 border-ink pt-5">
-          <h2 id="scoring-h" className="m-0 font-display text-headline font-bold tracking-tight text-balance">{m.scoring.title}</h2>
+        <section id="scoring" aria-labelledby="scoring-h" className="grid scroll-mt-20 gap-4 rounded-card border border-line bg-surface shadow-card p-5 sm:p-6">
+          <h2 id="scoring-h" className="m-0 font-display text-headline font-extrabold tracking-tight text-balance">{m.scoring.title}</h2>
           <p className="m-0">{m.scoring.body}</p>
           <div className="overflow-x-auto border-t border-line">
             <table className="w-full border-collapse text-left text-body-sm">
@@ -148,13 +148,13 @@ export default async function MethodologyPage({ params }: { params: Promise<{ lo
           <p className="m-0 text-body-sm text-ink-2">{m.scoring.polls}</p>
         </section>
 
-        <section id="questions" aria-labelledby="questions-h" className="grid scroll-mt-20 gap-4 border-t-2 border-ink pt-5">
-          <h2 id="questions-h" className="m-0 font-display text-headline font-bold tracking-tight text-balance">{m.questions.title}</h2>
+        <section id="questions" aria-labelledby="questions-h" className="grid scroll-mt-20 gap-4 rounded-card border border-line bg-surface shadow-card p-5 sm:p-6">
+          <h2 id="questions-h" className="m-0 font-display text-headline font-extrabold tracking-tight text-balance">{m.questions.title}</h2>
           <p className="m-0">{m.questions.body}</p>
         </section>
 
-        <section id="resolution" aria-labelledby="resolution-h" className="grid scroll-mt-20 gap-4 border-t-2 border-ink pt-5">
-          <h2 id="resolution-h" className="m-0 font-display text-headline font-bold tracking-tight text-balance">{m.resolution.title}</h2>
+        <section id="resolution" aria-labelledby="resolution-h" className="grid scroll-mt-20 gap-4 rounded-card border border-line bg-surface shadow-card p-5 sm:p-6">
+          <h2 id="resolution-h" className="m-0 font-display text-headline font-extrabold tracking-tight text-balance">{m.resolution.title}</h2>
           <p className="m-0">{m.resolution.body}</p>
           <p className="m-0">{m.resolution.disputes}</p>
           <Link href={`/${locale}/resolutions`} className="justify-self-start font-semibold text-link underline underline-offset-4">
@@ -162,13 +162,13 @@ export default async function MethodologyPage({ params }: { params: Promise<{ lo
           </Link>
         </section>
 
-        <section id="why" aria-labelledby="why-h" className="grid scroll-mt-20 gap-4 border-t-2 border-ink pt-5">
-          <h2 id="why-h" className="m-0 font-display text-headline font-bold tracking-tight text-balance">{m.why.title}</h2>
+        <section id="why" aria-labelledby="why-h" className="grid scroll-mt-20 gap-4 rounded-card border border-line bg-surface shadow-card p-5 sm:p-6">
+          <h2 id="why-h" className="m-0 font-display text-headline font-extrabold tracking-tight text-balance">{m.why.title}</h2>
           <p className="m-0">{m.why.body}</p>
         </section>
 
-        <section id="record" aria-labelledby="record-h" className="grid scroll-mt-20 gap-4 border-t-2 border-ink pt-5">
-          <h2 id="record-h" className="m-0 font-display text-headline font-bold tracking-tight text-balance">{m.record.title}</h2>
+        <section id="record" aria-labelledby="record-h" className="grid scroll-mt-20 gap-4 rounded-card border border-line bg-surface shadow-card p-5 sm:p-6">
+          <h2 id="record-h" className="m-0 font-display text-headline font-extrabold tracking-tight text-balance">{m.record.title}</h2>
           <p className="m-0">{m.record.body}</p>
           <dl className="m-0 grid gap-3 sm:grid-cols-3">
             {(
@@ -180,7 +180,7 @@ export default async function MethodologyPage({ params }: { params: Promise<{ lo
             ).map(([label, value]) => (
               <div key={label} className="grid content-start gap-1 border-t border-line pt-3">
                 <dt className="order-2 text-body-sm text-ink-2">{label}</dt>
-                <dd className="order-1 m-0 font-display text-headline font-bold tabular">{value}</dd>
+                <dd className="order-1 m-0 font-display text-headline font-extrabold tabular">{value}</dd>
               </div>
             ))}
           </dl>
@@ -198,14 +198,14 @@ export default async function MethodologyPage({ params }: { params: Promise<{ lo
           )}
         </section>
 
-        <section id="money" aria-labelledby="money-h" className="grid scroll-mt-20 gap-4 border-t-2 border-ink pt-5">
-          <h2 id="money-h" className="m-0 font-display text-headline font-bold tracking-tight text-balance">{m.money.title}</h2>
+        <section id="money" aria-labelledby="money-h" className="grid scroll-mt-20 gap-4 rounded-card border border-line bg-surface shadow-card p-5 sm:p-6">
+          <h2 id="money-h" className="m-0 font-display text-headline font-extrabold tracking-tight text-balance">{m.money.title}</h2>
           <p className="m-0">{m.money.body}</p>
           <p className="m-0 text-body-sm font-semibold">{t.legal.noValue}</p>
         </section>
 
-        <section id="data" aria-labelledby="data-h" className="grid scroll-mt-20 gap-4 border-t-2 border-ink pt-5">
-          <h2 id="data-h" className="m-0 font-display text-headline font-bold tracking-tight text-balance">{m.data.title}</h2>
+        <section id="data" aria-labelledby="data-h" className="grid scroll-mt-20 gap-4 rounded-card border border-line bg-surface shadow-card p-5 sm:p-6">
+          <h2 id="data-h" className="m-0 font-display text-headline font-extrabold tracking-tight text-balance">{m.data.title}</h2>
           <p className="m-0">{m.data.body}</p>
         </section>
       </article>

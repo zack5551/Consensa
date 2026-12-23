@@ -35,7 +35,7 @@ export function PendingCalls({ items, title, help, empty, action, locale }: Prop
   return (
     <section aria-labelledby="pending-title" className="grid gap-6">
       <div className="grid gap-1">
-        <h2 id="pending-title" className="m-0 font-display text-headline font-bold tracking-tight text-balance">
+        <h2 id="pending-title" className="m-0 font-display text-headline font-extrabold tracking-tight text-balance">
           {title}
         </h2>
         <p className="m-0 max-w-[60ch] text-body text-ink-2">{help}</p>
@@ -43,14 +43,14 @@ export function PendingCalls({ items, title, help, empty, action, locale }: Prop
       {snapshot === null ? (
         <div className="h-16 animate-pulse rounded-card bg-sunken motion-reduce:animate-none" aria-hidden="true" />
       ) : mine.length === 0 ? (
-        <p className="m-0 flex flex-wrap items-center justify-between gap-3 rounded-card border border-dashed border-line-strong bg-surface p-4 text-body-sm text-ink-2">
+        <p className="m-0 flex flex-wrap items-center justify-between gap-3 rounded-card border border-dashed border-line-strong bg-surface shadow-card p-4 text-body-sm text-ink-2">
           <span>{empty}</span>
           <Link href={action.href} className="rounded-control border border-line px-3 py-2 font-semibold text-ink hover:bg-sunken">
             {action.label}
           </Link>
         </p>
       ) : (
-        <ul className="m-0 grid list-none border-t-2 border-ink p-0">
+        <ul className="m-0 grid list-none rounded-card border border-line bg-surface shadow-card px-4 sm:px-5">
           {mine.map((i) => (
             <li key={i.slug} className="flex items-center justify-between gap-3 border-b border-line py-3">
               <span className="grid min-w-0 gap-0.5">

@@ -84,7 +84,7 @@ export function SocialLinkPanel({ locale, t, result }: { locale: Locale; t: T; r
   const x = state.kind === "ready" ? state.links.find((l) => l.platform === "x") : undefined;
 
   return (
-    <section aria-labelledby={`${ids}-x`} className="grid gap-5 rounded-card border border-line border-t-4 border-t-ink bg-surface p-5 sm:p-6">
+    <section aria-labelledby={`${ids}-x`} className="grid gap-5 rounded-card border border-line bg-surface shadow-card p-5 sm:p-6">
       {note && (
         <p role={note.bad ? "alert" : "status"} className="m-0 rounded-control border border-line bg-sunken p-3 text-body-sm font-semibold">
           {note.text}
@@ -98,7 +98,7 @@ export function SocialLinkPanel({ locale, t, result }: { locale: Locale; t: T; r
       ) : state.kind === "signedOut" ? (
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="m-0 max-w-[60ch] text-body-sm text-ink-2">{t.signedOut}</p>
-          <Link href={`/${locale}/sign-in`} className="rounded-control bg-ink px-4 py-2 text-body-sm font-bold text-paper hover:opacity-90 press">
+          <Link href={`/${locale}/sign-in`} className="rounded-full bg-ink px-4 py-2 text-body-sm font-bold text-paper hover:opacity-90 press">
             {t.signIn}
           </Link>
         </div>
@@ -153,7 +153,7 @@ export function SocialLinkPanel({ locale, t, result }: { locale: Locale; t: T; r
                 disabled={busy}
                 aria-busy={busy || undefined}
                 onClick={() => void link()}
-                className="min-h-11 justify-self-start rounded-control bg-ink px-5 py-3 text-body font-bold text-paper hover:opacity-90 press disabled:opacity-60"
+                className="min-h-11 justify-self-start rounded-full bg-ink px-5 py-3 text-body font-bold text-paper hover:opacity-90 press disabled:opacity-60"
               >
                 {busy ? t.linking : t.link}
               </button>

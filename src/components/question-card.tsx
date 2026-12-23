@@ -28,7 +28,7 @@ export function QuestionCard({ q, locale, t, states, state = "open", href, lead 
   const Title = "h3";
 
   return (
-    <article className={`relative grid gap-3 rounded-card border border-line bg-surface p-4 shadow-card ${href ? "transition-shadow duration-[var(--cn-duration-fast)] hover:border-line-strong" : ""} ${lead ? "border-t-4 border-t-canada sm:p-6" : ""}`}>
+    <article className={`relative grid gap-3 rounded-card border border-line bg-surface p-4 shadow-card ${href ? "transition-shadow duration-[var(--cn-duration-fast)] hover:border-line-strong" : ""} ${lead ? "sm:p-6" : ""}`}>
       <div className="flex flex-wrap items-center justify-between gap-2 text-caption text-ink-2">
         <span className="flex flex-wrap items-center gap-2">
           <StateBadge state={state} label={states[state]} />
@@ -56,13 +56,13 @@ export function QuestionCard({ q, locale, t, states, state = "open", href, lead 
       )}
       {children}
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="inline-flex items-center gap-2 text-body-sm text-ink-2">
+        <span className="inline-flex items-center gap-2 text-body-sm font-semibold text-ink tabular">
           <span className={`size-2 rounded-full ${open ? "bg-canada" : "bg-ink-3"}`} aria-hidden="true" />
           {hasCrowd(q) ? `${formatCallCount(q, locale)} ${t.forecasters}` : t.firstCallShort}
         </span>
         <span className="flex items-center gap-2">
           <YourCallBadge slug={q.slug} template={t.yourCall} format={locale} />
-          <span className={`rounded-control px-3 py-2 text-body-sm font-bold ${open ? "bg-ink text-paper" : "border border-line text-ink"}`} aria-hidden="true">
+          <span className={`rounded-full px-3 py-2 text-body-sm font-bold ${open ? "bg-ink text-paper" : "border border-line text-ink"}`} aria-hidden="true">
             {action}
           </span>
         </span>

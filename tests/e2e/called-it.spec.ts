@@ -36,7 +36,8 @@ for (const locale of ["en", "fr"] as const) {
       await expect(pill).toHaveCSS("color", await colour("--cn-text-inverse"));
       const ink = await colour("--cn-text");
       await expect(page.getByRole("heading", { level: 1 })).toHaveCSS("color", ink);
-      await expect(page.locator("section[aria-labelledby=called-it-title]")).toHaveCSS("border-top-color", ink);
+      // The card is a raised surface (the Clean app look, 2026-12-22), never a coloured block.
+      await expect(page.locator("section[aria-labelledby=called-it-title]")).toHaveCSS("background-color", await colour("--cn-surface"));
       // Sample numbers never travel: no crowd number on a shared page until it is real (5 calls or more).
       await expect(page.getByRole("main").getByText(locale === "en" ? "Canada gave yes" : "Le Canada donnait")).toHaveCount(0);
       const results = await new AxeBuilder({ page }).withTags(tags).analyze();

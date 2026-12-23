@@ -87,7 +87,7 @@ export default async function EmbedPage({ params }: { params: Params }) {
         <span className="text-caption text-ink-2">
           {hasCrowd(q) && q.forecasters > 0 ? `${formatCallCount(q, locale)} ${t.question.forecasters}` : null}
         </span>
-        <a href={href} target="_blank" rel="noopener" className="rounded-control bg-ink px-3 py-2 text-body-sm font-bold text-paper hover:opacity-90 press">
+        <a href={href} target="_blank" rel="noopener" className="rounded-full bg-ink px-3 py-2 text-body-sm font-bold text-paper hover:opacity-90 press">
           {open ? t.embed.cta : t.embed.closed} ↗
         </a>
       </div>
