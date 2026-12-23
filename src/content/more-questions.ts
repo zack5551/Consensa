@@ -829,7 +829,8 @@ export const moreSampleQuestions = [
   },
   {
     slug: "bill-c36-second-reading-mar-2027",
-    category: "tech",
+    // A bill in Parliament is politics and policy (LEX, 2026-12-23), so it is never sponsored.
+    category: "policy",
     question: {
       en: "Will Bill C-36, the federal privacy bill, pass second reading in the House of Commons by March 31, 2027?",
       fr: "Le projet de loi C-36 sur la vie privée sera-t-il adopté en deuxième lecture aux Communes d’ici le 31 mars 2027?",

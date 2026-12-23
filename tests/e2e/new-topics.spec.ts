@@ -10,7 +10,7 @@ const starters = {
   "canada-grocery-inflation-1-5pct-dec-2026": { en: "Will groceries cost at least 1.5% more in December 2026 than a year earlier?", topic: { en: "Cost of living", fr: "Coût de la vie" } },
   "canada-gasoline-10pct-dec-2026": { en: "Will gasoline cost at least 10% more in December 2026 than a year earlier?", topic: { en: "Cost of living", fr: "Coût de la vie" } },
   "canada-shelter-costs-1-5pct-dec-2026": { en: "Will shelter costs in Canada rise 1.5% or more over the year to December 2026?", topic: { en: "Cost of living", fr: "Coût de la vie" } },
-  "bill-c36-second-reading-mar-2027": { en: "Will Bill C-36, the federal privacy bill, pass second reading in the House of Commons by March 31, 2027?", topic: { en: "Tech & AI", fr: "Techno et IA" } },
+  "bill-c36-second-reading-mar-2027": { en: "Will Bill C-36, the federal privacy bill, pass second reading in the House of Commons by March 31, 2027?", topic: { en: "Politics & policy", fr: "Politique" } },
   "sovereign-ai-compute-projects-named-mar-2027": { en: "Will Ottawa name the first projects chosen under its AI Sovereign Compute Infrastructure Program by March 31, 2027?", topic: { en: "Tech & AI", fr: "Techno et IA" } },
   "openai-toronto-office-open-jun-2027": { en: "Will OpenAI open its office in Toronto by June 30, 2027?", topic: { en: "Tech & AI", fr: "Techno et IA" } },
   "canada-us-tariff-agreement-jan-2027": { en: "Will Canada and the United States announce an agreement on U.S. tariffs by January 31, 2027?", topic: { en: "Canada & the world", fr: "Le Canada et le monde" } },

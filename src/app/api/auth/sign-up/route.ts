@@ -93,7 +93,14 @@ async function phoneSignUp(request: NextRequest, raw: string, body: z.infer<type
   const supabase = await serverSupabase();
   const admin = adminSupabase();
   if (!supabase || !admin) return NextResponse.json({ error: "accounts off" }, { status: 404, headers: noStore });
-  if ((await verifyBotCheck(body.altcha ?? null)) === "fail") return NextResponse.json({ error: "bot check" }, { status: 403, headers: noStore });
+  // Texts cost money, so phone sign-up needs a bot check that really ran: with no ALTCHA_HMAC_KEY ("skipped") it is
+  // refused (AEGIS, 2026-12-23). Email sign-up still works without the key.
+  const verdict = await verifyBotCheck(body.altcha ?? null);
+  if (verdict === "fail") return NextResponse.json({ error: "bot check" }, { status: 403, headers: noStore });
+  if (verdict !== "pass") {
+    logErrorCode("phone sign-up refused", "bot check key not set");
+    return NextResponse.json({ error: "bot check off" }, { status: 403, headers: noStore });
+  }
 
   const created = await admin.auth.admin.createUser({ phone, phone_confirm: false, user_metadata: { ...body.data, marketing: false } });
   if (created.error && !isExisting(created.error) && created.error.code !== "phone_exists") {

@@ -156,13 +156,19 @@ describe("POST /api/auth/sign-up", () => {
 describe("POST /api/auth/sign-up with a phone", () => {
   beforeEach(() => {
     vi.stubEnv("NEXT_PUBLIC_SIGNIN_PHONE", "1");
-    botCheck.mockReset().mockResolvedValue("skipped");
+    botCheck.mockReset().mockResolvedValue("pass");
     signInWithOtp.mockReset().mockResolvedValue({ error: null });
     resend.mockReset().mockResolvedValue({ error: null });
     createUser.mockReset().mockResolvedValue({ error: null });
     vi.resetModules();
   });
   afterEach(() => vi.unstubAllEnvs());
+
+  it("refuses a phone sign-up while the bot check key isn't set, and makes no account", async () => {
+    botCheck.mockResolvedValue("skipped");
+    expect((await post({ phone: "514 555 1234", data })).status).toBe(403);
+    expect(createUser).not.toHaveBeenCalled();
+  });
 
   it("makes the account with the phone, marketing always off, and texts the confirm code", async () => {
     const res = await post({ phone: "514 555 1234", data: { ...data, marketing: true }, altcha: "x" });
