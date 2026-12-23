@@ -188,21 +188,19 @@ export default async function TodayPage({ params }: { params: Promise<{ locale: 
 
       {/* Medium cards you can answer right here: first what closes soonest, then one question from each topic. */}
       {[
-        { id: "closing", title: t.today.closingSoonTitle, sub: t.today.closingSoonSub, list: closing },
-        { id: "topics", title: t.today.topicsTitle, sub: t.today.topicsSub, list: byTopic },
+        { id: "closing", title: t.today.closingSoonTitle, list: closing },
+        { id: "topics", title: t.today.topicsTitle, list: byTopic },
       ].map(
         (block) =>
           block.list.length > 0 && (
-            <section key={block.id} aria-labelledby={`${block.id}-title`} className="grid gap-4">
-              <header className="grid gap-1">
-                <h2 id={`${block.id}-title`} className="m-0 font-display text-title font-extrabold tracking-tight">
-                  {block.title}
-                </h2>
-                <p className="m-0 text-body-sm text-ink-2">{block.sub}</p>
-              </header>
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            // News style: the heading sits on a strong rule; the items below are open, divided by hairlines, not boxed.
+            <section key={block.id} aria-labelledby={`${block.id}-title`} className="grid gap-4 border-t-2 border-ink pt-3">
+              <h2 id={`${block.id}-title`} className="m-0 font-display text-title font-extrabold tracking-tight">
+                {block.title}
+              </h2>
+              <div className="grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
                 {block.list.map((q) => (
-                  <AnswerCard key={q.slug} q={q} locale={locale} t={t.question} states={t.states} state={questionState(q, siteNow())} answerLabel={t.today.answerLabel} />
+                  <AnswerCard key={q.slug} q={q} locale={locale} t={t.question} topic={t.board.categories[q.category]} chance={t.call.chance} answerLabel={t.today.answerLabel} />
                 ))}
               </div>
             </section>
