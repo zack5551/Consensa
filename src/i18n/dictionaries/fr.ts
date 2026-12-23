@@ -431,6 +431,8 @@ const fr = {
       help: "Vert : même côté que le Canada. Violet : l’autre côté. Blanc : pas encore de chiffre. Vos pourcentages restent privés.",
     },
     closingSoonTitle: "Ferment bientôt",
+    moreOpenTitle: "Autres questions ouvertes",
+    sideLabel: "Ferment bientôt et autres questions ouvertes",
     topicsTitle: "Dans tous les sujets",
     answerLabel: "Répondre {side}\u00a0: {question}",
     seeBoard: "Voir toutes les questions dans le Tableau",
