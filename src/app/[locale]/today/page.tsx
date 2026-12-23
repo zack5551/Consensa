@@ -10,6 +10,8 @@ import { pageAlternates } from "@/lib/alternates";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AnswerCard } from "@/components/answer-card";
+import { InlineCall } from "@/components/inline-call";
+import { inlineCallCopy, inlineCallQuestion } from "@/components/inline-call-props";
 import { OpenForCalls } from "@/components/open-for-calls";
 import { ProvinceSplit } from "@/components/province-split";
 import { CrowdBar, NoCrowdBar } from "@/components/crowd-bar";
@@ -73,6 +75,7 @@ export default async function TodayPage({ params }: { params: Promise<{ locale: 
   const href = (slug: string) => `/${locale}/q/${slug}`;
 
   const kicker = "m-0 text-caption font-bold uppercase tracking-widest";
+  const copy = inlineCallCopy(t);
   const leadYes = crowdNow(lead);
   const leadState = questionState(lead, siteNow());
 
@@ -150,17 +153,8 @@ export default async function TodayPage({ params }: { params: Promise<{ locale: 
         )}
         {/* Answer the lead right here: each answer opens the question with that side already chosen (as on the front page). */}
         {isOpen(leadState) && (
-          <div className="relative z-10 grid grid-cols-2 gap-3">
-            {(["yes", "no"] as const).map((s) => (
-              <Link
-                key={s}
-                href={`${href(lead.slug)}?call=${s}`}
-                aria-label={fill(t.today.answerLabel, { side: t.question[s], question: lead.question[locale] })}
-                className={`flex min-h-14 items-center justify-center rounded-control font-display text-title font-extrabold press ${s === "yes" ? "bg-side-a-soft text-side-a-text hover:bg-side-a hover:text-paper" : "bg-side-b-soft text-side-b-text hover:bg-side-b hover:text-paper"}`}
-              >
-                {t.question[s]}
-              </Link>
-            ))}
+          <div className="relative z-10">
+            <InlineCall q={inlineCallQuestion(lead, leadState, locale, t)} copy={copy} locale={locale} size="lg" />
           </div>
         )}
         {hasCrowd(lead) && (
@@ -200,7 +194,7 @@ export default async function TodayPage({ params }: { params: Promise<{ locale: 
               </h2>
               <div className="grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
                 {block.list.map((q) => (
-                  <AnswerCard key={q.slug} q={q} locale={locale} t={t.question} topic={t.board.categories[q.category]} chance={t.call.chance} answerLabel={t.today.answerLabel} />
+                  <AnswerCard key={q.slug} q={q} locale={locale} t={t.question} topic={t.board.categories[q.category]} chance={t.call.chance} call={inlineCallQuestion(q, questionState(q, now), locale, t)} copy={copy} />
                 ))}
               </div>
             </section>
