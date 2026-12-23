@@ -105,12 +105,12 @@ export default async function TodayPage({ params }: { params: Promise<{ locale: 
       />
 
       {/* Today's five, one at a time: the same flip-through as the front page (arrows, dots, swipe), in its look. */}
-      <FlipRow variant="lead" pictureAspect="aspect-[16/10] md:aspect-[21/9]" labels={{ label: t.today.title, previous: t.landing.front.previous, next: t.landing.front.next, itemOf: t.landing.front.itemOf }}>
+      <FlipRow variant="lead" pictureAspect="aspect-[16/10] md:aspect-[21/9] lg:aspect-[16/5]" labels={{ label: t.today.title, previous: t.landing.front.previous, next: t.landing.front.next, itemOf: t.landing.front.itemOf }}>
         {five.map((q, i) => {
           const state = questionState(q, now);
           return (
             <article key={q.slug} aria-labelledby={`lead-q-${i}`} className="grid gap-5">
-              <FrontPhoto photo={photoFor(q)} locale={locale} category={q.category} aspect="aspect-[16/10] md:aspect-[21/9]" sizes="(min-width: 1024px) 1000px, 100vw" priority={i === 0} />
+              <FrontPhoto photo={photoFor(q)} locale={locale} category={q.category} aspect="aspect-[16/10] md:aspect-[21/9] lg:aspect-[16/5]" sizes="(min-width: 1024px) 1000px, 100vw" priority={i === 0} />
               <div className="grid max-w-3xl min-w-0 content-start gap-4">
                 <CardMeta topic={t.board.categories[q.category]} pin={fill(t.landing.front.itemOf, { n: String(i + 1), total: String(five.length) })} closes={`${t.question.closes} ${formatShortDate(callsCloseAt(q), locale)}`} />
                 <h2 id={`lead-q-${i}`} className="m-0 font-headline text-headline font-semibold tracking-tight text-balance md:text-display-sm">

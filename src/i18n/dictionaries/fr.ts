@@ -80,7 +80,7 @@ const fr = {
       topicsLabel: "Sujets",
       top: "À la une",
       inTheNews: "Dans l’actualité",
-      related: "Questions liées",
+      related: "Aussi aujourd’hui",
       topStories: "Les questions du jour",
       previous: "Précédente",
       next: "Suivante",
