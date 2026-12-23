@@ -90,6 +90,13 @@ export function fixtureQuestions(): z.input<typeof questionSchema>[] {
       provinces: { BC: 30, AB: 27, PR: 29, ON: 34, QC: 28, AT: 33 },
       languages: { en: 31, fr: 30 },
       events: [],
+      // A made-up news line for the e2e check of the news line (2026-12-23).
+      news: {
+        summary: { en: "Test only: the test outlet reported the test story this week.", fr: "Essai seulement\u00a0: le média d’essai a rapporté l’histoire d’essai cette semaine." },
+        outlet: "Test News",
+        url: "https://www.cbc.ca/news",
+        publishedAt: "2026-11-05T14:00:00Z",
+      },
       resolution: {
         source: { name: { en: "Test source", fr: "Source d’essai" }, url: "https://gillerprize.ca/" },
         rule: { en: "Test only. Resolves YES if the test source says yes.", fr: "Essai seulement. Résolue OUI si la source d’essai dit oui." },

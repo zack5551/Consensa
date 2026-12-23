@@ -487,5 +487,35 @@
       "\\bmeilleur choix\\b",
       "\\bexpect (the )?\\w+ to (win|come out on top)\\b"
     ]
+  },
+  "newsLinkBlockedWords": {
+    "$comment": "Words that mark a betting, casino or lottery page in a news link's address (LEX, 2026-12-23: never link a betting section). A news line whose link has one of these as a path or host word is dropped.",
+    "words": [
+      "bet",
+      "bets",
+      "betting",
+      "sportsbook",
+      "sportsbooks",
+      "odds",
+      "casino",
+      "casinos",
+      "lottery",
+      "lotteries",
+      "loterie",
+      "gambling",
+      "wagering",
+      "parlay",
+      "paris-sportifs",
+      "parier",
+      "mise",
+      "cotes",
+      "pointsbet",
+      "fanduel",
+      "draftkings",
+      "bet365",
+      "betmgm",
+      "polymarket",
+      "kalshi"
+    ]
   }
 }

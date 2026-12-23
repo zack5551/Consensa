@@ -86,7 +86,7 @@ describe("asked-by schema", () => {
     const page = src("src/app/[locale]/q/[slug]/page.tsx");
     expect(page).toMatch(/askedByLabel\(q\.askedBy, t\.question\.askedBy\)/);
     expect(page).toMatch(/<AskedByLabel label=\{askedBy\}/);
-    expect(page).toMatch(/questionShareText\(t\.share, q\.question\[locale\], \{ sports: q\.category === "sports", askedBy, closed: !isOpen\(state\) \}\)/);
+    expect(page).toMatch(/questionShareText\(t\.share, q\.question\[locale\], \{ sports: isSports\(q\.category\), askedBy, closed: !isOpen\(state\) \}\)/);
     expect(page).toMatch(/withAskedBy\(fill\(t\.share\.calledItText, \{ question: q\.question\[locale\] \}\), askedBy\)/);
     for (const file of ["src/app/embed/[locale]/[slug]/page.tsx", "src/app/[locale]/q/[slug]/called-it/[side]/page.tsx", "src/app/[locale]/resolutions/page.tsx"]) {
       expect(src(file), file).toMatch(/<AskedByLabel label=\{q\.askedBy && askedByLabel\(q\.askedBy, t\.question\.askedBy\)\}/);

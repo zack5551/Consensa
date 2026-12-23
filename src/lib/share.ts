@@ -1,6 +1,6 @@
 import type { Side } from "@/lib/call-side";
 import type { Dictionary } from "@/i18n/dictionaries/en";
-import { questionState, type Category, type Question } from "@/lib/question";
+import { questionState, type Category, type Question, isSports } from "@/lib/question";
 import { isPublishable } from "@/lib/regions";
 
 const sides = ["yes", "no"] as const satisfies readonly Side[];
@@ -27,7 +27,7 @@ function isSide(value: string | undefined): value is Side {
  * question the fan-forecast line and the non-affiliation line too.
  */
 export function calledItFooter(t: Pick<Dictionary, "share" | "legal">, category: Category): { footer: string; sports: readonly string[] } {
-  return { footer: t.share.calledItFooter, sports: category === "sports" ? [t.share.calledItSports, t.legal.sportsFooter] : [] };
+  return { footer: t.share.calledItFooter, sports: isSports(category) ? [t.share.calledItSports, t.legal.sportsFooter] : [] };
 }
 
 /** Every "Called it!" card that exists right now: one per resolved question, for the side that happened. */

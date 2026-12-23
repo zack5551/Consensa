@@ -6,6 +6,7 @@
 import { CONFIRM_GAP_MS, MAX_ERRORS } from "@/engine/resolve/policy";
 import { scan, STORY_ONLY } from "@/engine/safety/safety";
 import type { Draft, Flag, ResolutionRecord, Resolver, ResolverRead, ReviewStatus, Story } from "@/engine/types";
+import { isSports } from "@/lib/question";
 
 /**
  * Guard for "why it moved" text. Any explanation gets the tip check. A sports explanation gets every wording rule
@@ -14,7 +15,7 @@ import type { Draft, Flag, ResolutionRecord, Resolver, ResolverRead, ReviewStatu
  * Returns the flags; an empty list means the text may go to an editor.
  */
 export function screenExplanation(category: Draft["category"], text: string): Flag[] {
-  return category === "sports" ? scan(text, undefined, ["all", "sports", "explanation"], STORY_ONLY) : scan(text, new Set(["tip"]));
+  return isSports(category) ? scan(text, undefined, ["all", "sports", "explanation"], STORY_ONLY) : scan(text, new Set(["tip"]));
 }
 
 /** The settling rule in one line. */

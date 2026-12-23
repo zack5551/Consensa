@@ -21,7 +21,7 @@ import { askedByLabel } from "@/lib/asked-by";
 import { BRAND_NAME } from "@/lib/brand";
 import { formatLongDate, formatPercent, formatCallCount } from "@/lib/format";
 import { withLiveQuestion } from "@/lib/live";
-import { crowdNow } from "@/lib/question";
+import { crowdNow, isSports } from "@/lib/question";
 import { calledItCards, crowdForCard, hasCalledItCard } from "@/lib/share";
 import { fill } from "@/lib/text";
 
@@ -102,7 +102,7 @@ export default async function CalledItPage({ params }: { params: Params }) {
       <p className="m-0 text-caption text-ink-2">
           {t.legal.crowdForecast} {t.legal.noValue}
         </p>
-      {q.category === "sports" && <SportsNotice label={t.legal.sportsLabel} footer={t.legal.sportsFooter} />}
+      {isSports(q.category) && <SportsNotice label={t.legal.sportsLabel} footer={t.legal.sportsFooter} />}
     </article>
   );
 }

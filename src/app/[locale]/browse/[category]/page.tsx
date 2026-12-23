@@ -19,7 +19,7 @@ import { isLocale, locales, type Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { toBoardRow } from "@/lib/board";
 import { formatCount } from "@/lib/format";
-import { categories, isOpen, type Category } from "@/lib/question";
+import { categories, isOpen, type Category, isSports } from "@/lib/question";
 import { fill } from "@/lib/text";
 
 /** Open, closed and settled states follow the real clock, so the page is rebuilt every few minutes. */
@@ -78,7 +78,7 @@ export default async function CategoryPage({ params }: { params: Params }) {
       <p className="m-0 text-caption text-ink-2">
           {t.legal.crowdForecast} {t.legal.noValue}
         </p>
-      {category === "sports" && <SportsNotice footer={t.legal.sportsFooter} />}
+      {isSports(category) && <SportsNotice footer={t.legal.sportsFooter} />}
     </div>
   );
 }

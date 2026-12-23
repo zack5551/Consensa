@@ -19,7 +19,7 @@ import { isLocale, locales, type Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { crowdLine } from "@/lib/disclaimer";
 import { formatPercent, formatCallCount } from "@/lib/format";
-import { crowdNow, hasCrowd, isOpen, questionState } from "@/lib/question";
+import { crowdNow, hasCrowd, isOpen, questionState, isSports } from "@/lib/question";
 import { provinceSummary } from "@/lib/province-summary";
 
 type Params = Promise<{ locale: string; slug: string }>;
@@ -97,7 +97,7 @@ export default async function EmbedPage({ params }: { params: Params }) {
         <p className="m-0">{crowdLine(q, hasCrowd(q), t.legal, locale)}</p>
         <p className="m-0">{t.legal.noValue}</p>
       </div>
-      {q.category === "sports" && <SportsNotice label={t.legal.sportsLabel} footer={t.legal.sportsFooter} />}
+      {isSports(q.category) && <SportsNotice label={t.legal.sportsLabel} footer={t.legal.sportsFooter} />}
     </main>
   );
 }

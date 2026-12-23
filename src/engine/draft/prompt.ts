@@ -8,6 +8,7 @@
 import lexicon from "@/engine/safety/lexicon.json";
 import { KNOWN_STATIONS, KNOWN_VECTORS, type Release } from "@/engine/sources/calendar";
 import { resolutionDomains } from "@/engine/sources/registry";
+import { categories, sportsCategories } from "@/lib/question";
 import type { Story } from "@/engine/types";
 
 const banned = lexicon.promptBannedWords;
@@ -32,9 +33,10 @@ A yes/no question about a public, checkable Canadian event (or a global one Cana
 - resolution.rule.en starts "Resolves YES if…" and gives the exact threshold, unit, place, source and time zone, then "Otherwise it resolves NO." resolution.rule.fr starts "Résolue OUI si…" and ends "Sinon, elle est résolue NON." Both carry the same numbers.
 - resolution.source.name in both languages, e.g. "Statistics Canada" / "Statistique Canada".
 - slug: lowercase words and hyphens, ends with the year, e.g. "unemployment-7pct-nov-2026".
-- category: one of economy, weather, housing, culture, science, sports.
+- category: one of ${categories.join(", ")}. Your desk's brief says which fits. Every sports rule applies to ${sportsCategories.join(" and ")}, both called "sports" in these rules. "policy" is what governments do, never a vote, a party or a politician (rule 4).
 - startsAt: sports only, ISO 8601 UTC start of the game or event; null for every other category.
 - season: sports only, true for a whole-season question, false for one game; null for every other category.
+- news: the news line readers see under the question. en and fr: one line each, under 180 characters, in your own words (never the outlet's headline or sentences), on what was reported that this question grows from: facts as reported, with the date or number when it matters. No outlet name (the site adds it with the link and date), no opinion, nothing that hints at the answer or what to call, no banned word. signal: the number (#) of the story item it summarises, a newsroom or official item, never a trending search. null when no item fits (a calendar release, an idea the editor typed in, trends only).
 - editorNote: one line for the human editor on why this is worth asking now. Never shown to the public.
 
 # Resolver: how the question settles automatically
@@ -87,7 +89,7 @@ export function userMessage(story: Story, now: Date, releases: readonly Release[
   const cal = releases.map((r) => `- ${r.at} · ${r.name.en}${r.refPeriod ? ` (reference period ${r.refPeriod})` : ""} · ${r.sourceUrl}`).join("\n");
   const signals = story.signals
     .slice(0, 12)
-    .map((s) => `- [${s.lang}] ${fence(s.title)} (${s.sourceId}, ${s.publishedAt})${s.summary ? `\n  ${fence(s.summary.slice(0, 300))}` : ""}\n  ${fence(s.url)}`)
+    .map((s, i) => `- #${i + 1} [${s.lang}, ${s.kind}] ${fence(s.title)} (${s.sourceId}, ${s.publishedAt})${s.summary ? `\n  ${fence(s.summary.slice(0, 300))}` : ""}\n  ${fence(s.url)}`)
     .join("\n");
   return `Now: ${now.toISOString()} (Ottawa: ${ottawa}).
 

@@ -13,6 +13,7 @@
  */
 import { createHash } from "node:crypto";
 import type { Desk } from "@/engine/draft/desks";
+import type { Category } from "@/lib/question";
 import type { Bilingual, Signal, Story } from "@/engine/types";
 
 export interface BigEvent {
@@ -24,6 +25,8 @@ export interface BigEvent {
   endsAt?: string;
   /** The desk that writes about it. */
   desk: string;
+  /** Its topic, when it isn't the desk's first one (the Grammys are music, the Oscars movies and TV, the World Juniors hockey). */
+  category?: Category;
   /** Where the event itself is announced or settled. */
   url: string;
   /** Lower-case words that mark a headline as being about this event. */
@@ -52,6 +55,7 @@ export const BIG_EVENTS: readonly BigEvent[] = [
     at: "2026-12-26T20:00:00Z",
     endsAt: "2027-01-06T05:00:00Z",
     desk: "sports",
+    category: "hockey",
     url: "https://www.iihf.com/",
     keywords: ["world junior", "world juniors", "mondial junior", "championnat mondial junior", "iihf u20"],
     leadDays: 21,
@@ -62,6 +66,7 @@ export const BIG_EVENTS: readonly BigEvent[] = [
     name: { en: "Golden Globes", fr: "Golden Globes" },
     at: "2027-01-11T01:00:00Z",
     desk: "culture",
+    category: "movies-tv",
     url: "https://goldenglobes.com/",
     keywords: ["golden globe", "golden globes", "globes d'or"],
     leadDays: 10,
@@ -82,6 +87,7 @@ export const BIG_EVENTS: readonly BigEvent[] = [
     name: { en: "Grammy Awards", fr: "Grammy Awards" },
     at: "2027-02-08T00:00:00Z",
     desk: "culture",
+    category: "music",
     url: "https://www.grammy.com/awards/69th-annual-grammy-awards-2027/",
     keywords: ["grammy", "grammys"],
     leadDays: 14,
@@ -92,6 +98,7 @@ export const BIG_EVENTS: readonly BigEvent[] = [
     name: { en: "Academy Awards (Oscars)", fr: "Cérémonie des Oscars" },
     at: "2027-03-14T23:00:00Z",
     desk: "culture",
+    category: "movies-tv",
     url: "https://www.oscars.org/",
     keywords: ["oscar", "oscars", "academy award", "academy awards"],
     leadDays: 14,
@@ -142,7 +149,7 @@ export function eventStories(now: Date, desks: readonly Desk[], events: readonly
         lastSeenAt: signal.publishedAt,
         // Warm enough to be written before the plain release calendar, never ahead of breaking news.
         heat: 60,
-        categoryHint: desk.categories[0] ?? null,
+        categoryHint: e.category ?? desk.categories[0] ?? null,
         event: { id: e.id, name: e.name, at: e.at },
       },
     ];

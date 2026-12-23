@@ -51,12 +51,19 @@ export interface ClusterOptions {
 export const DEFAULT_CLUSTER: ClusterOptions = { threshold: 0.5, windowMs: 48 * 60 * 60 * 1000 };
 
 const CATEGORY_KEYWORDS: Array<[Category, RegExp]> = [
-  ["economy", /\b(rate|inflation|cpi|gdp|unemployment|job|labour|bank|economy|tariff|dollar|recession|wage)\b/],
+  ["hockey", /\b(nhl|pwhl|lnh|lphf|hockey|stanley|leaf|habs|oiler|canuck|jet|flame|senator|victoire|sceptre)\b/],
+  ["sports", /\b(cfl|mls|cpl|nba|mlb|raptor|jay|whitecaps|grey|playoff|olympic|fifa|tennis|f1|curling|soccer)\b/],
+  ["cost-of-living", /\b(inflation|cpi|grocery|groceries|gas|food|cost|affordability|ipc)\b/],
+  ["economy", /\b(rate|gdp|unemployment|job|labour|bank|economy|tariff|dollar|loonie|recession|wage|trade)\b/],
   ["housing", /\b(housing|home|rent|mortgage|crea|cmhc|condo|starts)\b/],
+  ["policy", /\b(bill|law|legislation|parliament|program|benefit|policy|regulation|strike|immigration|ircc)\b/],
+  ["travel", /\b(flight|airline|airport|border|passport|tourism|tourist|travel|cruise|visa|voyage)\b/],
   ["weather", /\b(snow|storm|rain|heat|heatwave|cold|wildfire|weather|forecast|flood|temperature)\b/],
-  ["culture", /\b(giller|juno|polaris|album|film|box|office|award|festival|tiff|series|book|prize)\b/],
-  ["science", /\b(space|rocket|launch|satellite|research|ai|science|telescope|moon|vaccine)\b/],
-  ["sports", /\b(nhl|cfl|mls|nba|leaf|canadien|habs|oiler|canuck|jet|flame|senator|raptor|grey|playoff|olympic)\b/],
+  ["movies-tv", /\b(film|movie|box|office|netflix|crave|serie|tiff|oscar|emmy|streaming|cinema|tele)\b/],
+  ["music", /\b(album|song|chart|billboard|tour|concert|juno|polaris|grammy|singer|musique)\b/],
+  ["culture", /\b(giller|book|novel|award|festival|prize|game|gaming|viral)\b/],
+  ["tech", /\b(ai|tech|technology|app|software|chip|shopify|robot|smartphone|techno)\b/],
+  ["science", /\b(space|rocket|launch|satellite|research|science|telescope|moon|vaccine)\b/],
 ];
 
 export function guessCategory(text: string): Category | null {

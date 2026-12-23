@@ -122,7 +122,8 @@ export function BoardView({ rows, locale, t, fixedTopic, todayHref }: Props) {
               <span id={`${ids}-topic`} className="shrink-0 text-caption font-semibold uppercase tracking-wide text-ink-2">
                 {t.board.topicLabel}
               </span>
-              {(["all", ...categories] as const).map((c) => (
+              {/* Only topics with questions on the board, so a chip never leads to an empty list (13 topics, 2026-12-23). */}
+              {(["all", ...categories.filter((c) => c === query.topic || rows.some((r) => r.category === c))] as const).map((c) => (
                 <button
                   key={c}
                   type="button"
