@@ -42,3 +42,32 @@ test("the lead story and the small row each flip with their own arrows", async (
   await row.getByRole("button", { name: "Next" }).click();
   await expect(row.getByRole("button", { name: "Previous" })).toBeEnabled();
 });
+
+test("the topic row lists topics first, then board views that open on their filter, without widening the page", async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 800 });
+  await page.goto("/en");
+  const row = page.getByRole("navigation", { name: "Topics" });
+  const labels = await row.getByRole("link").allTextContents();
+  expect(labels[0]).toBe("Top questions");
+  const closing = labels.indexOf("Closing soon");
+  if (closing >= 0) {
+    expect(closing).toBeGreaterThan(1);
+    await expect(row.getByRole("link", { name: "Closing soon" })).toHaveAttribute("href", "/en/board?show=closingSoon");
+  }
+  expect(labels).not.toContain("Trending");
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+});
+
+test("topic sections never repeat a question already on the page", async ({ page }) => {
+  await page.goto("/en");
+  const { inSections, elsewhere } = await page.evaluate(() => {
+    const slug = (a: Element) => a.getAttribute("href")!.split("/q/")[1]!.split("?")[0]!;
+    const all = [...document.querySelectorAll("main a[href*='/q/']")];
+    const inSec = (a: Element) => a.closest("section[aria-labelledby^='sec-']");
+    const perSection = [...document.querySelectorAll("main section[aria-labelledby^='sec-']")].map((s) => [...new Set([...s.querySelectorAll("a[href*='/q/']")].map(slug))]);
+    return { inSections: perSection.flat(), elsewhere: [...new Set(all.filter((a) => !inSec(a)).map(slug))] };
+  });
+  expect(new Set(inSections).size).toBe(inSections.length);
+  expect(inSections.filter((s) => elsewhere.includes(s))).toEqual([]);
+});

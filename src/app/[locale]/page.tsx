@@ -6,6 +6,8 @@
  * our own topic artwork) and news line, three related questions, then "More questions" with pictures; a numbered "Closing soon" rail and a small "How it works"
  * box on the side. Questions show their short headline in the news face (Newsreader); every card has the same
  * "TOPIC · Closes date" line (zack, 2026-12-23). Every count starts at zero on the live site ("No calls yet. Yours could be the first.").
+ * Further down (zack, 2026-12-23): topic sections, like a paper's, each a lead and three or four headlines from questions
+ * not already on the page. The topic row lists topics first, then Board views (Closing soon, New) that open filtered.
  * Returning visitors whose calls got an answer since they were last here get the call sheet, at most once a day.
  */
 import type { Metadata } from "next";
@@ -18,6 +20,8 @@ import { inlineCallCopy, inlineCallQuestion } from "@/components/inline-call-pro
 import { CardMeta } from "@/components/card-meta";
 import { FrontPhoto } from "@/components/front-photo";
 import { FlipRow } from "@/components/flip-row";
+import { TopicRow } from "@/components/topic-row";
+import { matchesFilter, toBoardRow, type BoardFilter } from "@/lib/board";
 import { NewsLine } from "@/components/news-line";
 import { ProvinceSplit } from "@/components/province-split";
 import { ScreenView } from "@/components/screen-view";
@@ -42,6 +46,9 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const t = getDictionary(locale);
   return { title: { absolute: t.meta.title }, alternates: pageAlternates(locale, "") };
 }
+
+/** Board views at the end of the topic row, in this order. */
+const ROW_EXTRAS = ["closingSoon", "new"] as const satisfies readonly BoardFilter[];
 
 /** Real crowd numbers refresh every minute (ISR). */
 export const revalidate = 60;
@@ -81,6 +88,29 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
     .filter((q) => !related.includes(q) && !more.includes(q))
     .sort((a, b) => Date.parse(callsCloseAt(a)) - Date.parse(callsCloseAt(b)))
     .slice(0, 4);
+  // Topic sections further down, like a paper's sections (zack, 2026-12-23): a lead and three or four headlines each,
+  // from questions not already on the page. A section shows only when it has at least four.
+  const onPage = new Set([...leads, ...related, ...more, ...closing].map((q) => q.slug));
+  const groups = [
+    { id: "money", cats: ["economy", "cost-of-living", "housing"], see: "economy" },
+    { id: "sports", cats: ["hockey", "sports"], see: "hockey" },
+    { id: "screen", cats: ["movies-tv", "music", "culture"], see: "movies-tv" },
+    { id: "weather", cats: ["weather", "science", "travel", "tech"], see: "weather" },
+    { id: "policy", cats: ["policy"], see: "policy" },
+  ] as const;
+  const sections = groups.flatMap((g) => {
+    const list = open.filter((q) => (g.cats as readonly string[]).includes(q.category) && !onPage.has(q.slug)).sort(byCalls).slice(0, 5);
+    if (list.length < 4) return [];
+    list.forEach((q) => onPage.add(q.slug));
+    return [{ ...g, list }];
+  });
+  // The end of the topic row: views of the Board that open on their own filter, shown only when they hold questions.
+  // The order is one list, easy to change (zack is still deciding, 2026-12-23).
+  const boardRows = all.map((q) => toBoardRow(q, now));
+  const rowExtras = ROW_EXTRAS.filter((show) => boardRows.some((r) => matchesFilter(r, show, new Set()))).map((show) => ({
+    href: href(`/board?show=${show}`),
+    label: t.board.filters[show],
+  }));
   // A topic shows in the nav only once it has open questions, so nobody lands on an empty page (coordinator, 2026-12-23).
   const topics = categories.filter((c) => open.some((q) => q.category === c));
 
@@ -102,14 +132,14 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
     );
 
   return (
-    <div className="grid gap-10 sm:gap-12">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-10 sm:gap-12">
       <ScreenView locale={locale} screen="landing" />
 
       {/* The call sheet: opens by itself at most once a day, after one of your calls got its answer. Your numbers stay in your browser. */}
       <CallSheetAuto {...callSheetProps(all, locale, now)} />
 
       {/* Masthead: the promise and today's date, then the topics, like a news site's section bar. */}
-      <div className="grid gap-3 border-b border-line pb-1">
+      <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3 border-b border-line pb-1">
         <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
           <div className="grid gap-1">
             {/* Quiet, like a paper's dateline: the lead question is the one big thing on the page. */}
@@ -120,18 +150,16 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
             {l.primary}
           </Link>
         </div>
-        <nav aria-label={f.topicsLabel} className="border-t-2 border-ink">
-          <ul className="scroll-row m-0 flex list-none gap-x-6 gap-y-2 p-0 text-body-sm font-semibold whitespace-nowrap sm:flex-wrap">
-            <li>
-              <Link href={href("/board")} className="inline-block py-2 text-canada hover:underline underline-offset-4">{f.top}</Link>
-            </li>
-            {topics.map((c) => (
-              <li key={c}>
-                <Link href={href(`/browse/${c}`)} className="inline-block py-2 text-ink-2 hover:text-ink hover:underline underline-offset-4">{t.board.categories[c]}</Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
+        <TopicRow
+          label={f.topicsLabel}
+          previous={f.previous}
+          next={f.next}
+          items={[
+            { href: href("/board"), label: f.top, accent: true },
+            ...topics.map((c) => ({ href: href(`/browse/${c}`), label: t.board.categories[c] })),
+            ...rowExtras,
+          ]}
+        />
       </div>
 
       <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-12">
@@ -266,6 +294,71 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
           </section>
         </aside>
       </div>
+
+      {/* Topic sections: each a lead and its headlines under a strong rule; the layout turns from one to the next, like
+          a newspaper's pages (picture left, picture right, then a row of four headlines with no pictures, so one topic's
+          drawing never repeats side by side). */}
+      {sections.map((sec, si) => {
+        const [top, ...heads] = sec.list;
+        const layout = si % 3;
+        const title = f.sections[sec.id];
+        const headList = (
+          <ul className="m-0 grid list-none content-start divide-y divide-line p-0">
+            {heads.map((q) => (
+              <li key={q.slug} className="grid gap-1 py-3 first:pt-0">
+                <CardMeta topic={t.board.categories[q.category]} closes={closes(q)} />
+                <Link href={href(`/q/${q.slug}`)} className="font-headline text-body-lg font-semibold text-ink text-balance hover:underline underline-offset-4">{cardTitle(q, locale)}</Link>
+              </li>
+            ))}
+          </ul>
+        );
+        const leadStory = (
+          <article className="grid min-w-0 content-start gap-3">
+            <FrontPhoto photo={photoFor(top!)} locale={locale} category={top!.category} aspect="aspect-[21/9]" sizes="(min-width: 1024px) 640px, 100vw" />
+            <CardMeta topic={t.board.categories[top!.category]} closes={closes(top!)} />
+            <h3 className="m-0 font-headline text-headline font-semibold tracking-tight text-balance">
+              <Link href={href(`/q/${top!.slug}`)} className="hover:underline underline-offset-4">{cardTitle(top!, locale)}</Link>
+            </h3>
+            {news(top!, "line-clamp-2", "text-body")}
+            {hasCrowd(top!) ? <p className="m-0 text-body-sm font-bold text-side-a-text">{status(top!)}</p> : <p className="m-0 text-body-sm font-semibold text-ink-2">{f.noCalls}</p>}
+            {isOpen(questionState(top!, now)) && <InlineCall q={call(top!)} copy={copy} locale={locale} />}
+          </article>
+        );
+        return (
+          <section key={sec.id} aria-labelledby={`sec-${sec.id}`} className="grid gap-5 border-t-2 border-ink pt-3">
+            <header className="flex flex-wrap items-baseline justify-between gap-3">
+              <h2 id={`sec-${sec.id}`} className={sectionTitle}>{title}</h2>
+              <Link href={href(`/browse/${sec.see}`)} className="text-body-sm font-semibold text-link underline underline-offset-4">{f.seeAll}</Link>
+            </header>
+            {layout === 2 ? (
+              <ul className="m-0 grid list-none grid-cols-1 gap-x-8 gap-y-6 p-0 sm:grid-cols-2 lg:grid-cols-4">
+                {sec.list.slice(0, 4).map((q) => (
+                  <li key={q.slug} className="grid min-w-0 content-start gap-2 border-t border-line pt-3">
+                    <CardMeta topic={t.board.categories[q.category]} closes={closes(q)} />
+                    <h3 className="m-0 font-headline text-title-sm font-semibold text-balance">
+                      <Link href={href(`/q/${q.slug}`)} className="hover:underline underline-offset-4">{cardTitle(q, locale)}</Link>
+                    </h3>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <div className={`grid grid-cols-1 gap-8 lg:gap-12 ${layout === 0 ? "lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]" : "lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]"}`}>
+                {layout === 0 ? (
+                  <>
+                    {leadStory}
+                    {headList}
+                  </>
+                ) : (
+                  <>
+                    <div className="order-2 lg:order-1">{headList}</div>
+                    <div className="order-1 lg:order-2">{leadStory}</div>
+                  </>
+                )}
+              </div>
+            )}
+          </section>
+        );
+      })}
 
       {/* The disclaimer, one plain link from the home page (Sean, 2026-12-22: a link, not a pop-up). */}
       <p className="m-0 border-t border-line pt-4 text-caption text-ink-2">

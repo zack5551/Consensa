@@ -97,6 +97,8 @@ const fr = {
       closingSoon: "Ferment bientôt",
       howBody: "Touchez Oui ou Non, puis indiquez votre degré de certitude. Quand la réponse officielle arrive, votre prévision est notée. Gratuit, sans argent, sans prix à gagner.",
       howMore: "En savoir plus",
+      seeAll: "Tout voir",
+      sections: { money: "Argent et logement", sports: "Hockey et sports", weather: "Météo et sciences", screen: "Cinéma, télé et musique", policy: "Politique" },
     },
     how: {
       title: "Comment ça marche",
