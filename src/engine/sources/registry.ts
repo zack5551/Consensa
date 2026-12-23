@@ -195,6 +195,7 @@ export const resolutionDomains: readonly string[] = [
   "canadasoccer.com",
   "mlssoccer.com",
   "canpl.ca",
+  "concacaf.com",
   "nba.com",
   "mlb.com",
   "thepwhl.com",

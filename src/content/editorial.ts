@@ -18,12 +18,32 @@ export type EditorialNote = {
   headline?: { en: string; fr: string };
   question?: { en: string; fr: string };
   category?: Category;
+  /**
+   * A corrected official source and rule, approved by zack. It replaces the stored rule only while that rule still
+   * reads exactly like `replaces`, so a later fix in Supabase wins and nothing stored is rewritten.
+   */
+  resolution?: {
+    replaces: { en: string; fr: string };
+    rule: { en: string; fr: string };
+    source: { name: { en: string; fr: string }; url: string; urlFr?: string };
+  };
 };
 
 export const editorial: Readonly<Record<string, EditorialNote>> = {
   "atletico-ottawa-beat-monterrey-first-leg-feb-2027": {
     question: { en: "Will Atlético Ottawa beat CF Monterrey in their CONCACAF Champions Cup first leg at TD Place on Feb. 3, 2027?", fr: "L’Atlético Ottawa battra-t-il le CF Monterrey au match aller de la Coupe des champions de la CONCACAF, le 3 février 2027?" },
     headline: { en: "Will Atlético Ottawa beat Monterrey on Feb. 3, 2027?", fr: "Atlético Ottawa battra-t-il Monterrey le 3 février 2027?" },
+    resolution: {
+      replaces: {
+        en: "Resolves YES if Atlético Ottawa defeats CF Monterrey in the first leg of their round-one CONCACAF Champions Cup tie, played at TD Place in Ottawa on Feb. 3, 2027 (Eastern Time), per the official result reported by the Canadian Premier League. A draw or a Monterrey win means NO. If the match is not played on Feb. 3, 2027 (Eastern Time), the question is voided. Otherwise it resolves NO.",
+        fr: "Résolue OUI si l’Atlético Ottawa bat le CF Monterrey au match aller de leur affrontement du premier tour de la Coupe des champions de la CONCACAF, disputé à la Place TD d’Ottawa le 3 février 2027 (heure de l’Est), selon le résultat officiel publié par la Première ligue canadienne. Un match nul ou une victoire de Monterrey donne NON. Si le match n’est pas disputé le 3 février 2027 (heure de l’Est), la question est annulée. Sinon, elle est résolue NON.",
+      },
+      rule: {
+        en: "Resolves YES if Atlético Ottawa defeats CF Monterrey in the first leg of their round-one CONCACAF Champions Cup tie, played at TD Place in Ottawa on Feb. 3, 2027 (Eastern Time), per the official result published by CONCACAF. A draw or a Monterrey win means NO. If the match is not played on Feb. 3, 2027 (Eastern Time), the question is voided. Otherwise it resolves NO.",
+        fr: "Résolue OUI si l’Atlético Ottawa bat le CF Monterrey au match aller de leur affrontement du premier tour de la Coupe des champions de la CONCACAF, disputé à la Place TD d’Ottawa le 3 février 2027 (heure de l’Est), selon le résultat officiel publié par la CONCACAF. Un match nul ou une victoire de Monterrey donne NON. Si le match n’est pas disputé le 3 février 2027 (heure de l’Est), la question est annulée. Sinon, elle est résolue NON.",
+      },
+      source: { name: { en: "CONCACAF (official match results)", fr: "CONCACAF (résultats officiels)" }, url: "https://www.concacaf.com/competitions/champions-cup" },
+    },
   },
   "flames-beat-stars-dec-23-2026": {
     question: { en: "Will the Calgary Flames beat the Dallas Stars in Dallas on Dec. 23, 2026, in their last game before the holiday break?", fr: "Les Flames de Calgary battront-ils les Stars à Dallas le 23 décembre 2026, à leur dernier match avant la pause des Fêtes?" },
