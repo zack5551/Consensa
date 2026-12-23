@@ -28,6 +28,7 @@ const art: Record<Category, string> = {
   "cost-of-living": "cost-of-living",
   housing: "housing",
   policy: "politics",
+  "canada-world": "canada-world",
   hockey: "hockey",
   sports: "sports",
   "movies-tv": "culture",

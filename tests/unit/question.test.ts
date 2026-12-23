@@ -287,7 +287,9 @@ describe("French source links", () => {
 
   it("gives the Bank of Canada, Statistics Canada, Telefilm and CREA samples a French page on the same publisher", () => {
     const host = (u: string) => new URL(u).hostname;
-    const french: Record<string, string> = { "www.bankofcanada.ca": "www.banqueducanada.ca", "www150.statcan.gc.ca": "www150.statcan.gc.ca", "telefilm.ca": "telefilm.ca", "stats.crea.ca": "stats.crea.ca" };
+    const french: Record<string, string> = { "www.bankofcanada.ca": "www.banqueducanada.ca", "www150.statcan.gc.ca": "www150.statcan.gc.ca", "telefilm.ca": "telefilm.ca", "stats.crea.ca": "stats.crea.ca",
+      // Federal sites with both languages on one host (2026-12-23 starter questions).
+      "www.parl.ca": "www.parl.ca", "www.canada.ca": "www.canada.ca", "www.pm.gc.ca": "www.pm.gc.ca", "www.international.gc.ca": "www.international.gc.ca" };
     const withFr = sampleQuestions.filter((q) => q.resolution.source.urlFr);
     expect(withFr.length).toBeGreaterThan(0);
     for (const q of withFr) {

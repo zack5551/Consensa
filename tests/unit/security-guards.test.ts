@@ -158,6 +158,9 @@ describe("headers", async () => {
 const allowedDomains = [
   // Official Canadian sources
   "statcan.gc.ca", "bankofcanada.ca", "banqueducanada.ca", "canada.ca", "gc.ca", "cmhc-schl.gc.ca", "elections.ca",
+  // Parliament, a foreign government's official record, and a company's own announcements (2026-12-23 starter questions;
+  // plain links, nothing loaded from them).
+  "parl.ca", "federalregister.gov", "openai.com",
   // News outlets and cultural bodies cited as resolution sources
   "cbc.ca", "radio-canada.ca", "globalnews.ca", "theglobeandmail.com", "crea.ca", "academy.ca", "telefilm.ca", "numeris.ca",
   "junoawards.ca", "gillerprize.ca", "scotiabankgillerprize.ca", "polarismusicprize.ca", "nhl.com", "iihf.com", "cfl.ca",

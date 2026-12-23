@@ -731,4 +731,266 @@ export const moreSampleQuestions = [
       resolvesAt: "2028-01-15T13:00:00Z",
     },
   },
+  // New topics, opened 2026-12-23 (zack): Cost of living, Tech & AI and Canada & the world had no open questions. Each one
+  // was checked against the news that day. None has an automatic resolver (site-results.ts): an editor settles each
+  // one from its official source, like the other hand-written questions without one. From here on the engine writes
+  // these topics' questions.
+  {
+    slug: "canada-inflation-2-5pct-dec-2026",
+    category: "cost-of-living",
+    question: {
+      en: "Will Canada’s inflation rate be 2.5% or higher in December 2026?",
+      fr: "Le taux d’inflation au Canada sera-t-il de 2,5 % ou plus en décembre 2026?",
+    },
+    headline: {
+      en: "Inflation at 2.5% or higher in December 2026?",
+      fr: "Inflation de 2,5 % ou plus en décembre 2026?",
+    },
+    scored: true,
+    closesAt: "2027-01-18T04:59:00Z",
+    ...NEW_CROWD,
+    resolution: {
+      source: { name: { en: "Statistics Canada · Consumer Price Index", fr: "Statistique Canada · Indice des prix à la consommation" }, url: "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810000401", urlFr: "https://www150.statcan.gc.ca/t1/tbl1/fr/tv.action?pid=1810000401" },
+      rule: {
+        en: "Resolves YES if the 12-month change in the all-items CPI for December 2026 (not seasonally adjusted), as first published by Statistics Canada on Jan. 18, 2027, is 2.5% or higher. Otherwise it resolves NO.",
+        fr: "Résolue OUI si la variation sur 12 mois de l’IPC d’ensemble de décembre 2026 (non désaisonnalisé), telle que publiée d’abord par Statistique Canada le 18 janvier 2027, est de 2,5 % ou plus. Sinon, elle est résolue NON.",
+      },
+      resolvesAt: "2027-01-18T13:30:00Z",
+    },
+  },
+  {
+    slug: "canada-grocery-inflation-1-5pct-dec-2026",
+    category: "cost-of-living",
+    question: {
+      en: "Will groceries cost at least 1.5% more in December 2026 than a year earlier?",
+      fr: "L’épicerie coûtera-t-elle au moins 1,5 % de plus en décembre 2026 qu’un an plus tôt?",
+    },
+    headline: {
+      en: "Will groceries be up 1.5% or more in December 2026?",
+      fr: "L’épicerie en hausse de 1,5 % ou plus en décembre 2026?",
+    },
+    scored: true,
+    closesAt: "2027-01-18T04:59:00Z",
+    ...NEW_CROWD,
+    resolution: {
+      source: { name: { en: "Statistics Canada · Consumer Price Index", fr: "Statistique Canada · Indice des prix à la consommation" }, url: "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810000401", urlFr: "https://www150.statcan.gc.ca/t1/tbl1/fr/tv.action?pid=1810000401" },
+      rule: {
+        en: "Resolves YES if the 12-month change in the CPI index for food purchased from stores for December 2026 (not seasonally adjusted), as first published by Statistics Canada on Jan. 18, 2027, is 1.5% or higher. Otherwise it resolves NO.",
+        fr: "Résolue OUI si la variation sur 12 mois de l’indice de l’IPC des aliments achetés en magasin de décembre 2026 (non désaisonnalisé), telle que publiée d’abord par Statistique Canada le 18 janvier 2027, est de 1,5 % ou plus. Sinon, elle est résolue NON.",
+      },
+      resolvesAt: "2027-01-18T13:30:00Z",
+    },
+  },
+  {
+    slug: "canada-gasoline-10pct-dec-2026",
+    category: "cost-of-living",
+    question: {
+      en: "Will gasoline cost at least 10% more in December 2026 than a year earlier?",
+      fr: "L’essence coûtera-t-elle au moins 10 % de plus en décembre 2026 qu’un an plus tôt?",
+    },
+    headline: {
+      en: "Gas up 10% or more on a year in December 2026?",
+      fr: "Essence en hausse de 10 % ou plus sur un an en décembre 2026?",
+    },
+    scored: true,
+    closesAt: "2027-01-18T04:59:00Z",
+    ...NEW_CROWD,
+    resolution: {
+      source: { name: { en: "Statistics Canada · Consumer Price Index", fr: "Statistique Canada · Indice des prix à la consommation" }, url: "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810000401", urlFr: "https://www150.statcan.gc.ca/t1/tbl1/fr/tv.action?pid=1810000401" },
+      rule: {
+        en: "Resolves YES if the 12-month change in the CPI gasoline index for December 2026 (not seasonally adjusted), as first published by Statistics Canada on Jan. 18, 2027, is 10% or higher. Otherwise it resolves NO.",
+        fr: "Résolue OUI si la variation sur 12 mois de l’indice de l’essence de l’IPC de décembre 2026 (non désaisonnalisé), telle que publiée d’abord par Statistique Canada le 18 janvier 2027, est de 10 % ou plus. Sinon, elle est résolue NON.",
+      },
+      resolvesAt: "2027-01-18T13:30:00Z",
+    },
+  },
+  {
+    slug: "canada-shelter-costs-1-5pct-dec-2026",
+    category: "cost-of-living",
+    question: {
+      en: "Will shelter costs in Canada rise 1.5% or more over the year to December 2026?",
+      fr: "Les coûts du logement au Canada augmenteront-ils de 1,5 % ou plus sur un an en décembre 2026?",
+    },
+    headline: {
+      en: "Shelter costs up 1.5% or more in December 2026?",
+      fr: "Coûts du logement en hausse de 1,5 % ou plus en décembre 2026?",
+    },
+    scored: true,
+    closesAt: "2027-01-18T04:59:00Z",
+    ...NEW_CROWD,
+    resolution: {
+      source: { name: { en: "Statistics Canada · Consumer Price Index", fr: "Statistique Canada · Indice des prix à la consommation" }, url: "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1810000401", urlFr: "https://www150.statcan.gc.ca/t1/tbl1/fr/tv.action?pid=1810000401" },
+      rule: {
+        en: "Resolves YES if the 12-month change in the CPI shelter index for December 2026 (not seasonally adjusted), as first published by Statistics Canada on Jan. 18, 2027, is 1.5% or higher. Otherwise it resolves NO.",
+        fr: "Résolue OUI si la variation sur 12 mois de l’indice du logement de l’IPC de décembre 2026 (non désaisonnalisé), telle que publiée d’abord par Statistique Canada le 18 janvier 2027, est de 1,5 % ou plus. Sinon, elle est résolue NON.",
+      },
+      resolvesAt: "2027-01-18T13:30:00Z",
+    },
+  },
+  {
+    slug: "bill-c36-second-reading-mar-2027",
+    category: "tech",
+    question: {
+      en: "Will Bill C-36, the federal privacy bill, pass second reading in the House of Commons by March 31, 2027?",
+      fr: "Le projet de loi C-36 sur la vie privée sera-t-il adopté en deuxième lecture aux Communes d’ici le 31 mars 2027?",
+    },
+    headline: {
+      en: "Privacy Bill C-36 past second reading by March 31, 2027?",
+      fr: "Le projet de loi C-36 en deuxième lecture d’ici le 31 mars 2027?",
+    },
+    scored: true,
+    political: true,
+    closesAt: "2027-01-25T04:59:00Z",
+    ...NEW_CROWD,
+    resolution: {
+      source: { name: { en: "LEGISinfo · Bill C-36", fr: "LEGISinfo · Projet de loi C-36" }, url: "https://www.parl.ca/legisinfo/en/bill/45-1/C-36", urlFr: "https://www.parl.ca/legisinfo/fr/projet-de-loi/45-1/C-36" },
+      rule: {
+        en: "Resolves YES if LEGISinfo shows that Bill C-36 (45th Parliament, 1st session) passed second reading in the House of Commons on or before March 31, 2027 (ET). Otherwise it resolves NO, including if Parliament is prorogued or dissolved before second reading.",
+        fr: "Résolue OUI si LEGISinfo indique que le projet de loi C-36 (45e législature, 1re session) a été adopté en deuxième lecture à la Chambre des communes au plus tard le 31 mars 2027 (HE). Sinon, elle est résolue NON, y compris si le Parlement est prorogé ou dissous avant la deuxième lecture.",
+      },
+      resolvesAt: "2027-04-01T16:00:00Z",
+    },
+  },
+  {
+    slug: "sovereign-ai-compute-projects-named-mar-2027",
+    category: "tech",
+    question: {
+      en: "Will Ottawa name the first projects chosen under its AI Sovereign Compute Infrastructure Program by March 31, 2027?",
+      fr: "Ottawa nommera-t-il les premiers projets retenus par son programme de calcul souverain en IA d’ici le 31 mars 2027?",
+    },
+    headline: {
+      en: "First AI Sovereign Compute projects named by March 31, 2027?",
+      fr: "Premiers projets de calcul souverain en IA nommés d’ici le 31 mars 2027?",
+    },
+    scored: true,
+    political: true,
+    closesAt: "2027-03-31T03:59:00Z",
+    ...NEW_CROWD,
+    resolution: {
+      source: { name: { en: "Innovation, Science and Economic Development Canada", fr: "Innovation, Sciences et Développement économique Canada" }, url: "https://www.canada.ca/en/innovation-science-economic-development/news.html", urlFr: "https://www.canada.ca/fr/innovation-sciences-developpement-economique/nouvelles.html" },
+      rule: {
+        en: "Resolves YES if a Government of Canada news release published on or before March 31, 2027 (ET) names at least one project or company chosen for funding under the AI Sovereign Compute Infrastructure Program. Otherwise it resolves NO.",
+        fr: "Résolue OUI si un communiqué du gouvernement du Canada publié au plus tard le 31 mars 2027 (HE) nomme au moins un projet ou une entreprise retenus pour du financement dans le cadre du Programme d’infrastructure de calcul souverain en IA. Sinon, elle est résolue NON.",
+      },
+      resolvesAt: "2027-04-01T16:00:00Z",
+    },
+  },
+  {
+    slug: "openai-toronto-office-open-jun-2027",
+    category: "tech",
+    question: {
+      en: "Will OpenAI open its office in Toronto by June 30, 2027?",
+      fr: "OpenAI ouvrira-t-elle son bureau à Toronto d’ici le 30 juin 2027?",
+    },
+    headline: {
+      en: "Will OpenAI open its Toronto office by June 30, 2027?",
+      fr: "OpenAI ouvrira-t-elle son bureau de Toronto d’ici le 30 juin 2027?",
+    },
+    scored: true,
+    closesAt: "2027-06-30T03:59:00Z",
+    ...NEW_CROWD,
+    resolution: {
+      source: { name: { en: "OpenAI · official announcements", fr: "OpenAI · annonces officielles" }, url: "https://openai.com/news/" },
+      rule: {
+        en: "Resolves YES if OpenAI states in an official release or on its official site, on or before June 30, 2027 (ET), that its Toronto office is open or operating. Plans, job postings or a signed lease alone don’t count. An editor checks the statement. Otherwise it resolves NO.",
+        fr: "Résolue OUI si OpenAI indique dans un communiqué officiel ou sur son site officiel, au plus tard le 30 juin 2027 (HE), que son bureau de Toronto est ouvert ou en activité. Des projets, des offres d’emploi ou un bail signé ne suffisent pas. Une personne de l’équipe éditoriale vérifie la déclaration. Sinon, elle est résolue NON.",
+      },
+      resolvesAt: "2027-07-01T16:00:00Z",
+    },
+  },
+  {
+    slug: "canada-us-tariff-agreement-jan-2027",
+    category: "canada-world",
+    question: {
+      en: "Will Canada and the United States announce an agreement on U.S. tariffs by January 31, 2027?",
+      fr: "Le Canada et les États-Unis annonceront-ils une entente sur les droits de douane américains d’ici le 31 janvier 2027?",
+    },
+    headline: {
+      en: "Canada and U.S. tariff agreement by January 31, 2027?",
+      fr: "Entente sur les droits de douane américains d’ici le 31 janvier 2027?",
+    },
+    scored: true,
+    political: true,
+    closesAt: "2027-01-31T04:59:00Z",
+    ...NEW_CROWD,
+    resolution: {
+      source: { name: { en: "Prime Minister of Canada · news releases", fr: "Premier ministre du Canada · communiqués" }, url: "https://www.pm.gc.ca/en/news", urlFr: "https://www.pm.gc.ca/fr/nouvelles" },
+      rule: {
+        en: "Resolves YES if, on or before January 31, 2027 (ET), the Prime Minister’s Office or the Office of the U.S. Trade Representative announces that the two countries have reached an agreement, interim or final, on U.S. tariffs on Canadian goods. Ongoing talks or a framework to keep talking don’t count. Otherwise it resolves NO.",
+        fr: "Résolue OUI si, au plus tard le 31 janvier 2027 (HE), le Cabinet du premier ministre ou le Bureau du représentant américain au Commerce annonce que les deux pays ont conclu une entente, provisoire ou définitive, sur les droits de douane américains visant les produits canadiens. Des pourparlers en cours ou un cadre pour poursuivre les discussions ne comptent pas. Sinon, elle est résolue NON.",
+      },
+      resolvesAt: "2027-02-01T17:00:00Z",
+    },
+  },
+  {
+    slug: "canadian-car-trips-from-us-dec-2026",
+    category: "canada-world",
+    question: {
+      en: "Will Canadian residents make more return trips by car from the U.S. in December 2026 than in December 2025?",
+      fr: "Les résidents canadiens feront-ils plus de voyages de retour en automobile des États-Unis en décembre 2026 qu’en décembre 2025?",
+    },
+    headline: {
+      en: "More car trips home from the U.S. in December 2026?",
+      fr: "Plus de retours en auto des États-Unis en décembre 2026?",
+    },
+    scored: true,
+    closesAt: "2027-01-11T04:59:00Z",
+    ...NEW_CROWD,
+    resolution: {
+      source: { name: { en: "Statistics Canada · Leading indicator of travel", fr: "Statistique Canada · Indicateur avancé des voyages" }, url: "https://www150.statcan.gc.ca/n1/dai-quo/index-eng.htm", urlFr: "https://www150.statcan.gc.ca/n1/dai-quo/index-fra.htm" },
+      rule: {
+        en: "Resolves YES if Statistics Canada’s leading indicator of travel for December 2026, published on Jan. 11, 2027, shows more Canadian-resident return trips by automobile from the United States than in December 2025. Otherwise it resolves NO.",
+        fr: "Résolue OUI si l’indicateur avancé des voyages de Statistique Canada pour décembre 2026, publié le 11 janvier 2027, montre plus de voyages de retour en automobile des résidents canadiens en provenance des États-Unis qu’en décembre 2025. Sinon, elle est résolue NON.",
+      },
+      resolvesAt: "2027-01-11T13:30:00Z",
+    },
+  },
+  {
+    slug: "asean-canada-trade-agreement-signed-jun-2027",
+    category: "canada-world",
+    question: {
+      en: "Will Canada and the ASEAN countries sign the ASEAN–Canada Free Trade Agreement by June 30, 2027?",
+      fr: "Le Canada et les pays de l’ANASE signeront-ils l’Accord de libre-échange ANASE-Canada d’ici le 30 juin 2027?",
+    },
+    headline: {
+      en: "ASEAN–Canada trade agreement signed by June 30, 2027?",
+      fr: "Accord de libre-échange ANASE-Canada signé d’ici le 30 juin 2027?",
+    },
+    scored: true,
+    political: true,
+    closesAt: "2027-06-30T03:59:00Z",
+    ...NEW_CROWD,
+    resolution: {
+      source: { name: { en: "Global Affairs Canada", fr: "Affaires mondiales Canada" }, url: "https://www.international.gc.ca/news-nouvelles/2026/2026-11-14-acafta-aleac.aspx?lang=eng", urlFr: "https://www.international.gc.ca/news-nouvelles/2026/2026-11-14-acafta-aleac.aspx?lang=fra" },
+      rule: {
+        en: "Resolves YES if Global Affairs Canada or the Prime Minister’s Office announces that the ASEAN–Canada Free Trade Agreement was signed on or before June 30, 2027 (ET). Otherwise it resolves NO.",
+        fr: "Résolue OUI si Affaires mondiales Canada ou le Cabinet du premier ministre annonce que l’Accord de libre-échange ANASE-Canada a été signé au plus tard le 30 juin 2027 (HE). Sinon, elle est résolue NON.",
+      },
+      resolvesAt: "2027-07-01T16:00:00Z",
+    },
+  },
+  {
+    slug: "us-section-338-duty-canada-lifted-mar-2027",
+    category: "canada-world",
+    question: {
+      en: "Will the United States remove its 50% Section 338 duty on Canadian goods, or lower it, by March 31, 2027?",
+      fr: "Les États-Unis retireront-ils ou réduiront-ils leur droit de 50 % (article 338) sur les produits canadiens d’ici le 31 mars 2027?",
+    },
+    headline: {
+      en: "50% duty on Canadian goods lifted or cut by March 31, 2027?",
+      fr: "Droit de 50 % sur les produits canadiens réduit d’ici le 31 mars 2027?",
+    },
+    scored: true,
+    political: true,
+    closesAt: "2027-01-31T04:59:00Z",
+    ...NEW_CROWD,
+    resolution: {
+      source: { name: { en: "U.S. Federal Register", fr: "Federal Register des États-Unis" }, url: "https://www.federalregister.gov/" },
+      rule: {
+        en: "Resolves YES if an official U.S. notice (the Federal Register or the White House) published on or before March 31, 2027 (ET) removes the Section 338 duty on Canadian goods, or lowers it below 50%, taking effect on or before that date. Otherwise it resolves NO.",
+        fr: "Résolue OUI si un avis officiel américain (le Federal Register ou la Maison-Blanche) publié au plus tard le 31 mars 2027 (HE) retire le droit en vertu de l’article 338 sur les produits canadiens, ou le ramène sous 50 %, avec effet au plus tard à cette date. Sinon, elle est résolue NON.",
+      },
+      resolvesAt: "2027-04-01T16:00:00Z",
+    },
+  },
 ] satisfies ReadonlyArray<z.input<typeof questionSchema>>;
