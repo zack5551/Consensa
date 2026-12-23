@@ -26,7 +26,8 @@ import { todaysFive } from "@/content/sample-questions";
 import { siteQuestions } from "@/lib/site-questions";
 import { siteNow } from "@/lib/clock";
 import { DayMove, NumbersAsOf } from "@/components/day-move";
-import { TodayStreak } from "@/components/today-streak";
+import { CallSheetAuto } from "@/components/call-sheet";
+import { callSheetProps } from "@/components/call-sheet-props";
 import { recentCallCounts, withLiveCrowd } from "@/lib/live";
 import { isLocale, type Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
@@ -83,15 +84,17 @@ export default async function TodayPage({ params }: { params: Promise<{ locale: 
     <div className="grid gap-10 sm:gap-12">
       <ScreenView locale={locale} screen="today" />
 
-      {/* Masthead: date kicker, display title, and the streak as a number under a rule (not a tile). */}
-      <header className="grid gap-6 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end sm:gap-10">
+      {/* The call sheet (your results and weekly streak) opens by itself at most once a day; it replaced the streak line here. */}
+      <CallSheetAuto {...callSheetProps(await siteQuestions(), locale, now)} />
+
+      {/* Masthead: date kicker, display title. */}
+      <header className="grid gap-6">
         <div className="grid gap-2">
           <p className={`${kicker} text-ink-2`}>{capitalizeFirst(formatDayHeading(new Date().toISOString(), locale, "America/Toronto"))}</p>
           <h1 className="m-0 font-display text-headline font-extrabold tracking-tight text-balance sm:text-display">{t.today.title}</h1>
           <p className="m-0 max-w-prose text-body text-ink-2">{t.today.subtitle}</p>
           <NumbersAsOf label={fill(t.board.asOf, { time: formatEasternTime(siteNow().toISOString(), locale) })} />
         </div>
-        <TodayStreak many={t.today.streak} one={t.today.streakOne} none={t.today.streakNone} hint={t.today.streakHint} />
       </header>
 
       <TodayProgress slugs={five.map((q) => q.slug)} locale={locale} template={t.today.progress} done={t.today.progressDone} />

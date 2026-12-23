@@ -23,14 +23,12 @@ test("the lead card shows the province split", async ({ page }) => {
 test("making a call counts toward today's progress and shows on the card", async ({ page }) => {
   await page.goto("/en/today");
   await expect(page.getByText("0 of 5 called today")).toBeVisible();
-  await expect(page.getByText("Start a weekly streak")).toBeVisible();
   await page.getByRole("link", { name: /Bank of Canada/ }).click();
   await page.getByRole("button", { name: "Yes", exact: true }).first().click();
   await page.getByRole("button", { name: "Save my call" }).first().click();
   await page.goto("/en/today");
   await expect(page.getByText("1 of 5 called today")).toBeVisible();
   await expect(page.getByText("Your call: 75%")).toBeVisible();
-  await expect(page.getByText("1 week in a row")).toBeVisible();
 });
 
 for (const [locale, button, line] of [

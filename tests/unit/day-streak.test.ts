@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addDay, dayStreak, MAX_DAYS, torontoDay, weekOf, weekStreak } from "@/lib/day-streak";
+import { addDay, dayStreak, MAX_DAYS, recentWeeks, torontoDay, weekOf, weekStreak } from "@/lib/day-streak";
 
 describe("day streak", () => {
   it("counts days in a row ending today", () => {
@@ -42,5 +42,13 @@ describe("week streak", () => {
   });
   it("crosses the new year", () => {
     expect(weekStreak(["2026-12-24", "2026-12-31", "2027-01-05"], "2027-01-06")).toBe(3);
+  });
+});
+
+describe("recent weeks", () => {
+  it("marks the last n weeks, oldest first", () => {
+    // Wed Dec 23 2026: this week starts Mon Dec 21, last week Dec 14, the one before Dec 7.
+    expect(recentWeeks(["2026-12-22", "2026-12-08"], "2026-12-23", 3)).toEqual([true, false, true]);
+    expect(recentWeeks([], "2026-12-23", 2)).toEqual([false, false]);
   });
 });
