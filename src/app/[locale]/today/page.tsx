@@ -13,6 +13,10 @@ import { AnswerCard } from "@/components/answer-card";
 import { InlineCall } from "@/components/inline-call";
 import { inlineCallCopy, inlineCallQuestion } from "@/components/inline-call-props";
 import { OpenForCalls } from "@/components/open-for-calls";
+import { FlipRow } from "@/components/flip-row";
+import { FrontPhoto } from "@/components/front-photo";
+import { CardMeta } from "@/components/card-meta";
+import { photoFor } from "@/content/photos";
 import { ProvinceSplit } from "@/components/province-split";
 import { CrowdBar, NoCrowdBar } from "@/components/crowd-bar";
 import { Icon } from "@/components/shell/icons";
@@ -32,7 +36,7 @@ import { recentCallCounts, withLiveCrowd } from "@/lib/live";
 import { isLocale, type Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { formatDayHeading, formatEasternTime, formatPercent, formatShortDate, formatCallCount } from "@/lib/format";
-import { callsCloseAt, cardTitle, categories, crowdChange, crowdNow, hasCrowd, isOpen, questionState, scoreBadge } from "@/lib/question";
+import { callsCloseAt, cardTitle, keepUnits, categories, crowdChange, crowdNow, hasCrowd, isOpen, questionState, scoreBadge } from "@/lib/question";
 import { provinceSummary } from "@/lib/province-summary";
 import { fill } from "@/lib/text";
 
@@ -105,83 +109,39 @@ export default async function TodayPage({ params }: { params: Promise<{ locale: 
         t={t.today.shareFive}
       />
 
-      {/* The lead earns the one strong move: the biggest card, the number at stat size. */}
-      <article aria-labelledby="lead-q" className="relative grid gap-6 rounded-card border border-line bg-surface shadow-card p-5 sm:p-8">
-        <p className={`${kicker} flex flex-wrap items-center justify-between gap-x-4 gap-y-1`}>
-          <span className="text-canada">{t.today.lead}</span>
-          {/* On a phone the scored/poll badge takes its own line, so no separator is left hanging at a line end (as on the question page). */}
-          <span className="flex flex-wrap items-center gap-x-3 gap-y-1 font-semibold text-ink-2 tabular">
-            {leadState === "closingSoon" && <StateBadge state={leadState} label={t.states[leadState]} />}
-            <span>
-              {t.question.closes} {formatShortDate(callsCloseAt(lead), locale)}
-            </span>
-            <span aria-hidden="true" className="hidden sm:inline">
-              ·
-            </span>
-            <span className="basis-full sm:basis-auto">{t.question[scoreBadge(lead)]}</span>
-          </span>
-        </p>
-        <h2 id="lead-q" className="m-0 font-headline text-headline font-semibold text-balance sm:text-display-sm">
-          <Link href={href(lead.slug)} className="after:absolute after:inset-0 after:rounded-card hover:underline focus-visible:underline">
-            {cardTitle(lead, locale)}
-          </Link>
-        </h2>
-        {hasCrowd(lead) ? (
-          <>
-            <div className="grid gap-3">
-              {/* Label on top, then the number and "chance" on one baseline, all flush left (as on the front page). */}
-              <p className="m-0 grid gap-1">
-                <span className="text-body-sm font-bold text-canada">{t.question.canadaSays}</span>
-                <span className="flex items-baseline gap-2">
-                  <span className="font-display text-stat font-extrabold leading-none tracking-tight text-side-a-text">{pct(leadYes)}</span>
-                  <span className="text-body text-ink-2">{t.question.chance}</span>
-                </span>
-              </p>
-              <CrowdBar yes={leadYes} yesLabel={`${t.question.yes} ${pct(leadYes)}`} noLabel={`${t.question.no} ${pct(100 - leadYes)}`} />
-            </div>
-            <ProvinceSplit
-              relative
-              values={lead.provinces}
-              title={t.province.title}
-              summary={provinceSummary(lead, t.province, pct)}
-              hidden={lead.hiddenProvinces}
-              hiddenNote={t.province.hiddenNote}
-              short={t.province.short}
-              names={t.province.names}
-              format={pct}
-            />
-          </>
-        ) : (
-          <NoCrowdBar label={t.question.firstCall} />
-        )}
-        {/* Answer the lead right here: each answer opens the question with that side already chosen (as on the front page). */}
-        {isOpen(leadState) && (
-          <div className="relative z-10">
-            <InlineCall q={inlineCallQuestion(lead, leadState, locale, t)} copy={copy} locale={locale} size="lg" />
-          </div>
-        )}
-        {hasCrowd(lead) && (
-        <p className="m-0 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4 text-body-sm text-ink-2">
-          <span className="inline-flex items-center gap-2 tabular">
-            <span className="size-2 rounded-full bg-canada" aria-hidden="true" />
-            {`${formatCallCount(lead, locale)} ${t.question.forecasters}`}
-          </span>
-          <DayMove n={crowdChange(lead, 1)} open={isOpen(leadState)} t={t.board} />
-          <span className="relative z-10 flex items-center gap-3">
-            <YourCallBadge slug={lead.slug} template={t.question.yourCall} format={locale} />
-            {!isOpen(leadState) && (
-              <span className="inline-flex items-center gap-1 font-semibold text-ink" aria-hidden="true">
-                {t.question.makeYourCall}
-                <Icon name="arrow" className="size-4" />
-              </span>
-            )}
-          </span>
-        </p>
-        )}
-      </article>
+      {/* Today's five, one at a time: the same flip-through as the front page (arrows, dots, swipe), in its look. */}
+      <FlipRow variant="lead" pictureAspect="aspect-[16/10] md:aspect-[21/9]" labels={{ label: t.today.title, previous: t.landing.front.previous, next: t.landing.front.next, itemOf: t.landing.front.itemOf }}>
+        {five.map((q, i) => {
+          const state = questionState(q, now);
+          return (
+            <article key={q.slug} aria-labelledby={`lead-q-${i}`} className="grid gap-5">
+              <FrontPhoto photo={photoFor(q)} locale={locale} category={q.category} aspect="aspect-[16/10] md:aspect-[21/9]" sizes="(min-width: 1024px) 1000px, 100vw" priority={i === 0} />
+              <div className="grid max-w-3xl min-w-0 content-start gap-4">
+                <CardMeta topic={t.board.categories[q.category]} pin={fill(t.landing.front.itemOf, { n: String(i + 1), total: String(five.length) })} closes={`${t.question.closes} ${formatShortDate(callsCloseAt(q), locale)}`} />
+                <h2 id={`lead-q-${i}`} className="m-0 font-headline text-headline font-semibold tracking-tight text-balance md:text-display-sm">
+                  <Link href={href(q.slug)} className="hover:underline underline-offset-4">{cardTitle(q, locale)}</Link>
+                </h2>
+                {q.headline && <p className="m-0 text-body-lg text-ink-2 text-pretty">{keepUnits(q.question[locale])}</p>}
+                {hasCrowd(q) ? (
+                  <p className="m-0 flex flex-wrap items-baseline gap-x-2">
+                    <span className="font-display text-stat font-extrabold leading-none tracking-tight text-side-a-text">{pct(crowdNow(q))}</span>
+                    <span className="text-body font-semibold text-ink-2">{t.question.chance} · {t.question.canadaSays}</span>
+                  </p>
+                ) : (
+                  <p className="m-0 text-body font-semibold text-ink">{t.landing.front.noCalls}</p>
+                )}
+                {isOpen(state) && <InlineCall q={inlineCallQuestion(q, state, locale, t)} copy={copy} locale={locale} size="lg" />}
+                <YourCallBadge slug={q.slug} template={t.question.yourCall} format={locale} />
+              </div>
+            </article>
+          );
+        })}
+      </FlipRow>
 
-      {/* The other four of today's five: a short list, one tappable row each (zack, 2026-12-23). */}
-      <OpenForCalls questions={rest} locale={locale} title={t.landing.trending.open} chance={t.question.chance} href={href} yourCall={t.question.yourCall} />
+      {/* Mockup switch: the other four as a short "Open for calls" list, or not (zack deciding, 2026-12-23). */}
+      {process.env.CONSENSA_MOCK_TODAY_LIST === "1" && (
+        <OpenForCalls questions={rest} locale={locale} title={t.landing.trending.open} chance={t.question.chance} href={href} yourCall={t.question.yourCall} />
+      )}
 
       {/* Medium cards you can answer right here: first what closes soonest, then one question from each topic. */}
       {[

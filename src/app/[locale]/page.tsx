@@ -17,6 +17,7 @@ import { InlineCall } from "@/components/inline-call";
 import { inlineCallCopy, inlineCallQuestion } from "@/components/inline-call-props";
 import { CardMeta } from "@/components/card-meta";
 import { FrontPhoto } from "@/components/front-photo";
+import { FlipRow } from "@/components/flip-row";
 import { NewsLine } from "@/components/news-line";
 import { ProvinceSplit } from "@/components/province-split";
 import { ScreenView } from "@/components/screen-view";
@@ -58,19 +59,19 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
 
   const all = await withLiveCrowd(await siteQuestions());
   const open = all.filter((q) => isOpen(questionState(q, now)));
-  const firstSlug = todaysFive(now, all, await recentCallCounts())[0]?.slug;
-  const lead = all.find((q) => q.slug === firstSlug) ?? open[0] ?? all[0]!;
-  const leadOpen = isOpen(questionState(lead, now));
-  const leadPhoto = photoFor(lead);
+  const five = todaysFive(now, all, await recentCallCounts());
+  const lead = five[0] ?? open[0] ?? all[0]!;
+  // The lead flips through today's five top questions (zack, 2026-12-23, like Kalshi's top story): arrows or swipe.
+  const leads = five.length > 0 ? five : [lead];
   const byCalls = (a: Question, b: Question) => b.forecasters - a.forecasters;
-  const others = open.filter((q) => q.slug !== lead.slug);
+  const others = open.filter((q) => !leads.includes(q));
   // Related: one question from each of three other topics, most called first, so the top of the page isn't one
   // topic's site; topped up from any topic when there are fewer than three. No question shows twice on the page.
   const related: Question[] = [];
   for (const q of [...others].sort(byCalls)) {
-    if (related.length < 3 && q.category !== lead.category && !related.some((r) => r.category === q.category)) related.push(q);
+    if (related.length < 8 && !related.some((r) => r.category === q.category)) related.push(q);
   }
-  for (const q of [...others].sort(byCalls)) if (related.length < 3 && !related.includes(q)) related.push(q);
+  for (const q of [...others].sort(byCalls)) if (related.length < 8 && !related.includes(q)) related.push(q);
   // More questions: three more topics again, away from the lead's and each other's, then topped up from any topic.
   const more: Question[] = [];
   const rest = others.filter((q) => !related.includes(q)).sort(byCalls);
@@ -137,50 +138,59 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
         <div className="grid min-w-0 content-start gap-10">
           {/* The lead: a wide picture, then the headline, the news behind it (or the exact question), the crowd (or an
               invitation), Yes / No, and one small line on how it's settled. */}
-          <article aria-labelledby="lead-q" className="grid gap-5">
-            <FrontPhoto photo={leadPhoto} locale={locale} category={lead.category} aspect="aspect-[16/10] md:aspect-[21/9]" sizes="(min-width: 1024px) 760px, 100vw" priority />
-            <div className="grid max-w-3xl min-w-0 content-start gap-4">
-              <CardMeta topic={t.board.categories[lead.category]} pin={lead.news || lead.why ? f.inTheNews : undefined} closes={closes(lead)} />
-              <h2 id="lead-q" className="m-0 font-headline text-headline font-semibold tracking-tight text-balance md:text-display-sm">
-                <Link href={href(`/q/${lead.slug}`)} className="hover:underline underline-offset-4">{cardTitle(lead, locale)}</Link>
-              </h2>
-              {/* The news line when there is one; otherwise, under a short headline, the exact question it stands for. */}
-              {news(lead, "line-clamp-3", "text-body-lg") ||
-                (lead.headline && <p className="m-0 text-body-lg text-ink-2 text-pretty">{keepUnits(lead.question[locale])}</p>)}
-              {hasCrowd(lead) ? (
-                <p className="m-0 flex flex-wrap items-baseline gap-x-2">
-                  <span className="font-display text-stat font-extrabold leading-none tracking-tight text-side-a-text">{pct(crowdNow(lead))}</span>
-                  <span className="text-body font-semibold text-ink-2">{t.question.chance} · {t.question.canadaSays}</span>
+          <FlipRow variant="lead" pictureAspect="aspect-[16/10] md:aspect-[21/9]" labels={{ label: f.topStories, previous: f.previous, next: f.next, itemOf: f.itemOf }}>
+            {leads.map((lead, i) => (
+            <article key={lead.slug} aria-labelledby={`lead-q-${i}`} className="grid gap-5">
+              <FrontPhoto photo={photoFor(lead)} locale={locale} category={lead.category} aspect="aspect-[16/10] md:aspect-[21/9]" sizes="(min-width: 1024px) 760px, 100vw" priority={i === 0} />
+              <div className="grid max-w-3xl min-w-0 content-start gap-4">
+                <CardMeta topic={t.board.categories[lead.category]} pin={lead.news || lead.why ? f.inTheNews : undefined} closes={closes(lead)} />
+                <h2 id={`lead-q-${i}`} className="m-0 font-headline text-headline font-semibold tracking-tight text-balance md:text-display-sm">
+                  <Link href={href(`/q/${lead.slug}`)} className="hover:underline underline-offset-4">{cardTitle(lead, locale)}</Link>
+                </h2>
+                {/* The news line when there is one; otherwise, under a short headline, the exact question it stands for. */}
+                {news(lead, "line-clamp-3", "text-body-lg") ||
+                  (lead.headline && <p className="m-0 text-body-lg text-ink-2 text-pretty">{keepUnits(lead.question[locale])}</p>)}
+                {hasCrowd(lead) ? (
+                  <p className="m-0 flex flex-wrap items-baseline gap-x-2">
+                    <span className="font-display text-stat font-extrabold leading-none tracking-tight text-side-a-text">{pct(crowdNow(lead))}</span>
+                    <span className="text-body font-semibold text-ink-2">{t.question.chance} · {t.question.canadaSays}</span>
+                  </p>
+                ) : (
+                  <p className="m-0 text-body font-semibold text-ink">{f.noCalls}</p>
+                )}
+                {isOpen(questionState(lead, now)) && <InlineCall q={call(lead)} copy={copy} locale={locale} size="lg" />}
+                <p className="m-0 text-caption text-ink-2">
+                  {fill(f.settled, {
+                    source: lead.resolution.source.name[locale],
+                    close: formatShortDate(callsCloseAt(lead), locale),
+                    due: formatShortDate(lead.resolution.resolvesAt, locale),
+                  })}{" "}
+                  · <Link href={href(`/q/${lead.slug}`)} className="font-semibold text-link underline underline-offset-2">{f.exact}</Link>
                 </p>
-              ) : (
-                <p className="m-0 text-body font-semibold text-ink">{f.noCalls}</p>
-              )}
-              {leadOpen && <InlineCall q={call(lead)} copy={copy} locale={locale} size="lg" />}
-              <p className="m-0 text-caption text-ink-2">
-                {fill(f.settled, {
-                  source: lead.resolution.source.name[locale],
-                  close: formatShortDate(callsCloseAt(lead), locale),
-                  due: formatShortDate(lead.resolution.resolvesAt, locale),
-                })}{" "}
-                · <Link href={href(`/q/${lead.slug}`)} className="font-semibold text-link underline underline-offset-2">{f.exact}</Link>
-              </p>
-            </div>
-          </article>
+              </div>
+            </article>
+            ))}
+          </FlipRow>
 
           {/* Three related questions under a rule, headline style. */}
           {related.length > 0 && (
-            <ul aria-label={f.related} className="m-0 grid list-none grid-cols-1 gap-6 border-t border-line p-0 pt-6 sm:grid-cols-3">
+            <FlipRow
+              variant="row"
+              className="border-t border-line pt-4"
+              heading={<h2 className="m-0 text-caption font-semibold tracking-widest text-ink-2 uppercase">{f.related}</h2>}
+              labels={{ label: f.related, previous: f.previous, next: f.next, itemOf: f.itemOf }}
+            >
               {related.map((q) => (
-                <li key={q.slug} className="grid min-w-0 content-start gap-2">
+                <div key={q.slug} className="grid min-w-0 content-start gap-2">
                   <CardMeta topic={t.board.categories[q.category]} closes={closes(q)} />
                   <h3 className="m-0 font-headline text-title-sm font-semibold text-balance">
                     <Link href={href(`/q/${q.slug}`)} className="hover:underline underline-offset-4">{cardTitle(q, locale)}</Link>
                   </h3>
                   {news(q, "line-clamp-2")}
                   {hasCrowd(q) && <p className="m-0 text-body-sm font-bold text-side-a-text">{status(q)}</p>}
-                </li>
+                </div>
               ))}
-            </ul>
+            </FlipRow>
           )}
 
           {/* More questions, with pictures: answer right from the card. */}

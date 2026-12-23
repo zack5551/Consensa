@@ -45,7 +45,7 @@ export const editorial: Readonly<Record<string, EditorialNote>> = {
   },
   "cuba-travel-advisory-change-jan-2027": {
     question: { en: "Will Canada change the overall risk level of its Cuba travel advisory between Dec. 23, 2026 and Jan. 31, 2027?", fr: "Le Canada modifiera-t-il le niveau de risque global de son avis aux voyageurs pour Cuba entre le 23 décembre 2026 et le 31 janvier 2027?" },
-    headline: { en: "Canada’s Cuba travel risk level: changed by Jan. 31, 2027?", fr: "Avis aux voyageurs pour Cuba : risque modifié d’ici le 31 janvier 2027?" },
+    headline: { en: "Will Canada change its Cuba risk level by Jan. 31, 2027?", fr: "Le Canada modifiera-t-il le risque pour Cuba d’ici le 31 janvier 2027?" },
     category: "travel",
   },
   "vancouver-airport-snow-5cm-dec-24-31-2026": {
