@@ -1,7 +1,7 @@
 import type { InlineCallCopy, InlineCallQuestion } from "./inline-call";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/en";
-import { crowdNow, eventStart, hasCrowd, type Question, type QuestionState } from "@/lib/question";
+import { crowdNow, eventStart, hasCrowd, isSports, type Question, type QuestionState } from "@/lib/question";
 
 /** The words every card's call shares, from the dictionary. */
 export function inlineCallCopy(t: Dictionary): InlineCallCopy {
@@ -24,7 +24,7 @@ export function inlineCallQuestion(q: Question, state: QuestionState, locale: Lo
     calls: q.forecasters,
     fewCalls: q.fewCalls,
     state,
-    startsAt: q.category === "sports" ? eventStart(q) : undefined,
+    startsAt: isSports(q.category) ? eventStart(q) : undefined,
     scored: q.scored,
     regions: { values: q.provinces, hidden: q.hiddenProvinces, names: t.province.names, live: q.hiddenProvinces !== undefined },
   };

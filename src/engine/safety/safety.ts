@@ -11,6 +11,7 @@
  */
 import lexicon from "@/engine/safety/lexicon.json";
 import type { Draft, Flag, Severity, Story } from "@/engine/types";
+import { isSports } from "@/lib/question";
 
 /** `all` rules run on every draft; `sports` rules only on sports drafts; `explanation` rules only on sports explanations. */
 type Scope = "all" | "sports" | "explanation";
@@ -142,12 +143,12 @@ function worldJuniorsFlags(draft: Draft): Flag[] {
 }
 
 export function screenDraft(draft: Draft): Flag[] {
-  const scopes: Scope[] = draft.category === "sports" ? ["all", "sports"] : ["all"];
+  const scopes: Scope[] = isSports(draft.category) ? ["all", "sports"] : ["all"];
   const worldJuniors = draftText(draft).some(isWorldJuniors);
   const flags = draftText(draft).flatMap((t) => scan(worldJuniors ? withoutWorldJuniors(t) : t, undefined, scopes));
   if (worldJuniors) flags.push(...worldJuniorsFlags(draft));
 
-  if (draft.category === "sports") {
+  if (isSports(draft.category)) {
     flags.push({ code: "sports", severity: "review", detail: "Sports forecast: an editor checks it reads as fan opinion, not sportsbook information." });
   }
   return dedupeFlags(flags);

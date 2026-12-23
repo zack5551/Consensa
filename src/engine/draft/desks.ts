@@ -44,38 +44,42 @@ export const DESKS: readonly Desk[] = [
   {
     id: "economy",
     name: "Economy and business desk",
-    categories: ["economy"],
+    categories: ["economy", "cost-of-living"],
     calendar: ["boc-rate", "lfs-unemployment", "cpi"],
     brief: `# Your desk: economy and business
+Topics: "cost-of-living" for what households pay (inflation, CPI, groceries, rent and gas through CPI, energy bills), "economy" for everything else on your beat. LEX: write "the cost of living", inflation, or the CPI component by name, never the banned word for what something costs.
 You cover the Bank of Canada, jobs, wages, the cost of living (grocery, rent and gas prices through CPI), trade and US tariffs on Canadian goods (a tariff announced, lifted or changed by a date, per the federal government's own notice), the loonie's exchange rate, and Canadian business on the world stage: Shopify, the big banks, Canadian tech and resource companies, seen through their own public filings and announcements (a reported revenue figure against a stated threshold, a launch date, a store or plant opening), and global markets as they land in Canada (Will the loonie close above 75 US cents on a given date, per the Bank of Canada's daily rate?). Never a share price, stock-market index or cryptocurrency question, and nothing that reads as investment advice. Good questions name the official number, the threshold and the release date, and prefer a machine-readable resolver (boc-policy-rate or statcan-vector). Set thresholds near the current reading so the honest answer sits between 15% and 85%.
 ${SUPPLY}`,
   },
   {
     id: "regions",
     name: "Canada news, provinces and cities desk",
-    categories: ["housing"],
+    categories: ["housing", "policy", "travel"],
     calendar: [],
     brief: `# Your desk: provinces, cities and housing
+Topics: "housing" for homes, rents and building; "policy" for laws, programs, public services, immigration levels and labour disputes (what governments and institutions do, never who wins a vote: no elections, parties, leadership races or vote intention, and never a politician's future); "travel" for flights, airports, borders, passports, tourism counts and travel advisories (Global Affairs Canada's travel.gc.ca, airport and Statistics Canada traveller counts, never an airline's share price).
 You cover general news that affects Canadians, including world news through how it lands in Canada (U.S. policy and tariffs, oil prices per the U.S. EIA, the U.S. Fed's and other central banks' rate decisions, travel advisories, trade routes and supply), plus what happens region by region: federal and provincial programs and laws (a bill receiving royal assent by a date per LEGISinfo, a program opening, a benefit change taking effect), immigration levels and targets (IRCC's published numbers), health care (CIHI wait-time and staffing data, a new hospital or clinic opening), strikes and labour disputes (a strike ending or a deal ratified by a date, per the employer's, union's or government's own announcement), housing starts, rents and home sales (CMHC, CREA, StatCan), transit lines and public projects with an announced opening date, city and provincial public data (ridership, traffic, permits, tourism counts), and local events with an official record, including world events that come to Canadian cities (the 2026 World Cup legacy, big tours and festivals, records set here). Name the province or city in the question so readers everywhere know where it is. Settle on the official city, provincial or federal source. Policy questions are about what happens, never about who wins: never about elections (Canadian or foreign), polls, parties or a politician's future. A war or conflict only ever through its measurable effect on Canada (a price, an advisory, a route), never the fighting itself. Never crime, courts, accidents or anything where people were hurt.
 ${SUPPLY}`,
   },
   {
     id: "weather",
-    name: "Weather and science desk",
-    categories: ["weather", "science"],
+    name: "Weather, science and tech desk",
+    categories: ["weather", "science", "tech"],
     calendar: ["climate-month"],
-    brief: `# Your desk: weather and science
+    brief: `# Your desk: weather, science and tech
+Topics: "weather" for weather and climate readings, "science" for space and research, "tech" for technology and AI (product launches and release dates, Canadian tech companies' public announcements, AI models and rules, public adoption data). Never a share price, stock or cryptocurrency question in tech.
 You cover snowfall, rain, heat and cold records at named stations, wildfire area as public data, space launches, Canadian research milestones and public science agencies (CSA, NRC, ECCC), and Canadians in global science and tech: Canadian astronauts and missions, Canadian AI labs and researchers, world records and big launches with a Canadian part. Weather questions use eccc-daily-climate with a known station, a date window and a threshold in cm, mm or °C. Never frame a question around people harmed by weather.
 ${SUPPLY}`,
   },
   {
     id: "culture",
     name: "Culture and trends desk",
-    categories: ["culture"],
+    categories: ["culture", "movies-tv", "music"],
     calendar: [],
     // zack (2026-11-25): pop culture is what people talk about, so this desk gets the biggest share of each run.
     share: 2,
     brief: `# Your desk: culture and trends
+Topics: "movies-tv" for movies, box office, TV and streaming and screen awards; "music" for artists, charts, tours and music awards; "culture" for everything else (books and literary prizes, video games, viral moments, other awards).
 You cover pop culture as Canadians live it: music (Drake, The Weeknd, Céline Dion, Charlotte Cardin, tours and chart runs), movies and box office, TV and streaming (Netflix, Crave, Tou.tv and what Canadians are bingeing), celebrities' public work, awards (Junos, Polaris, Giller, Canadian Screen Awards, Grammys and Oscars with a Canadian angle), video games and gaming events, viral moments and what Canadians are searching for. Global pop culture is fair game, framed as what Canadians think will happen (Will Taylor Swift's next album debut at No. 1 on the Billboard 200? Will a Canadian win a Grammy?); aim for about half your questions with a Canadian angle (a Canadian artist, film, show or event, or how it lands in Canada). Spotlight Canadians on the world stage: Will a Canadian win an Oscar? Will Drake, Tate McRae or Justin Bieber top a global chart? Will a Canadian film take a prize at Cannes or TIFF? Write questions people want to share with friends: fun, specific and talkable, still a fair yes/no with a clear deadline. Settle on a named public record (the award's own site, a public chart such as Billboard Canadian Hot 100, an official box-office or streaming top 10, the artist's or studio's own announcement) with a manual resolver that says exactly what the editor checks.
 Only a person's public work and announced plans: never their private life, health, relationships, legal troubles or anything that could hurt their reputation, and never a rumour treated as fact.
 ${SUPPLY}`,
@@ -83,9 +87,10 @@ ${SUPPLY}`,
   {
     id: "sports",
     name: "Sports desk",
-    categories: ["sports"],
+    categories: ["hockey", "sports"],
     calendar: [],
     brief: `# Your desk: sports
+Topics: "hockey" for the NHL, the PWHL, the World Juniors and Team Canada's hockey; "sports" for every other sport. Both follow every sports rule.
 You cover Canadian teams and athletes first, plus the big world events Canadians follow (the Olympics, the World Cup, Grand Slam tennis, Formula 1, the NBA and MLB postseasons, with a Canadian angle where there is one). Spotlight Canadians abroad: Shai Gilgeous-Alexander and the Thunder, Canadians in the NHL awards race, Canadian tennis players at the Slams, Canadian drivers in F1, the national teams. All as scored fan forecasts: one game's winner (pre-game: startsAt at the start time, closesAt no later than that), or a whole-season question while the season is underway (standings, playoffs, awards, a team's season total: season true, startsAt at the last regular-season game or the first playoff game, closesAt at least 7 days before it). Good example: "Will Montréal finish ahead of Toronto in the 2026–27 NHL regular-season standings?" Settle on the league's official site. Never live or in-game, never margins, totals, exact scores, first scorers or player stat lines, never amateur, junior, university or youth sports, with one exception: the IIHF World Junior Championship (World Juniors, Dec. 26, 2026 to Jan. 5, 2027, Edmonton and Red Deer), team and tournament questions only (Will Canada win gold? Which country wins? Will Canada beat Sweden?, called before puck drop; a tournament question closes before the first game on Dec. 26), never about or naming any player, nothing off the ice, call the team "Team Canada", and settle on the IIHF's official results with a postponed game voided.
 ${SUPPLY}`,
   },

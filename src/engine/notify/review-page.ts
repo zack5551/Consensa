@@ -64,6 +64,7 @@ function card(item: QueueItem, token: string, threshold: number): string {
 <p class="meta">${esc(deskName(item.desk))} · ${esc(d.category)} · closes ${esc(d.closesAt.slice(0, 10))}${item.check ? ` · highest risk ${item.check.overall}/10` : ""}</p>
 <h2>${esc(d.question.en)}</h2>
 <p class="fr" lang="fr">${esc(d.question.fr)}</p>
+${d.news ? `<p class="news"><b>News line</b> (shown under the question once you approve) ${esc(d.news.summary.en)} <span lang="fr">${esc(d.news.summary.fr)}</span> · <a href="${esc(d.news.url)}" rel="noreferrer">${esc(d.news.outlet)}, ${esc(d.news.publishedAt.slice(0, 10))}</a></p>` : ""}
 <details><summary>How it settles</summary><p>${esc(d.resolution.rule.en)}</p><p lang="fr">${esc(d.resolution.rule.fr)}</p><p>Source: ${esc(d.resolution.source.name.en)} (${esc(d.resolution.source.url)})</p></details>
 ${scores}${flags}
 <p class="note">${esc(item.why ?? d.editorNote)}</p>

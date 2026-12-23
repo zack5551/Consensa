@@ -14,6 +14,7 @@ import { z } from "zod";
 import { categories } from "@/lib/question";
 import { OUT_OF_CREDIT, type DraftContext, type DraftOutcome, type Drafter } from "@/engine/draft/drafter";
 import { SYSTEM_PROMPT, userMessage } from "@/engine/draft/prompt";
+import { newsFrom } from "@/engine/news";
 import { comparators, draftSchema, resolverSchema, type Resolver, type Story } from "@/engine/types";
 
 export const DRAFT_MODEL = "claude-opus-5-6";
@@ -58,6 +59,13 @@ export const llmOutputSchema = z.object({
         check: z.string().nullable(),
       }),
       editorNote: z.string(),
+      news: z
+        .object({
+          en: z.string().describe("One line in your own words on what the outlet reported, under 180 characters."),
+          fr: z.string().describe("The same line in Quebec French, under 180 characters."),
+          signal: z.number().int().describe("The number (#) of the story item this line summarises."),
+        })
+        .nullable(),
     })
     .nullable(),
 });
@@ -71,12 +79,16 @@ function toResolver(r: LlmResolver): Resolver {
   return resolverSchema.parse({ kind, ...fields });
 }
 
-/** Model output → strict draft, or the reason it doesn't qualify. */
-export function toDraft(out: LlmOutput): { ok: true; draft: z.infer<typeof draftSchema> } | { ok: false; reason: string } {
+/**
+ * Model output → strict draft, or the reason it doesn't qualify. With the story, the writer's news pick becomes the
+ * news line (outlet, link and date from the feed item); a pick that can't be shown is dropped, never the question.
+ */
+export function toDraft(out: LlmOutput, story?: Pick<Story, "signals">): { ok: true; draft: z.infer<typeof draftSchema> } | { ok: false; reason: string } {
   if (out.decision === "skip" || !out.draft) return { ok: false, reason: out.reason || "declined" };
   try {
-    const { startsAt, season, ...rest } = out.draft;
-    const draft = draftSchema.parse({ ...rest, ...(startsAt ? { startsAt } : {}), ...(season ? { season: true } : {}), resolver: toResolver(out.draft.resolver) });
+    const { startsAt, season, news: pick, ...rest } = out.draft;
+    const news = story ? newsFrom(story, pick, rest.category) : null;
+    const draft = draftSchema.parse({ ...rest, ...(startsAt ? { startsAt } : {}), ...(season ? { season: true } : {}), ...(news ? { news } : {}), resolver: toResolver(out.draft.resolver) });
     return { ok: true, draft };
   } catch (err) {
     const detail = err instanceof z.ZodError ? err.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ") : String(err);
@@ -145,7 +157,7 @@ export class ClaudeDrafter implements Drafter {
     if (response.stop_reason === "max_tokens") return { status: "error", reason: "output cut off at max_tokens", drafter, usage };
     if (!response.parsed_output) return { status: "error", reason: "no structured output", drafter, usage };
 
-    const result = toDraft(response.parsed_output);
+    const result = toDraft(response.parsed_output, story);
     return result.ok ? { status: "draft", draft: result.draft, drafter, usage } : { status: "skip", reason: result.reason, drafter, usage };
   }
 }

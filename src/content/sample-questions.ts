@@ -130,7 +130,7 @@ const raw = [
   },
   {
     slug: "junos-french-album-2027",
-    category: "culture",
+    category: "music",
     question: {
       en: "Will a French-language album win Album of the Year at the 2027 Junos?",
       fr: "Un album francophone remportera-t-il l’album de l’année aux Juno 2027?",
@@ -153,7 +153,7 @@ const raw = [
   },
   {
     slug: "leafs-playoffs-2027",
-    category: "sports",
+    category: "hockey",
     question: {
       en: "Will the Maple Leafs make the 2027 NHL playoffs?",
       fr: "Les Maple Leafs participeront-ils aux séries éliminatoires de la LNH en 2027?",
@@ -275,7 +275,7 @@ const raw = [
   },
   {
     slug: "box-office-oct-2026",
-    category: "culture",
+    category: "movies-tv",
     question: {
       en: "Will a Canadian film place in the national box-office top five on Thanksgiving weekend?",
       fr: "Un film canadien se classera-t-il parmi les cinq premiers au box-office national à l’Action de grâce?",

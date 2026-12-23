@@ -43,7 +43,9 @@ export default async function BrowsePage({ params }: { params: Promise<{ locale:
     const lead = [...open].sort((a, b) => b.forecasters - a.forecasters)[0];
     const calls = inTopic.reduce((n, q) => n + q.forecasters, 0);
     return { c, open: open.length, lead, calls };
-  });
+  })
+    // Topics with open questions first, so the page leads with what you can call today; empty ones keep their place after.
+    .sort((a, b) => Number(b.open > 0) - Number(a.open > 0));
 
   return (
     <div className="grid gap-12">
