@@ -59,10 +59,18 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
   const leadPhoto = photoFor(lead);
   const byCalls = (a: Question, b: Question) => b.forecasters - a.forecasters;
   const others = open.filter((q) => q.slug !== lead.slug);
-  // Related: the lead's own topic first, like the stories under a newspaper's lead, then the most called.
-  const related = [...others.filter((q) => q.category === lead.category).sort(byCalls), ...others.filter((q) => q.category !== lead.category).sort(byCalls)].slice(0, 3);
+  // Related: one question from each of three other topics, most called first, so the top of the page isn't one
+  // topic's site; topped up from any topic when there are fewer than three. No question shows twice on the page.
+  const related: Question[] = [];
+  for (const q of [...others].sort(byCalls)) {
+    if (related.length < 3 && q.category !== lead.category && !related.some((r) => r.category === q.category)) related.push(q);
+  }
+  for (const q of [...others].sort(byCalls)) if (related.length < 3 && !related.includes(q)) related.push(q);
   const more = others.filter((q) => !related.includes(q)).sort(byCalls).slice(0, 3);
-  const closing = [...others].sort((a, b) => Date.parse(callsCloseAt(a)) - Date.parse(callsCloseAt(b))).slice(0, 4);
+  const closing = others
+    .filter((q) => !related.includes(q) && !more.includes(q))
+    .sort((a, b) => Date.parse(callsCloseAt(a)) - Date.parse(callsCloseAt(b)))
+    .slice(0, 4);
   // A topic shows in the nav only once it has open questions, so nobody lands on an empty page (coordinator, 2026-12-23).
   const topics = categories.filter((c) => open.some((q) => q.category === c));
 

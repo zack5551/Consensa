@@ -359,7 +359,6 @@ const fr = {
     sportsFooter: "CANsensus n’est affilié à aucune ligue, équipe ou joueur, et n’est approuvé par aucun d’eux.",
     footer: "Gratuit · Sans argent · Sans prix à gagner · 18 ans et plus",
     sample: "Questions et chiffres fictifs pendant la construction.",
-    design: "Système de design",
     crowdForecast: "Prévision collective des personnes qui participent à CANsensus. Pas un sondage scientifique. À titre informatif et de divertissement seulement.",
     forecastCompact: "Prévision collective CANsensus · Pas un sondage scientifique · {n} prévisions",
     forecastShort: "Prévision collective CANsensus · Pas un sondage scientifique",

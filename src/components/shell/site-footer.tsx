@@ -10,6 +10,7 @@ type Props = { locale: Locale; t: Pick<Dictionary, "legal" | "shell" | "nav"> };
 /**
  * Every screen ends with the no-value promise (CLAUDE.md rule 3, LEX §1): "Free · No money · No prizes · 18+"
  * and LEX's exact no-value label. Then the plain-language legal pages, and the data-in-Canada promise.
+ * The design system page (/design) is internal, so it has no footer link (coordinator, 2026-12-23).
  */
 export function SiteFooter({ locale, t }: Props) {
   const links = [
@@ -17,7 +18,6 @@ export function SiteFooter({ locale, t }: Props) {
     [t.shell.footer.privacy, "/privacy"],
     [t.shell.footer.terms, "/terms"],
     [t.shell.footer.disclaimer, "/disclaimer"],
-    [t.legal.design, "/design"],
   ] as const;
   return (
     <footer className="border-t border-line bg-surface">

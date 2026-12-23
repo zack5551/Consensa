@@ -357,7 +357,6 @@ const en = {
     sportsFooter: "Not affiliated with or endorsed by any league, team or player.",
     footer: "Free · No money · No prizes · 18+",
     sample: "Sample questions and numbers while we build.",
-    design: "Design system",
     crowdForecast: "Crowd forecast from people on CANsensus. Not a scientific poll. For information and entertainment only.",
     forecastCompact: "CANsensus crowd forecast · Not a scientific poll · {n} calls",
     forecastShort: "CANsensus crowd forecast · Not a scientific poll",
