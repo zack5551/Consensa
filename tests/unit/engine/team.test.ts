@@ -21,7 +21,7 @@ import { applyReviewAction, renderReviewPage, waiting } from "@/engine/notify/re
 import { releases, upcoming } from "@/engine/sources/calendar";
 import type { FeedResult } from "@/engine/sources/feed";
 import { MemoryStore } from "@/engine/store";
-import type { QueueItem, Signal, Story } from "@/engine/types";
+import type { Draft, QueueItem, Signal, Story } from "@/engine/types";
 import { goodDraft, NOW, signal, story } from "./helpers";
 
 /** A distinct, valid draft per story, so dedup never merges them. */
@@ -55,8 +55,8 @@ function feed(signals: Signal[]): FeedResult[] {
 const word = (n: number, k: number) => [n, k, n + k + 7].map((x) => String.fromCharCode(97 + (x % 26)) + String.fromCharCode(98 + ((x * 7) % 24))).join("");
 
 /** Ten distinct stories per category, each hot enough to draft. */
-function newsFor(hints: Array<"economy" | "weather" | "culture" | "sports">): Signal[] {
-  const keyword = { economy: "inflation", weather: "snowfall", culture: "Giller", sports: "NHL" };
+function newsFor(hints: Array<"economy" | "weather" | "culture" | "sports" | "housing">): Signal[] {
+  const keyword = { economy: "inflation", weather: "snowfall", culture: "Giller", sports: "NHL", housing: "mortgage" };
   return hints.flatMap((h, j) =>
     Array.from({ length: 10 }, (_, i) =>
       signal({
@@ -219,7 +219,7 @@ describe("steady supply", () => {
 });
 
 describe("variety (zack, 2026-11-25: every category filled, a variety of everything)", () => {
-  const live = (category: "economy" | "cost-of-living" | "weather", i: number): QueueItem => ({ id: `live-${category}-${i}`, storyId: `s-${category}-${i}`, draft: goodDraft({ slug: `live-${category}-${i}-2026`, category }), flags: [], provenance: [], priority: 50, status: "published", history: [], drafter: "w", createdAt: NOW.toISOString() });
+  const live = (category: Draft["category"], i: number): QueueItem => ({ id: `live-${category}-${i}`, storyId: `s-${category}-${i}`, draft: goodDraft({ slug: `live-${category}-${i}-2026`, category }), flags: [], provenance: [], priority: 50, status: "published", history: [], drafter: "w", createdAt: NOW.toISOString() });
 
   it("gives a thin category's desk more of the run, and a two-category desk aims each try at its thinner category", async () => {
     const store = new MemoryStore();
@@ -242,6 +242,27 @@ describe("variety (zack, 2026-11-25: every category filled, a variety of everyth
     // The sports desk alternates between hockey and the other sports; the ask reaches the writer's message.
     expect(new Set(asks.filter((a) => a.desk === "sports").map((a) => a.category))).toEqual(new Set(["hockey", "sports"]));
     expect(userMessage(story([signal({ title: "New telescope data" })]), NOW, [], [], false, [], false, undefined, "science")).toContain("more science questions");
+  });
+
+  it("asks for a brand-new topic first: cost of living, tech & AI and Canada & the world, none of them on the site yet (2026-12-23)", async () => {
+    const store = new MemoryStore();
+    // Every older topic on these three desks already has questions; the three new ones have none.
+    for (let i = 0; i < 4; i++) for (const c of ["economy", "weather", "science", "housing", "policy", "travel"] as const) await store.putItem(live(c, i));
+    const asks: { desk: string; category?: string }[] = [];
+    const watching: Drafter = { id: "w", draft: async (s, ctx) => (asks.push({ desk: deskFor(s).id, ...(ctx.category ? { category: ctx.category } : {}) }), { status: "skip", reason: "test", drafter: "w" }) };
+    await runCycle({ ...base(store, watching, feed(newsFor(["economy", "weather", "housing", "culture"]))), config: { maxDrafts: 24 } });
+    const first = (desk: string) => asks.find((a) => a.desk === desk)?.category;
+    expect(first("economy")).toBe("cost-of-living");
+    expect(first("weather")).toBe("tech");
+    expect(first("regions")).toBe("canada-world");
+    // Each new topic keeps the most asks on its desk this run.
+    for (const [desk, topic] of [["economy", "cost-of-living"], ["weather", "tech"], ["regions", "canada-world"]] as const) {
+      const onDesk = asks.filter((a) => a.desk === desk);
+      const most = Math.max(...[...DESKS.find((d) => d.id === desk)!.categories].map((c) => onDesk.filter((a) => a.category === c).length));
+      expect(onDesk.filter((a) => a.category === topic).length).toBe(most);
+    }
+    // Same 24 tries as any run.
+    expect(asks.length).toBeLessThanOrEqual(24);
   });
 });
 

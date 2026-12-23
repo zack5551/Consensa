@@ -12,7 +12,7 @@ export const provinces = ["BC", "AB", "PR", "ON", "QC", "AT"] as const;
  * have their own topics (awards, books, games, what goes viral). Every topic needs an EN and FR name and description
  * in the dictionary (checked by a test) and a writing desk in `src/engine/draft/desks.ts` (checked too).
  */
-export const categories = ["economy", "cost-of-living", "housing", "policy", "hockey", "sports", "movies-tv", "music", "culture", "tech", "science", "weather", "travel"] as const;
+export const categories = ["economy", "cost-of-living", "housing", "policy", "canada-world", "hockey", "sports", "movies-tv", "music", "culture", "tech", "science", "weather", "travel"] as const;
 export type Category = (typeof categories)[number];
 
 /**
@@ -24,9 +24,14 @@ export function isSports(category: Category): boolean {
   return (sportsCategories as readonly Category[]).includes(category);
 }
 
-/** Topics about what governments do. Their questions are political: never sponsored, never in sponsor numbers. */
+/**
+ * Topics about what governments do. Their questions are political: never sponsored, never in sponsor numbers.
+ * Canada & the world counts too (LEX, 2026-12-23): its questions are about governments' decisions (trade, tariffs,
+ * treaties, border rules), so no sponsor sits next to them.
+ */
+export const policyCategories = ["policy", "canada-world"] as const satisfies readonly Category[];
 export function isPolicy(category: Category): boolean {
-  return category === "policy";
+  return (policyCategories as readonly Category[]).includes(category);
 }
 export type Province = (typeof provinces)[number];
 

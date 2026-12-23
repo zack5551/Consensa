@@ -40,10 +40,13 @@ for (const [locale, more, after] of [
     await expect(list).toHaveCount(20);
     const button = page.getByRole("button", { name: more });
     await button.click();
+    await expect(list.nth(20)).toBeVisible();
+    await expect(list.nth(20).locator("a[href*='/q/']")).toBeFocused();
+    // Each tap shows one more page, until every question is listed.
+    for (let i = 0; i < 10 && (await button.count()) > 0; i++) await button.click();
     await expect(button).toHaveCount(0);
     expect(await list.count()).toBeGreaterThan(20);
     await expect(page.getByText(after)).toBeVisible();
-    await expect(list.nth(20).locator("a[href*='/q/']")).toBeFocused();
     // A new filter starts again at one page.
     await page.getByRole("button", { name: locale === "en" ? "All" : "Toutes", exact: true }).click();
     await expect(list).toHaveCount(20);

@@ -178,6 +178,11 @@ export const resolutionDomains: readonly string[] = [
   // World news through its effect on Canada: oil prices (U.S. EIA), the U.S. Fed and the ECB's rate decisions.
   "eia.gov",
   "federalreserve.gov",
+  // Canada & the world (LEX, 2026-12-23): another government's own record of a trade or tariff decision. Canada's side
+  // (the Prime Minister's Office, Global Affairs, CBSA, IRCC) is already covered by gc.ca and canada.ca.
+  "federalregister.gov",
+  "ustr.gov",
+  "whitehouse.gov",
   "ecb.europa.eu",
   "cihi.ca",
   "grammy.com",
