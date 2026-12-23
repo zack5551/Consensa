@@ -5,9 +5,10 @@ for (const locale of ["en", "fr"] as const) {
   test(`today's five in ${locale}: five cards, no accessibility violations, no sideways scroll`, async ({ page }) => {
     await page.goto(`/${locale}/today`);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(locale === "en" ? "Today’s five" : "Les cinq du jour");
-    // The lead, then the other four as rows under "Open for calls"; medium cards follow (zack, 2026-12-23).
-    await expect(page.locator("article").first()).toBeVisible();
-    await expect(page.getByRole("region", { name: locale === "en" ? "Open for calls" : "Ouvertes aux prévisions" }).getByRole("listitem")).toHaveCount(4);
+    // The five flip by one at a time (arrows, dots, swipe); medium cards follow (zack, 2026-12-23).
+    const five = page.locator("section[aria-roledescription=carousel]").first();
+    await expect(five.locator("[aria-roledescription=slide]")).toHaveCount(5);
+    await expect(five.locator("article").first()).toBeVisible();
     const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
     expect(results.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
@@ -17,13 +18,13 @@ for (const locale of ["en", "fr"] as const) {
 
 test("the lead card shows the province split", async ({ page }) => {
   await page.goto("/en/today");
-  await expect(page.getByText("CANsensus says yes, by province")).toBeVisible();
+  await expect(page.getByText("CANsensus says yes, by province").first()).toBeVisible();
 });
 
 test("making a call counts toward today's progress and shows on the card", async ({ page }) => {
   await page.goto("/en/today");
   await expect(page.getByText("0 of 5 called today")).toBeVisible();
-  await page.getByRole("link", { name: /Bank of Canada/ }).click();
+  await page.getByRole("group", { name: "1 of 5" }).getByRole("heading").getByRole("link").click();
   await page.getByRole("button", { name: "Yes", exact: true }).first().click();
   await page.getByRole("button", { name: "Save my call" }).first().click();
   await page.goto("/en/today");
@@ -58,4 +59,16 @@ test("Yes on a card opens the slider and Save right there, without leaving the p
   await expect(page).toHaveURL(/\/en\/today$/);
   const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
   expect(results.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
+});
+
+test("the arrows flip through today's five, and only the story in view can be reached", async ({ page }) => {
+  await page.goto("/en/today");
+  const five = page.locator("section[aria-roledescription=carousel]").first();
+  await expect(five.getByRole("button", { name: "Previous", includeHidden: true })).toBeDisabled();
+  await expect(page.getByRole("group", { name: "2 of 5" })).toHaveAttribute("inert", "");
+  // The dots work on every screen; the side arrows show from tablet width up (a phone swipes).
+  await five.getByRole("button", { name: "2 of 5" }).click();
+  await expect(page.getByRole("group", { name: "2 of 5" })).not.toHaveAttribute("inert", "");
+  await expect(page.getByRole("group", { name: "1 of 5" })).toHaveAttribute("inert", "");
+  await expect(five.getByRole("button", { name: "2 of 5" })).toHaveAttribute("aria-current", "true");
 });
