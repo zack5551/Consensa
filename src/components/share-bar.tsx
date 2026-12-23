@@ -153,7 +153,8 @@ export function ShareBar({ t, text, url, links, title = t.title, card = false }:
           {t.copy}
         </button>
       </div>
-      <p role="status" className="m-0 min-h-5 text-body-sm text-side-a-text">
+      {/* Takes no room until there is something to say; still read out when it changes. */}
+      <p role="status" className={status ? "m-0 text-body-sm text-side-a-text" : "sr-only"}>
         {status ? t[status] : ""}
       </p>
     </section>
