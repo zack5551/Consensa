@@ -78,7 +78,7 @@ const en = {
       topicsLabel: "Topics",
       top: "Top questions",
       inTheNews: "In the news",
-      related: "Related questions",
+      related: "Also today",
       topStories: "Top questions today",
       previous: "Previous",
       next: "Next",
