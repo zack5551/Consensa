@@ -55,6 +55,13 @@ type Props = {
   calledItShare?: CalledItShare;
   /** LEX's guest line (2026-12-19) under the save button, for people who aren't signed in. */
   legal?: Pick<Dictionary["legal"], "guestNote" | "termsLink" | "disclaimerLink">;
+  /**
+   * On a card (front page, Today): no box of its own, no visible title or hint, and it opens with the tapped side
+   * already chosen and the slider focused. Everything else (saving, scoring, the notes and messages) is the same.
+   */
+  inline?: boolean;
+  /** The side tapped on the card. */
+  initialSide?: Side;
 };
 
 /** The called-it page address (question and side only), the post line already filled, and the plain share links. */
@@ -108,13 +115,14 @@ function signedInOnce(): Promise<boolean | null> {
  * Once a question closes, the panel shows your call and, after the result, "Called it!" or "Not this time."
  * A cancelled question shows neither and no score: nobody is scored on a game that was not played.
  */
-export function CallPanel({ slug, crowd, locale, t, canadaSays, sides, calls, fewCalls, closes = "", crowdShown = true, state = "open", startsAt, scored = true, outcome, closedOn = "", regions, calledItShare, legal }: Props) {
-  const [side, setSide] = useState<Side | null>(null);
+export function CallPanel({ slug, crowd, locale, t, canadaSays, sides, calls, fewCalls, closes = "", crowdShown = true, state = "open", startsAt, scored = true, outcome, closedOn = "", regions, calledItShare, legal, inline = false, initialSide }: Props) {
+  const [side, setSide] = useState<Side | null>(initialSide ?? null);
   // A Yes or No tapped on the front page arrives as ?call=yes|no: start with that side chosen (still saved only on "Save").
   useEffect(() => {
+    if (inline) return;
     const want = new URLSearchParams(window.location.search).get("call");
     if (want === "yes" || want === "no") setSide((s) => s ?? want);
-  }, []);
+  }, [inline]);
   const [sure, setSure] = useState<number>(SURE_DEFAULT);
   // Fetch the rolling-digits code once the page is idle, so it is ready before the slider first shows.
   useEffect(() => {
@@ -201,6 +209,11 @@ export function CallPanel({ slug, crowd, locale, t, canadaSays, sides, calls, fe
     };
   }, [saved]);
 
+  // Opened from a tap on a card: go straight to "how sure are you?".
+  useEffect(() => {
+    if (inline && initialSide) sliderRef.current?.focus({ preventScroll: true });
+  }, [inline, initialSide]);
+
   useEffect(() => {
     if (focusNext.current === "slider") sliderRef.current?.focus();
     if (focusNext.current === "change") changeRef.current?.focus();
@@ -209,7 +222,7 @@ export function CallPanel({ slug, crowd, locale, t, canadaSays, sides, calls, fe
 
   if (!accepting) {
     return (
-      <section aria-labelledby={`${id}-title`} className="rounded-card border border-line bg-surface shadow-card p-5">
+      <section aria-labelledby={`${id}-title`} className={inline ? "grid" : "rounded-card border border-line bg-surface shadow-card p-5"}>
         <h2 id={`${id}-title`} className="m-0 font-display text-title font-bold tracking-tight">
           {t.closedTitle}
         </h2>
@@ -244,13 +257,19 @@ export function CallPanel({ slug, crowd, locale, t, canadaSays, sides, calls, fe
   const regionLine = region !== null && regions ? regionCallsLine(t, regions.names[region], regionCount, locale) : null;
 
   return (
-    <section aria-labelledby={`${id}-title`} className="rounded-card border border-line bg-surface shadow-card p-5">
-      <h2 id={`${id}-title`} className="m-0 font-display text-title font-bold tracking-tight">
-        {t.title}
-      </h2>
+    <section aria-labelledby={`${id}-title`} className={inline ? "grid" : "rounded-card border border-line bg-surface shadow-card p-5"}>
+      {inline ? (
+        <p id={`${id}-title`} className="sr-only">
+          {t.title}
+        </p>
+      ) : (
+        <h2 id={`${id}-title`} className="m-0 font-display text-title font-bold tracking-tight">
+          {t.title}
+        </h2>
+      )}
 
       {saved && side !== null ? (
-        <div className="mt-4 grid gap-3">
+        <div className={`grid gap-3 ${inline ? "" : "mt-4"}`}>
           <ResultBars crowd={crowdShown ? crowd : null} chosen={side} sides={sides} summary={`${crowdShown ? `${fill(t.resultsCrowd, { label: canadaSays, yes: pct(crowd), n: count })} ` : ""}${fill(t.resultsYou, { side: sides[side] })}`} pct={pct} />
           <p className="m-0 text-caption text-ink-2 tabular">
             {crowdShown && <span className="whitespace-nowrap font-bold text-canada">{canadaSays}</span>}
@@ -306,18 +325,18 @@ export function CallPanel({ slug, crowd, locale, t, canadaSays, sides, calls, fe
         </div>
       ) : (
         <>
-          <p id={`${id}-hint`} className="mt-1 mb-0 text-body-sm text-ink-2">
+          <p id={`${id}-hint`} className={inline ? "sr-only" : "mt-1 mb-0 text-body-sm text-ink-2"}>
             {t.hint}
           </p>
           {/* Two big answers of equal weight side by side, like a poll, easy to hit with a thumb. The other side stays one tap away after you choose. */}
-          <div role="group" aria-labelledby={`${id}-title`} aria-describedby={`${id}-hint`} className="mt-4 grid grid-cols-2 gap-3">
+          <div role="group" aria-labelledby={`${id}-title`} aria-describedby={`${id}-hint`} className={`grid grid-cols-2 ${inline ? "gap-2" : "mt-4 gap-3"}`}>
             {sideOrder.map((s) => (
               <button
                 key={s}
                 type="button"
                 aria-pressed={side === s}
                 onClick={() => setSide(s)}
-                className={`flex min-h-16 w-full items-center justify-center gap-2 rounded-control border-2 border-transparent px-3 py-2 font-display text-title font-extrabold press ${tone[s].choice}`}
+                className={`flex w-full items-center justify-center gap-2 rounded-control border-2 border-transparent px-3 py-2 font-display font-extrabold press ${inline ? "min-h-12 text-title-sm" : "min-h-16 text-title"} ${tone[s].choice}`}
               >
                 {sides[s]}
                 {side === s && <span aria-hidden="true">✓</span>}
@@ -355,7 +374,7 @@ export function CallPanel({ slug, crowd, locale, t, canadaSays, sides, calls, fe
               <label htmlFor={`${id}-slider`} className="mt-5 block text-body font-semibold">
                 {t.howSure}
               </label>
-              <output htmlFor={`${id}-slider`} className={`mt-1 block text-center font-display text-display-sm font-extrabold tabular ${tone[side].text}`} aria-live="polite">
+              <output htmlFor={`${id}-slider`} className={`mt-1 block text-center font-display font-extrabold tabular ${inline ? "text-headline" : "text-display-sm"} ${tone[side].text}`} aria-live="polite">
                 {/* The number rolls as the slider moves; the words around it come from the dictionary ("{value} chance").
                     Readers and search get the plain text; the rolling digits are for the eye only. */}
                 <span className="sr-only">{fill(t.chance, { value: pct(sure) })}</span>

@@ -12,6 +12,8 @@ import { pageAlternates } from "@/lib/alternates";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AnswerCard } from "@/components/answer-card";
+import { InlineCall } from "@/components/inline-call";
+import { inlineCallCopy, inlineCallQuestion } from "@/components/inline-call-props";
 import { FrontPhoto } from "@/components/front-photo";
 import { ProvinceSplit } from "@/components/province-split";
 import { ScreenView } from "@/components/screen-view";
@@ -77,20 +79,8 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
   const kicker = "m-0 text-caption font-bold uppercase tracking-widest";
   const sectionTitle = "m-0 font-display text-title font-extrabold tracking-tight text-balance";
   const status = (q: Question) => fill(t.call.chance, { value: pct(crowdNow(q)) });
-  const answer = (q: Question) => (
-    <div className="grid grid-cols-2 gap-3">
-      {(["yes", "no"] as const).map((s) => (
-        <Link
-          key={s}
-          href={href(`/q/${q.slug}?call=${s}`)}
-          aria-label={fill(t.today.answerLabel, { side: t.question[s], question: q.question[locale] })}
-          className={`flex items-center justify-center rounded-control border-2 border-transparent font-bold press min-h-13 font-display text-title-sm ${s === "yes" ? "bg-side-a-soft text-side-a-text hover:border-side-a" : "bg-side-b-soft text-side-b-text hover:border-side-b"}`}
-        >
-          {t.question[s]}
-        </Link>
-      ))}
-    </div>
-  );
+  const copy = inlineCallCopy(t);
+  const call = (q: Question) => inlineCallQuestion(q, questionState(q, now), locale, t);
   const news = (q: Question, lines: string) =>
     q.why && (
       <p className={`m-0 ${lines} text-body-sm text-ink-2`}>
@@ -181,7 +171,7 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
               ) : (
                 <p className="m-0 text-body font-semibold text-ink">{f.noCalls}</p>
               )}
-              {leadOpen && answer(lead)}
+              {leadOpen && <InlineCall q={call(lead)} copy={copy} locale={locale} size="lg" />}
               <p className="m-0 text-caption text-ink-2">
                 {fill(f.answeredBy, { source: lead.resolution.source.name[locale] })} · {fill(f.closesOn, { date: formatShortDate(callsCloseAt(lead), locale) })}
               </p>
@@ -218,7 +208,7 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
                     // A photo on top once one is picked; the item itself is the same open, ruled one as on Today.
                     <li key={q.slug} className="flex min-w-0 flex-col gap-3">
                       {photo && <FrontPhoto photo={photo} locale={locale} topic={t.board.categories[q.category]} aspect="aspect-video" sizes="(min-width: 640px) 33vw, 100vw" />}
-                      <AnswerCard q={q} locale={locale} t={t.question} topic={t.board.categories[q.category]} chance={t.call.chance} answerLabel={t.today.answerLabel} className="flex-1" />
+                      <AnswerCard q={q} locale={locale} t={t.question} topic={t.board.categories[q.category]} chance={t.call.chance} call={call(q)} copy={copy} className="flex-1" />
                     </li>
                   );
                 })}

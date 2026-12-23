@@ -47,3 +47,17 @@ for (const [locale, button, line] of [
     await expect(page.getByText(line)).toBeVisible();
   });
 }
+
+test("Yes on a card opens the slider and Save right there, without leaving the page", async ({ page }) => {
+  await page.goto("/en/today");
+  const section = page.getByRole("region", { name: "Closing soon" });
+  const item = section.locator("article").first();
+  await item.getByRole("link", { name: /^Answer Yes:/ }).click();
+  await expect(page).toHaveURL(/\/en\/today$/);
+  await expect(item.getByRole("slider")).toBeFocused();
+  await item.getByRole("button", { name: "Save my call" }).click();
+  await expect(item.getByRole("status").filter({ hasText: /Call saved/ })).toBeVisible();
+  await expect(page).toHaveURL(/\/en\/today$/);
+  const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
+  expect(results.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
+});
