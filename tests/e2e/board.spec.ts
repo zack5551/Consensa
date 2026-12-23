@@ -158,3 +158,28 @@ for (const [locale, asOf] of [
     }
   });
 }
+
+test("a topic page goes from big to small, lines Yes and No up under the third story, and never repeats a picture", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/en/browse/economy");
+  await expect(page.getByRole("navigation", { name: "Topics" }).getByRole("link", { name: "Economy" })).toHaveAttribute("aria-current", "page");
+  const pics = await page.locator("main img").evaluateAll((imgs) => imgs.filter((i) => (i as HTMLElement).offsetParent !== null).map((i) => (i as HTMLImageElement).currentSrc.split("?")[0] ?? ""));
+  const art = pics.map((p) => decodeURIComponent(p));
+  expect(new Set(art).size).toBe(art.length);
+  const stories = page.locator("[data-part=stories]");
+  const rowCall = page.locator("[data-part=headlines] > li").first().locator("> :last-child");
+  const [a, b] = [await stories.boundingBox(), await rowCall.boundingBox()];
+  // Yes starts at the third column's left edge, No ends at its right edge (columns are a third of the row less two 2rem gaps).
+  expect(a && b).toBeTruthy();
+  if (a && b) {
+    const col = (a.width - 64) / 3;
+    expect(Math.abs(b.x - (a.x + 2 * col + 64))).toBeLessThanOrEqual(2);
+    expect(Math.abs(b.x + b.width - (a.x + a.width))).toBeLessThanOrEqual(2);
+  }
+});
+
+test("a topic with few questions is topped up with other open questions", async ({ page }) => {
+  await page.goto("/en/browse/travel");
+  await expect(page.getByRole("heading", { name: "More open questions" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "See every question in this topic on the Board, answered ones too" })).toHaveAttribute("href", "/en/board?topic=travel");
+});

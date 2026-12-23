@@ -108,7 +108,8 @@ for (const locale of ["en", "fr"] as const) {
     const row = page.locator("li", { has: page.locator('a[href$="/q/oilers-canucks-nov-3-2026"]') });
     await expect(row.getByText(cancelled[locale].badge, { exact: true }).first()).toBeVisible();
     await expect(row.getByText("—")).toBeVisible();
-    await page.goto(`/${locale}/browse/sports?show=results`);
+    // Answered questions live on the Board (the topic page shows open ones and links there).
+    await page.goto(`/${locale}/board?topic=sports&show=results`);
     // The board draws a table on desktop and a list on phones; one of the two is visible.
     const boardRow = page.locator("tr:visible, li:visible").filter({ has: page.locator('a[href$="/q/oilers-canucks-nov-3-2026"]') });
     await expect(boardRow.getByText(cancelled[locale].badge, { exact: true })).toBeVisible();

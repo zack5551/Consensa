@@ -12,6 +12,8 @@ type Props = {
   aspect: string;
   /** Rendered widths, for the browser to pick a file size. */
   sizes: string;
+  /** A drawing of the question's own (src/content/drawings.ts), used when there is no photo. */
+  drawing?: string;
   /** The lead picture loads first. */
   priority?: boolean;
   className?: string;
@@ -38,13 +40,13 @@ const art: Record<Category, string> = {
 };
 
 /** A front-page picture slot: the editor's photo when there is one, otherwise the topic's artwork. Decorative art has no alt text. */
-export function FrontPhoto({ photo, locale, category, aspect, sizes, priority = false, className = "" }: Props) {
+export function FrontPhoto({ photo, locale, category, aspect, sizes, drawing, priority = false, className = "" }: Props) {
   return (
     <div className={`relative overflow-hidden rounded-card bg-sunken ${aspect} ${className}`}>
       {photo ? (
         <Image src={`/photos/${photo.id}.jpg`} alt={photo.alt[locale]} fill sizes={sizes} priority={priority} className="object-cover" />
       ) : (
-        <Image src={`/art/${art[category]}.svg`} alt="" fill sizes={sizes} priority={priority} unoptimized className="object-cover" />
+        <Image src={drawing ? `/art/q/${drawing}.svg` : `/art/${art[category]}.svg`} alt="" fill sizes={sizes} priority={priority} unoptimized className="object-cover" />
       )}
     </div>
   );

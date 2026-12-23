@@ -129,6 +129,7 @@ const en = {
     spark: "Last two weeks",
     openCount: "{n} open",
     openCountOne: "1 open",
+    seeOnBoard: "See every question in this topic on the Board, answered ones too",
     calls: "{n} calls",
     mostCalled: "Most called",
     openNow: "Open now",
