@@ -122,7 +122,7 @@ const raw = [
   },
   {
     slug: "tiff-canadian-2026",
-    category: "culture",
+    category: "movies-tv",
     question: { en: "Will a Canadian film win TIFF's People's Choice Award?", fr: "Un film canadien remportera-t-il le Prix du public du TIFF?" },
     source: { en: "Toronto International Film Festival", fr: "Festival international du film de Toronto" },
     resolvedAt: "2026-09-20",
@@ -131,7 +131,7 @@ const raw = [
   },
   {
     slug: "polaris-french-2026",
-    category: "culture",
+    category: "music",
     question: { en: "Will a French-language album win the 2026 Polaris Music Prize?", fr: "Un album en français remportera-t-il le prix de musique Polaris 2026?" },
     source: { en: "Polaris Music Prize", fr: "Prix de musique Polaris" },
     resolvedAt: "2026-09-22",

@@ -18,7 +18,7 @@
  *
  * Only `publishApproved` publishes, and only approved items.
  */
-import type { Question } from "@/lib/question";
+import { isSports, type Question } from "@/lib/question";
 import { duplicateFlag, findDuplicate, type Comparable } from "@/engine/dedup";
 import { AREA_NAMES, checkFlag, DEFAULT_THRESHOLD, describeCheck, hotAreas, type CheckOutcome, type Checker } from "@/engine/check/checker";
 import { calendarStories, deskFor, DESKS, type Desk } from "@/engine/draft/desks";
@@ -110,7 +110,7 @@ const REWRITABLE_AREAS = new Set<CheckArea>(["accuracy", "french"]);
  */
 export function rewriteReasons(item: QueueItem, check: CheckOutcome | undefined, threshold: number): string[] {
   if (item.status !== "pending" || !check?.ok || autoApprovable(item, check, threshold)) return [];
-  const sports = item.draft.category === "sports";
+  const sports = isSports(item.draft.category);
   const { scores } = check.result;
   if (scores.legal.score > AUTO_STRICT || scores.gambling.score > (sports ? SPORTS_STRICT : AUTO_STRICT) || scores.sensitive.score > AUTO_STRICT) return [];
   const reasons: string[] = [];
@@ -134,7 +134,7 @@ export function rewriteReasons(item: QueueItem, check: CheckOutcome | undefined,
  */
 export function autoApprovable(item: QueueItem, check: CheckOutcome | undefined, threshold: number): boolean {
   if (item.status !== "pending") return false;
-  const sports = item.draft.category === "sports";
+  const sports = isSports(item.draft.category);
   if (item.flags.some((f) => f.severity === "block" || !(AUTO_OK_FLAGS.has(f.code) || (sports && f.code === "sports")))) return false;
   if (!check?.ok) return false;
   const { scores, overall } = check.result;

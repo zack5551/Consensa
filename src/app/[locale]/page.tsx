@@ -13,6 +13,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AnswerCard } from "@/components/answer-card";
 import { FrontPhoto } from "@/components/front-photo";
+import { NewsLine } from "@/components/news-line";
 import { ProvinceSplit } from "@/components/province-split";
 import { ScreenView } from "@/components/screen-view";
 import { SinceLastVisit } from "@/components/since-last-visit";
@@ -83,11 +84,16 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
       ))}
     </div>
   );
-  const news = (q: Question, lines: string) =>
-    q.why && (
-      <p className={`m-0 ${lines} text-body-sm text-ink-2`}>
-        {q.why.body[locale]} <span className="text-caption">{q.why.sources.map((s) => s[locale]).join(" · ")}</span>
-      </p>
+  // The news line (our own words, outlet, link and date), or the editor's "why it moved" note when there is no news line.
+  const news = (q: Question, lines: string, size = "text-body-sm") =>
+    q.news ? (
+      <NewsLine news={q.news} locale={locale} t={t.news} clamp={lines} className={size} />
+    ) : (
+      q.why && (
+        <p className={`m-0 ${lines} ${size} text-ink-2`}>
+          {q.why.body[locale]} <span className="text-caption">{q.why.sources.map((s) => s[locale]).join(" · ")}</span>
+        </p>
+      )
     );
 
   return (
@@ -159,12 +165,12 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
             <div className="grid min-w-0 content-start gap-4">
               <p className={`${kicker} text-ink-2`}>
                 {t.board.categories[lead.category]}
-                {lead.why && <span className="text-canada"> · {f.inTheNews}</span>}
+                {(lead.news || lead.why) && <span className="text-canada"> · {f.inTheNews}</span>}
               </p>
               <h2 id="lead-q" className="m-0 font-display text-title font-extrabold tracking-tight text-balance sm:text-headline">
                 <Link href={href(`/q/${lead.slug}`)} className="hover:underline underline-offset-4">{lead.question[locale]}</Link>
               </h2>
-              {news(lead, "line-clamp-3 text-body")}
+              {news(lead, "line-clamp-3", "text-body")}
               {hasCrowd(lead) ? (
                 <p className="m-0 flex flex-wrap items-baseline gap-x-2">
                   <span className="font-display text-stat font-extrabold leading-none tracking-tight text-side-a-text">{pct(crowdNow(lead))}</span>

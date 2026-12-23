@@ -4,7 +4,7 @@ import lexicon from "@/engine/safety/lexicon.json";
 import { isBlocked, scan, screenDraft, screenStory } from "@/engine/safety/safety";
 import { screenExplanation } from "@/engine/explain";
 import { sampleQuestions } from "@/content/sample-questions";
-import { eventStart } from "@/lib/question";
+import { eventStart, isSports } from "@/lib/question";
 import { goodDraft, signal, story } from "./helpers";
 
 const bad = JSON.parse(readFileSync("tests/fixtures/engine/banned-wording.json", "utf8")) as { en: string[]; fr: string[] };
@@ -147,7 +147,7 @@ describe("sports rules (LEX): pre-game fan forecasts only", () => {
   });
 
   it("every sports sample question is pre-game and clears every block flag", () => {
-    const samples = sampleQuestions.filter((q) => q.category === "sports");
+    const samples = sampleQuestions.filter((q) => isSports(q.category));
     expect(samples.length).toBeGreaterThanOrEqual(3);
     for (const q of samples) {
       expect(q.scored).toBe(true);

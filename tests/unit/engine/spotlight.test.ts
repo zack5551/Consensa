@@ -3,7 +3,7 @@
  * and tags each question so the board can rank it.
  */
 import { describe, expect, it } from "vitest";
-import { DESKS } from "@/engine/draft/desks";
+import { DESKS, deskFor } from "@/engine/draft/desks";
 import type { Drafter, DraftContext } from "@/engine/draft/drafter";
 import { BREAKING_ASK, eventAsk, userMessage } from "@/engine/draft/prompt";
 import { toSiteQuestion } from "@/engine/live";
@@ -59,7 +59,8 @@ describe("the events scout", () => {
     const stories = eventStories(inWindow, DESKS, [oscars]);
     expect(stories).toHaveLength(1);
     expect(stories[0]!.event).toEqual({ id: "oscars-2027", name: oscars.name, at: oscars.at });
-    expect(stories[0]!.categoryHint).toBe("culture");
+    expect(stories[0]!.categoryHint).toBe("movies-tv");
+    expect(deskFor(stories[0]!).id).toBe("culture");
     // Same day, same story (so it's written once); the next day, a new one.
     expect(eventStories(new Date("2027-03-05T20:00:00Z"), DESKS, [oscars])[0]!.id).toBe(stories[0]!.id);
     expect(eventStories(new Date("2027-03-06T20:00:00Z"), DESKS, [oscars])[0]!.id).not.toBe(stories[0]!.id);
@@ -68,7 +69,7 @@ describe("the events scout", () => {
   it("writes World Juniors questions from Dec. 5 through the gold medal game, on the sports desk", () => {
     const wj = BIG_EVENTS.find((e) => e.id === "world-juniors-2027")!;
     expect(activeEvents(new Date("2026-12-01T12:00:00Z"), [wj])).toEqual([]);
-    expect(eventStories(new Date("2026-12-10T12:00:00Z"), DESKS, [wj])[0]!.categoryHint).toBe("sports");
+    expect(eventStories(new Date("2026-12-10T12:00:00Z"), DESKS, [wj])[0]!.categoryHint).toBe("hockey");
     expect(activeEvents(new Date("2027-01-03T12:00:00Z"), [wj])).toEqual([wj]);
     expect(activeEvents(new Date("2027-01-07T12:00:00Z"), [wj])).toEqual([]);
     expect(eventFor(story([signal({ title: "Canada names World Juniors roster" })]), new Date("2026-12-15T12:00:00Z"), [wj])?.id).toBe("world-juniors-2027");

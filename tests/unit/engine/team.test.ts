@@ -219,13 +219,14 @@ describe("steady supply", () => {
 });
 
 describe("variety (zack, 2026-11-25: every category filled, a variety of everything)", () => {
-  const live = (category: "economy" | "weather", i: number): QueueItem => ({ id: `live-${category}-${i}`, storyId: `s-${category}-${i}`, draft: goodDraft({ slug: `live-${category}-${i}-2026`, category }), flags: [], provenance: [], priority: 50, status: "published", history: [], drafter: "w", createdAt: NOW.toISOString() });
+  const live = (category: "economy" | "cost-of-living" | "weather", i: number): QueueItem => ({ id: `live-${category}-${i}`, storyId: `s-${category}-${i}`, draft: goodDraft({ slug: `live-${category}-${i}-2026`, category }), flags: [], provenance: [], priority: 50, status: "published", history: [], drafter: "w", createdAt: NOW.toISOString() });
 
   it("gives a thin category's desk more of the run, and a two-category desk aims each try at its thinner category", async () => {
     const store = new MemoryStore();
-    // The site already has plenty of economy and weather questions, and no science, culture or sports.
+    // The site already has plenty of economy, cost-of-living and weather questions, and no science, culture or sports.
     for (let i = 0; i < 4; i++) {
       await store.putItem(live("economy", i));
+      await store.putItem(live("cost-of-living", i));
       await store.putItem(live("weather", i));
     }
     const asks: { desk: string; category?: string }[] = [];
@@ -238,8 +239,8 @@ describe("variety (zack, 2026-11-25: every category filled, a variety of everyth
     const weatherDesk = asks.filter((a) => a.desk === "weather");
     expect(weatherDesk[0]!.category).toBe("science");
     expect(weatherDesk.filter((a) => a.category === "science").length).toBeGreaterThanOrEqual(weatherDesk.filter((a) => a.category === "weather").length);
-    // One-category desks get no category ask; the ask reaches the writer's message.
-    expect(asks.find((a) => a.desk === "sports")!.category).toBeUndefined();
+    // The sports desk alternates between hockey and the other sports; the ask reaches the writer's message.
+    expect(new Set(asks.filter((a) => a.desk === "sports").map((a) => a.category))).toEqual(new Set(["hockey", "sports"]));
     expect(userMessage(story([signal({ title: "New telescope data" })]), NOW, [], [], false, [], false, undefined, "science")).toContain("more science questions");
   });
 });

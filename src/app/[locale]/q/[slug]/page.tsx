@@ -17,6 +17,7 @@ import { LanguageSplit } from "@/components/language-split";
 import { ProvinceSplit } from "@/components/province-split";
 import { ShareBar } from "@/components/share-bar";
 import { SocialPolls } from "@/components/social-polls";
+import { NewsLine } from "@/components/news-line";
 import { JsonLd } from "@/components/json-ld";
 import { BRAND_NAME } from "@/lib/brand";
 import { ScreenView } from "@/components/screen-view";
@@ -31,7 +32,7 @@ import { liveSocialPolls, withLiveCrowd, withLiveQuestion } from "@/lib/live";
 import { isLocale, locales, type Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { formatEasternTime, formatLongDate, formatPercent, formatShortDate, formatCallCount } from "@/lib/format";
-import { callsCloseAt, crowdNow, crowdVerdict, hasCrowd, eventStart, isOpen, nextUp, questionState, resolutionTitle, scoreBadge, sourceUrl, topicRecord, weekMove } from "@/lib/question";
+import { callsCloseAt, crowdNow, crowdVerdict, hasCrowd, eventStart, isOpen, nextUp, questionState, resolutionTitle, scoreBadge, sourceUrl, topicRecord, weekMove, isSports } from "@/lib/question";
 import { largestSwing } from "@/lib/swing";
 import { provinceSummary } from "@/lib/province-summary";
 import { askedByLabel } from "@/lib/asked-by";
@@ -167,7 +168,7 @@ export default async function QuestionPage({ params }: { params: Params }) {
 
   // When calls close, worded once for the header and the call panel. Sports give the time, in Eastern time.
   const closes =
-    q.category === "sports"
+    isSports(q.category)
       ? fill(t.question.closesTime, { when: formatEasternTime(callsCloseAt(q), locale) })
       : `${t.question.closes} ${formatShortDate(callsCloseAt(q), locale)}`;
 
@@ -185,7 +186,7 @@ export default async function QuestionPage({ params }: { params: Params }) {
       crowdShown={crowd}
       closes={closes}
       state={state}
-      startsAt={q.category === "sports" ? start : undefined}
+      startsAt={isSports(q.category) ? start : undefined}
       scored={q.scored}
       outcome={result?.outcome}
       closedOn={formatLongDate(callsCloseAt(q), locale)}
@@ -196,12 +197,12 @@ export default async function QuestionPage({ params }: { params: Params }) {
 
   // Social v1: plain question link, no tracking. Native poll totals sit apart from the crowd.
   const shareUrl = questionShareUrl(siteUrl(), locale, q.slug);
-  const shareText = questionShareText(t.share, q.question[locale], { sports: q.category === "sports", askedBy, closed: !isOpen(state) });
+  const shareText = questionShareText(t.share, q.question[locale], { sports: isSports(q.category), askedBy, closed: !isOpen(state) });
   // Hand-entered totals from content, plus X polls the daily run found on @CANsensus (none while social voting is off).
   const contentPolls = q.socialPolls ?? [];
   const found = await liveSocialPolls(q.slug);
   const polls = [...contentPolls, ...found.filter((f) => !contentPolls.some((p) => p.url === f.url))];
-  const socialRows = questionSocialRows({ ...q, socialPolls: polls }, locale, { pollsCloseBy: q.category === "sports" ? callsCloseAt(q) : undefined });
+  const socialRows = questionSocialRows({ ...q, socialPolls: polls }, locale, { pollsCloseBy: isSports(q.category) ? callsCloseAt(q) : undefined });
   // AEGIS: a real poll beats a made-up sample for the side-by-side.
   const firstPoll = (socialRows.find((r) => !r.poll.sample) ?? socialRows[0])?.poll;
   const pollName = (p: SocialPoll) =>
@@ -266,6 +267,8 @@ export default async function QuestionPage({ params }: { params: Params }) {
           </div>
           <AskedByLabel label={askedBy} className="text-body-sm" />
           <h1 className="m-0 font-display text-headline font-extrabold leading-tight tracking-tight text-balance">{q.question[locale]}</h1>
+          {/* The news behind it, like a newsroom's dek: our own words, then the outlet and date as a link. */}
+          {q.news && <NewsLine news={q.news} locale={locale} t={t.news} className="max-w-[62ch] text-body" />}
           {/* A game question names its matchup and scheduled start in words only (LEX: no team or league logos, no photos). */}
           {q.game && (
             <p className="m-0 text-body-sm text-ink-2" data-testid="game-line">
@@ -463,7 +466,7 @@ export default async function QuestionPage({ params }: { params: Params }) {
         <p className="m-0 text-caption text-ink-2">
           {t.legal.crowdForecast} {t.legal.noValue}
         </p>
-        {q.category === "sports" && <SportsNotice label={t.legal.sportsLabel} footer={t.legal.sportsFooter} />}
+        {isSports(q.category) && <SportsNotice label={t.legal.sportsLabel} footer={t.legal.sportsFooter} />}
       </div>
     </article>
   );

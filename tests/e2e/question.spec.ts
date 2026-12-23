@@ -193,6 +193,17 @@ test("a closing-soon question says when it closes, on the Eastern calendar day",
   await expect(page.getByText(/This question closes November 7, 2026/)).toBeVisible();
 });
 
+test("the news line names the outlet and date, links the story, and reads in French on /fr", async ({ page }) => {
+  await page.goto("/en/q/fixture-closing-soon");
+  const link = page.getByRole("link", { name: "Read the story from Test News, Nov 5 (opens in a new tab)" });
+  await expect(link).toHaveAttribute("href", "https://www.cbc.ca/news");
+  await expect(link).toHaveAttribute("target", "_blank");
+  await expect(page.getByText("Test only: the test outlet reported the test story this week.")).toBeVisible();
+  await page.goto("/fr/q/fixture-closing-soon");
+  await expect(page.getByText(/le média d’essai a rapporté/)).toBeVisible();
+  await expect(page.getByRole("link", { name: /Lire l’article de Test News/ })).toBeVisible();
+});
+
 test("a closed question stops taking calls", async ({ page }) => {
   await page.goto("/en/q/fixture-closed-waiting");
   await expect(page.getByRole("heading", { name: "Calls have closed" }).first()).toBeVisible();

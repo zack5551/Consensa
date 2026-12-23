@@ -5,6 +5,7 @@
 import { isResolutionDomain } from "@/engine/sources/registry";
 import { numbersIn } from "@/engine/text";
 import type { Draft, Flag } from "@/engine/types";
+import { isSports } from "@/lib/question";
 
 /** A question can't close sooner than this, so people have time to make a call. */
 export const MIN_OPEN_MS = 24 * 60 * 60 * 1000;
@@ -37,7 +38,7 @@ export function validateDraft(draft: Draft, now: Date): Flag[] {
   // Sports: one game is pre-game only (calls close by the start). A whole-season question may be asked while the
   // season is underway (LEX, 2026-11-26): startsAt is the last scheduled regular-season game, or the first playoff
   // game for a playoff question, and calls close at least 7 days before it, never in the final week.
-  if (draft.category === "sports") {
+  if (isSports(draft.category)) {
     const seasonHint = "For a season already underway, ask about the whole season instead: set season to true, startsAt to the last scheduled regular-season game (or the first playoff game for a playoff question), and close calls at least 7 days before it.";
     if (!draft.startsAt) flags.push(block("sportsNoStart", "Sports questions need startsAt, the start of the game or event."));
     else if (draft.season && closes > Date.parse(draft.startsAt) - SEASON_CLOSE_GAP_MS) flags.push(block("seasonClosesLate", "A whole-season question closes at least 7 days before the last regular-season game (or before the playoffs start), never in the final week. startsAt is that game."));

@@ -4,8 +4,30 @@ import { socialLinkSchema, socialPollSchema } from "@/lib/social";
 import { socialPostSchema } from "@/lib/social-voting/types";
 
 export const provinces = ["BC", "AB", "PR", "ON", "QC", "AT"] as const;
-export const categories = ["economy", "weather", "housing", "culture", "science", "sports"] as const;
+/**
+ * The topics, in the order the front page's section bar shows them (zack, 2026-12-23: "definitely more topics").
+ * LEX (2026-12-23): "Cost of living", never a word for what things cost from the banned list; "policy" is what a
+ * government does, never elections, parties, leadership races or vote intention; "tech" has no stock or crypto
+ * questions; "weather" never frames people harmed. "culture" is what's left of the arts once movies, TV and music
+ * have their own topics (awards, books, games, what goes viral). Every topic needs an EN and FR name and description
+ * in the dictionary (checked by a test) and a writing desk in `src/engine/draft/desks.ts` (checked too).
+ */
+export const categories = ["economy", "cost-of-living", "housing", "policy", "hockey", "sports", "movies-tv", "music", "culture", "tech", "science", "weather", "travel"] as const;
 export type Category = (typeof categories)[number];
+
+/**
+ * Topics under the sports rules (LEX): pre-game only, a start time, the sports footer, the stricter checks. Always ask
+ * this, never compare with "sports" directly, so hockey can never slip past a sports rule (checked by a test).
+ */
+export const sportsCategories = ["hockey", "sports"] as const satisfies readonly Category[];
+export function isSports(category: Category): boolean {
+  return (sportsCategories as readonly Category[]).includes(category);
+}
+
+/** Topics about what governments do. Their questions are political: never sponsored, never in sponsor numbers. */
+export function isPolicy(category: Category): boolean {
+  return category === "policy";
+}
 export type Province = (typeof provinces)[number];
 
 const bilingual = z.object({ en: z.string().min(1), fr: z.string().min(1) });
@@ -42,6 +64,27 @@ export const spotlightSchema = z
   })
   .strict();
 export type Spotlight = z.infer<typeof spotlightSchema>;
+
+/** Longest news line, in characters: one line on a phone at two lines' worth, never a paragraph. */
+export const NEWS_SUMMARY_MAX = 180;
+
+/**
+ * The news line under a question (zack, 2026-12-23: read like Canada's top media brand). LEX's rules: the summary is
+ * our own words, never the outlet's headline; it names the outlet, links the story and dates it; no outlet logos; never
+ * a link to a gambling section (`newsUrlAllowed` in the engine). It only describes what was reported. It never says what
+ * to call. A person approves it with the question (see `toSiteQuestion`).
+ */
+export const newsSchema = z
+  .object({
+    summary: z.object({ en: z.string().min(1).max(NEWS_SUMMARY_MAX), fr: z.string().min(1).max(NEWS_SUMMARY_MAX) }),
+    /** The outlet's name as readers know it, e.g. "CBC News" or "Radio-Canada". */
+    outlet: z.string().min(1).max(60),
+    url: z.url({ protocol: /^https$/ }),
+    /** When the outlet published the story. */
+    publishedAt: z.iso.datetime(),
+  })
+  .strict();
+export type News = z.infer<typeof newsSchema>;
 
 export const questionSchema = z.object({
   slug: z.string().regex(/^[a-z0-9-]+$/),
@@ -88,6 +131,8 @@ export const questionSchema = z.object({
   why: z
     .object({ body: bilingual, sources: z.array(bilingual).min(1) })
     .optional(),
+  /** The news behind the question, one line in our own words, with the outlet, its link and date (see `newsSchema`). */
+  news: newsSchema.optional(),
   /** Hand-entered native poll totals from official CANsensus posts. Shown apart from the crowd, never mixed into it. */
   socialPolls: z.array(socialPollSchema).optional(),
   /** Editors' links to this question's official posts, one per platform. The page's platform logos link to these first. */
@@ -103,13 +148,14 @@ export const questionSchema = z.object({
       .optional(),
   }),
 })
-  .refine((q) => q.category !== "sports" || eventStart(q) !== undefined, { path: ["startsAt"], message: "Sports questions need startsAt." })
-  .refine((q) => q.game === undefined || q.category === "sports", { path: ["game"], message: "Only sports questions have a game." })
+  .refine((q) => !isSports(q.category) || eventStart(q) !== undefined, { path: ["startsAt"], message: "Sports questions need startsAt." })
+  .refine((q) => q.game === undefined || isSports(q.category), { path: ["game"], message: "Only sports questions have a game." })
   .refine((q) => q.game === undefined || q.startsAt === undefined || Date.parse(q.startsAt) === Date.parse(q.game.startsAt), { path: ["game", "startsAt"], message: "startsAt and game.startsAt must match." })
   // LEX: no political sponsors, so a political question can never carry a sponsor.
-  .refine((q) => q.askedBy?.kind !== "sponsor" || q.political !== true, { path: ["askedBy"], message: "A political question cannot be sponsored." });
+  .refine((q) => q.askedBy?.kind !== "sponsor" || (q.political !== true && !isPolicy(q.category)), { path: ["askedBy"], message: "A political question cannot be sponsored." });
 
 export type Question = z.infer<typeof questionSchema>;
+
 
 /** When the game or event starts: the game's start when the question names one, otherwise `startsAt`. */
 export function eventStart(q: { startsAt?: string; game?: { startsAt: string } }): string | undefined {
@@ -119,7 +165,7 @@ export function eventStart(q: { startsAt?: string; game?: { startsAt: string } }
 /** When calls stop: the close date, or the event start for sports if that comes first. Never after the start of a game. */
 export function callsCloseAt(q: Pick<Question, "closesAt" | "startsAt" | "category" | "game">): string {
   const start = eventStart(q);
-  return q.category === "sports" && start !== undefined && Date.parse(start) < Date.parse(q.closesAt) ? start : q.closesAt;
+  return isSports(q.category) && start !== undefined && Date.parse(start) < Date.parse(q.closesAt) ? start : q.closesAt;
 }
 
 /** True once the game or event has started (`start` from `eventStart`): from then on, no new call is offered. */

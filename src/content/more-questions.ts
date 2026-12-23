@@ -25,7 +25,7 @@ export const moreSampleQuestions = [
   // and Montréal snow questions from the same list are left to the engine, which already asks them (one question each).
   {
     slug: "avengers-doomsday-opening-2026",
-    category: "culture",
+    category: "movies-tv",
     question: {
       en: "Will Avengers: Doomsday earn more than US$300 million worldwide in its opening weekend?",
       fr: "Avengers\u00a0: Doomsday récoltera-t-il plus de 300\u00a0millions\u00a0$\u00a0US dans le monde à sa première fin de semaine?",
@@ -44,7 +44,7 @@ export const moreSampleQuestions = [
   },
   {
     slug: "the-body-netflix-season-2",
-    category: "culture",
+    category: "movies-tv",
     question: {
       en: "Will Netflix renew The Body for a second season by March 31, 2027?",
       fr: "Netflix renouvellera-t-elle The Body pour une deuxième saison d’ici le 31 mars 2027?",
@@ -63,7 +63,7 @@ export const moreSampleQuestions = [
   },
   {
     slug: "victoire-home-opener-2026",
-    category: "sports",
+    category: "hockey",
     question: {
       en: "Will the Montréal Victoire win their home opener against the Hamilton Havoc on Dec. 5?",
       fr: "La Victoire de Montréal battra-t-elle le Havoc de Hamilton à son premier match local, le 5 décembre?",
@@ -385,7 +385,7 @@ export const moreSampleQuestions = [
   },
   {
     slug: "bye-bye-ratings-2026",
-    category: "culture",
+    category: "movies-tv",
     question: {
       en: "Will Radio-Canada's Bye Bye 2026 draw more than 4 million viewers?",
       fr: "Le Bye Bye 2026 de Radio-Canada attirera-t-il plus de 4 millions de téléspectateurs?",
@@ -408,7 +408,7 @@ export const moreSampleQuestions = [
   },
   {
     slug: "csa-french-film-2027",
-    category: "culture",
+    category: "movies-tv",
     question: {
       en: "Will a French-language film win Best Motion Picture at the 2027 Canadian Screen Awards?",
       fr: "Un film en français remportera-t-il le prix du meilleur film aux prix Écrans canadiens 2027?",
@@ -477,7 +477,7 @@ export const moreSampleQuestions = [
   },
   {
     slug: "canadian-team-cup-2027",
-    category: "sports",
+    category: "hockey",
     question: {
       en: "Will a Canadian team win the 2027 Stanley Cup?",
       fr: "Une équipe canadienne remportera-t-elle la coupe Stanley en 2027?",
@@ -501,7 +501,7 @@ export const moreSampleQuestions = [
   },
   {
     slug: "canadiens-playoffs-2027",
-    category: "sports",
+    category: "hockey",
     question: {
       en: "Will the Montreal Canadiens make the 2027 NHL playoffs?",
       fr: "Les Canadiens de Montréal participeront-ils aux séries éliminatoires de la LNH en 2027?",

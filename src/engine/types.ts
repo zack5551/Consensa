@@ -9,7 +9,7 @@
  * into the question page.
  */
 import { z } from "zod";
-import { categories, type QuestionOutcome, type Spotlight as SiteSpotlight } from "@/lib/question";
+import { categories, newsSchema, type QuestionOutcome, type Spotlight as SiteSpotlight } from "@/lib/question";
 
 export const bilingual = z.object({ en: z.string().min(1), fr: z.string().min(1) });
 export type Bilingual = z.infer<typeof bilingual>;
@@ -166,6 +166,11 @@ export const draftSchema = z.object({
   resolver: resolverSchema,
   /** One line for the editor: why this is worth asking now. Never shown to forecasters. */
   editorNote: z.string().min(1),
+  /**
+   * The news line: the writer's one-line summary, with the outlet, link and date copied from the feed item (`news.ts`).
+   * Shown on the site only once a person has approved the question (`toSiteQuestion`).
+   */
+  news: newsSchema.optional(),
 });
 export type Draft = z.infer<typeof draftSchema>;
 

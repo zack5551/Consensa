@@ -91,6 +91,13 @@ describe("guessCategory", () => {
     ["Tempête de neige à Montréal", "weather"],
     ["Giller Prize shortlist announced", "culture"],
     ["Canadian astronaut launch date set", "science"],
-    ["Oilers win in overtime", "sports"],
+    ["Oilers win in overtime", "hockey"],
+    ["Raptors win in overtime", "sports"],
+    ["Grocery inflation eases in November", "cost-of-living"],
+    ["Netflix renews Canadian series", "movies-tv"],
+    ["Charlotte Cardin announces world tour", "music"],
+    ["Ottawa tables bill on rail service", "policy"],
+    ["New AI rules for Canadian tech firms", "tech"],
+    ["Air Canada adds flights to Lisbon", "travel"],
   ])("%s → %s", (headline, category) => expect(guessCategory(headline)).toBe(category));
 });
