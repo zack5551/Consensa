@@ -13,6 +13,7 @@ describe("callsCountFrom", () => {
 });
 
 const { allow, botCheck } = vi.hoisted(() => ({ allow: vi.fn<(key: string) => boolean>(() => true), botCheck: vi.fn<(payload: string | null) => Promise<"pass" | "fail" | "skipped">>(async () => "skipped") }));
+vi.mock("@/lib/server/shared-limit", () => ({ sharedLimiter: () => async (key: string) => allow(key) }));
 vi.mock("@/lib/rate-limit", () => ({ rateLimiter: () => (key: string) => allow(key) }));
 vi.mock("@/lib/server/bot-check", () => ({ verifyBotCheck: (payload: string | null) => botCheck(payload) }));
 

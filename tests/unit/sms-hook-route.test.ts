@@ -68,6 +68,12 @@ describe("POST /api/auth/sms-hook", () => {
     expect(sendText).toHaveBeenCalledTimes(3);
   });
 
+  it("caps texts across the whole site at 50 a day, after each number's own limit", async () => {
+    for (let i = 0; i < 50; i++) expect((await post(hook(`1514555${String(1000 + i)}`))).status).toBe(200);
+    expect((await post(hook("15145559999"))).status).toBe(429);
+    expect(sendText).toHaveBeenCalledTimes(50);
+  });
+
   it("is off without its secret, and reports a failed send without the number", async () => {
     sendText.mockResolvedValue({ ok: false, code: "ValidationException" });
     const res = await post(hook());

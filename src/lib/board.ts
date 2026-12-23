@@ -48,7 +48,8 @@ export function toBoardRow(q: Question, now: Date, recentCalls = 0): BoardRow {
     state: questionState(q, now),
     crowd: crowdNow(q),
     change: crowdChange(q, 7),
-    day: crowdChange(q, 1),
+    // A day's move on a small crowd can give away one person's call (AEGIS, 2026-12-23): shown only from 50 calls.
+    day: q.fewCalls || q.noCrowd ? 0 : crowdChange(q, 1),
     forecasters: q.forecasters,
     ...(q.fewCalls ? { fewCalls: true as const } : {}),
     ...(q.noCrowd ? { noCrowd: true as const } : {}),

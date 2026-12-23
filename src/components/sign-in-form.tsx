@@ -242,6 +242,7 @@ export function SignInForm({
             </div>
             <p id={`${ids}-phone-hint`} className="m-0 text-caption text-ink-2">
               {t.phone.hint}
+              <span className="block">{t.phone.rates}</span>
             </p>
             {error && (
               <p id={`${ids}-err`} className="m-0 text-body-sm font-semibold text-[var(--cn-danger)]">

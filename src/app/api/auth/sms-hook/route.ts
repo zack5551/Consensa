@@ -2,9 +2,9 @@ import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { canadianPhone } from "@/lib/phone";
-import { rateLimiter } from "@/lib/rate-limit";
 import { sendText, smsConfigured } from "@/lib/server/aws-sms";
 import { logErrorCode } from "@/lib/server/error-code-log";
+import { allowAll, sharedLimiter } from "@/lib/server/shared-limit";
 import { verifyWebhook } from "@/lib/server/webhook-signature";
 import { siteUrl } from "@/lib/site-url";
 import { emailHash, noStore } from "@/lib/supabase/account-server";
@@ -26,11 +26,16 @@ const payloadSchema = z.object({
 });
 
 /**
- * Texts cost money, so a number gets at most 3 a quarter hour and 6 a day from this server instance, whatever
- * Supabase's own limits say. Keyed by a hash of the number, never the number.
+ * Texts cost money, so whatever Supabase's own limits say: a number gets at most 3 a quarter hour and 6 a day, and
+ * the whole site sends at most SMS_DAILY_CAP a day (UTC). The counts live in the database (`sharedLimiter`), so a
+ * restart doesn't reset them. Every text goes through this hook, including a code someone asks Supabase for
+ * directly with the public key, so these limits hold on that route too. Keyed by a hash of the number, never the number.
  */
-const allowShort = rateLimiter({ limit: 3, windowMs: 15 * 60_000 });
-const allowDay = rateLimiter({ limit: 6, windowMs: 24 * 60 * 60_000 });
+const SMS_DAILY_CAP = 50;
+const DAY_MS = 24 * 60 * 60_000;
+const allowShort = sharedLimiter({ bucket: "sms:number:15m", limit: 3, windowMs: 15 * 60_000 });
+const allowDay = sharedLimiter({ bucket: "sms:number:day", limit: 6, windowMs: DAY_MS });
+const allowSite = sharedLimiter({ bucket: "sms:all:day", limit: SMS_DAILY_CAP, windowMs: DAY_MS });
 
 /** Supabase reads `error.message` from a non-2xx answer and shows the person a generic failure. */
 const fail = (status: number, message: string) => NextResponse.json({ error: { http_code: status, message } }, { status, headers: noStore });
@@ -49,7 +54,8 @@ export async function POST(request: NextRequest) {
   // Only Canadian numbers: the form checks too, and AWS blocks other countries, but a hook call is the last place it can stop for free.
   if (!to) return fail(400, "canadian numbers only");
   const key = emailHash(`tel:${to}`);
-  if (!allowShort(key) || !allowDay(key)) return fail(429, "too many texts");
+  // The site-wide cap goes last, so a number that is already over its own limit doesn't use up everyone's texts.
+  if (!(await allowAll([[allowShort, key], [allowDay, key], [allowSite, "all"]]))) return fail(429, "too many texts");
 
   const locale = parsed.data.user.user_metadata?.locale === "fr" ? "fr" : "en";
   const host = new URL(siteUrl()).host;

@@ -5,7 +5,7 @@ import { siteNow } from "@/lib/clock";
 import { termsCurrent, termsGateOn, type ConsentRow } from "@/lib/account";
 import { callsCountFrom, COUNTRY_HEADER, PROXY_CHECK_TIMEOUT_MS, withinTime } from "@/lib/call-origin";
 import { callsCloseAt, isOpen, questionState } from "@/lib/question";
-import { rateLimiter } from "@/lib/rate-limit";
+import { sharedLimiter } from "@/lib/server/shared-limit";
 import { verifyBotCheck } from "@/lib/server/bot-check";
 import { socialVotingOn } from "@/lib/social-voting/env";
 import { checkProxy } from "@/lib/server/proxy-check";
@@ -17,8 +17,8 @@ const bodySchema = z.object({ slug: z.string().regex(/^[a-z0-9][a-z0-9-]{2,79}$/
 
 const noStore = { "Cache-Control": "no-store" };
 
-/** At most 30 call writes a minute per person on this server instance. The database adds 2 seconds per call. */
-const allowWrite = rateLimiter({ limit: 30, windowMs: 60_000 });
+/** At most 30 call writes a minute per person, counted in the database across every server. The database adds 2 seconds per call. */
+const allowWrite = sharedLimiter({ bucket: "calls:write", limit: 30, windowMs: 60_000 });
 
 /** Your own calls, read with your session (row-level security returns only your rows). */
 export async function GET() {
@@ -47,7 +47,7 @@ export async function POST(request: NextRequest) {
   const { data: auth } = await supabase.auth.getUser();
   if (!auth.user) return NextResponse.json({ error: "sign in" }, { status: 401, headers: noStore });
 
-  if (!allowWrite(auth.user.id)) return NextResponse.json({ error: "slow down" }, { status: 429, headers: { ...noStore, "Retry-After": "60" } });
+  if (!(await allowWrite(auth.user.id))) return NextResponse.json({ error: "slow down" }, { status: 429, headers: { ...noStore, "Retry-After": "60" } });
 
   // Only calls made from Canada count. Reads the 2-letter country header and nothing else about the origin; nothing is stored.
   // It sits after the rate limit so callers from outside Canada are rate limited too.
