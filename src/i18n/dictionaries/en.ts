@@ -429,6 +429,8 @@ const en = {
       help: "Green: same side as Canada. Purple: the other side. White: no number yet. Your percentages stay private.",
     },
     closingSoonTitle: "Closing soon",
+    moreOpenTitle: "More open questions",
+    sideLabel: "Closing soon and more open questions",
     topicsTitle: "From every topic",
     answerLabel: "Answer {side}: {question}",
     seeBoard: "See every question on the Board",

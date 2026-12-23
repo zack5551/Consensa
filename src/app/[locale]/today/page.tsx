@@ -3,8 +3,9 @@
  * One message: five questions Canada is calling today, and where the crowd stands on each.
  * One action: make your call on the next one (the 60-second daily habit).
  * Layout (zack, 2026-12-23): the five flip by, one at a time, in the front page's look (picture, news headline,
- * arrows, dots, swipe; "1 of 5" by the topic), then medium cards with Yes and No on each: "Closing soon", then one
- * question from every topic. The "Open for calls" list went: the flip-through already holds all five (zack, 2026-12-23).
+ * arrows, dots, swipe; "1 of 5" by the topic). Beside them on a computer (under them on a phone), a news-style column
+ * of short headlines: "Closing soon", topped up with other open questions. Then medium cards with Yes and No on each,
+ * one question from every topic. The "Open for calls" list went: the flip-through already holds all five (zack, 2026-12-23).
  */
 import type { Metadata } from "next";
 import { pageAlternates } from "@/lib/alternates";
@@ -43,6 +44,9 @@ function capitalizeFirst(s: string): string {
   return s.charAt(0).toLocaleUpperCase() + s.slice(1);
 }
 
+/** Headlines in the side column: enough to fill it beside the big question on a computer. */
+const SIDE_ITEMS = 6;
+
 /** Real crowd numbers refresh every minute (ISR). */
 export const revalidate = 60;
 
@@ -60,13 +64,23 @@ export default async function TodayPage({ params }: { params: Promise<{ locale: 
   const t = getDictionary(locale);
   const five = await withLiveCrowd(todaysFive(siteNow(), await siteQuestions(), await recentCallCounts()));
   if (five.length === 0) notFound();
-  // Medium cards: open questions outside today's five. First the three that close soonest, then the most-called
-  // question in three different topics (six cards in all, two even rows) (a mix for everyone: sign-up no longer asks for topics).
+  // The side column (zack, 2026-12-23): six short headlines beside the big question. First what closes within a week,
+  // soonest first; if fewer than six do, the most-called other open questions fill it under their own heading. Then
+  // the medium cards below: the most-called question in three topics. No question shows twice on the page.
   const now = siteNow();
   const inFive = new Set(five.map((q) => q.slug));
   const others = (await siteQuestions()).filter((q) => !inFive.has(q.slug) && isOpen(questionState(q, now)));
-  const closing = await withLiveCrowd([...others].sort((a, b) => Date.parse(callsCloseAt(a)) - Date.parse(callsCloseAt(b))).slice(0, 4));
-  const shown = new Set(closing.map((q) => q.slug));
+  const weekOut = now.getTime() + 7 * 24 * 60 * 60 * 1000;
+  const closing = others
+    .filter((q) => Date.parse(callsCloseAt(q)) <= weekOut)
+    .sort((a, b) => Date.parse(callsCloseAt(a)) - Date.parse(callsCloseAt(b)))
+    .slice(0, SIDE_ITEMS);
+  const inClosing = new Set(closing.map((q) => q.slug));
+  const moreOpen = others
+    .filter((q) => !inClosing.has(q.slug))
+    .sort((a, b) => b.forecasters - a.forecasters)
+    .slice(0, SIDE_ITEMS - closing.length);
+  const shown = new Set([...inClosing, ...moreOpen.map((q) => q.slug)]);
   const byTopic = await withLiveCrowd(
     categories.flatMap((c) => {
       const pick = others.filter((q) => q.category === c && !shown.has(q.slug)).sort((a, b) => b.forecasters - a.forecasters)[0];
@@ -151,32 +165,33 @@ export default async function TodayPage({ params }: { params: Promise<{ locale: 
 
       {/* The side column (zack, 2026-12-23): news-style headlines beside the big question, divided by hairlines, like the
           front page. On a phone it sits under the question. */}
-      <aside className="grid content-start gap-8" aria-label={t.landing.front.sideLabel}>
-        {closing.length > 0 && (
-          <section aria-labelledby="closing-title" className="border-t-2 border-ink pt-3">
-            <h2 id="closing-title" className="m-0 font-display text-title-sm font-extrabold">{t.today.closingSoonTitle}</h2>
-            <ol className="m-0 list-none p-0">
-              {closing.map((q, i) => (
-                <li key={q.slug} className="grid grid-cols-[1.75rem_minmax(0,1fr)] gap-2 border-b border-line py-3">
-                  <span className="font-display text-title-sm font-extrabold text-canada tabular" aria-hidden="true">{i + 1}</span>
-                  <div className="grid gap-1">
-                    <CardMeta topic={t.board.categories[q.category]} closes={`${t.question.closes} ${formatShortDate(callsCloseAt(q), locale)}`} />
-                    <Link href={href(q.slug)} className="font-headline text-body font-semibold text-ink hover:underline underline-offset-4">{cardTitle(q, locale)}</Link>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </section>
+      <aside className="grid content-start gap-8" aria-label={t.today.sideLabel}>
+        {[
+          { id: "closing", title: t.today.closingSoonTitle, list: closing },
+          { id: "more-open", title: t.today.moreOpenTitle, list: moreOpen },
+        ].map(
+          (block) =>
+            block.list.length > 0 && (
+              <section key={block.id} aria-labelledby={`${block.id}-title`} className="border-t-2 border-ink pt-3">
+                <h2 id={`${block.id}-title`} className="m-0 font-display text-title-sm font-extrabold">{block.title}</h2>
+                <ol className="m-0 list-none p-0">
+                  {block.list.map((q, i) => (
+                    <li key={q.slug} className="grid grid-cols-[1.75rem_minmax(0,1fr)] gap-2 border-b border-line py-3">
+                      <span className="font-display text-title-sm font-extrabold text-canada tabular" aria-hidden="true">{i + 1}</span>
+                      <div className="grid gap-1">
+                        <CardMeta topic={t.board.categories[q.category]} closes={`${t.question.closes} ${formatShortDate(callsCloseAt(q), locale)}`} />
+                        <Link href={href(q.slug)} className="font-headline text-body font-semibold text-ink hover:underline underline-offset-4">{cardTitle(q, locale)}</Link>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            ),
         )}
-        <section aria-labelledby="how-title" className="grid gap-2 border-t-2 border-ink pt-3">
-          <h2 id="how-title" className="m-0 font-display text-title-sm font-extrabold">{t.landing.how.title}</h2>
-          <p className="m-0 text-body-sm text-ink-2">{t.landing.front.howBody}</p>
-          <Link href={`/${locale}/methodology`} className="text-body-sm font-bold text-link underline underline-offset-4">{t.landing.front.howMore}</Link>
-        </section>
       </aside>
       </div>
 
-      {/* Medium cards you can answer right here: first what closes soonest, then one question from each topic. */}
+      {/* Medium cards you can answer right here: one question from each of three topics. */}
       {[
         { id: "topics", title: t.today.topicsTitle, list: byTopic },
       ].map(
