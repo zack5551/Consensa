@@ -268,8 +268,39 @@ export function CallPanel({ slug, crowd, locale, t, canadaSays, sides, calls, fe
         </h2>
       )}
 
-      {saved && side !== null ? (
-        <div className={`grid gap-3 ${inline ? "" : "mt-4"}`}>
+      {saved && side !== null && inline ? (
+        // On a card, the saved call is one line with a small Change, then one line for Canada's number (coordinator,
+        // 2026-12-23: no clutter). The question page keeps the full result.
+        <div className="grid gap-2">
+          <p role="status" className={`m-0 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 rounded-control px-3 py-2 text-body-sm ${tone[side].soft}`}>
+            <strong className={tone[side].text}>{fill(t.inlineSaved, { side: sides[side], value: pct(sure) })}</strong>
+            <button
+              ref={changeRef}
+              type="button"
+              onClick={() => {
+                focusNext.current = "slider";
+                setSaved(false);
+              }}
+              className="min-h-6 font-semibold text-link underline underline-offset-2"
+            >
+              {t.inlineChange}
+            </button>
+          </p>
+          <p className="m-0 text-body-sm text-ink-2 tabular">
+            {crowdShown ? fill(t.inlineCrowd, { label: canadaSays, yes: pct(crowd) }) : fill(t.inlineWaiting, { label: canadaSays, n: String(MIN_CROWD) })}
+          </p>
+          {signedIn === false && (
+            <p className="m-0 text-caption text-ink-2">
+              {t.nudge.before}{" "}
+              <Link href={welcomeHref(locale, pathname)} className="font-semibold text-link underline underline-offset-2">
+                {t.nudge.link}
+              </Link>{" "}
+              {t.nudge.after}
+            </p>
+          )}
+        </div>
+      ) : saved && side !== null ? (
+        <div className="mt-4 grid gap-3">
           <ResultBars crowd={crowdShown ? crowd : null} chosen={side} sides={sides} summary={`${crowdShown ? `${fill(t.resultsCrowd, { label: canadaSays, yes: pct(crowd), n: count })} ` : ""}${fill(t.resultsYou, { side: sides[side] })}`} pct={pct} />
           <p className="m-0 text-caption text-ink-2 tabular">
             {crowdShown && <span className="whitespace-nowrap font-bold text-canada">{canadaSays}</span>}
@@ -398,7 +429,8 @@ export function CallPanel({ slug, crowd, locale, t, canadaSays, sides, calls, fe
               </div>
 
               {/* What this call would score either way, so the scoring rule is clear before saving. Scored questions only. */}
-              {scored && (
+              {/* The question page explains the score; on a card it would only puzzle a newcomer. */}
+              {scored && !inline && (
                 <p className="mt-3 mb-0 text-caption text-ink-2 tabular">
                   {fill(t.ifResult, { yes: formatBrier(brierScore(toProbability(side, sure) / 100, 1), locale), no: formatBrier(brierScore(toProbability(side, sure) / 100, 0), locale) })}
                 </p>

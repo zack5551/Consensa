@@ -5,7 +5,6 @@ import { formatPercent, formatShortDate } from "@/lib/format";
 import { fill } from "@/lib/text";
 import { callsCloseAt, crowdNow, hasCrowd, type Question } from "@/lib/question";
 import { InlineCall, type InlineCallCopy, type InlineCallQuestion } from "./inline-call";
-import { YourCallBadge } from "./your-call-badge";
 
 type Props = {
   q: Question;
@@ -37,9 +36,8 @@ export function AnswerCard({ q, locale, t, topic, chance, call, copy, className 
         <Link href={href} className="hover:underline underline-offset-4 active:opacity-70">{q.question[locale]}</Link>
       </h3>
       {hasCrowd(q) && <p className="m-0 text-body-sm font-bold text-side-a-text">{fill(chance, { value: formatPercent(crowdNow(q), locale) })}</p>}
-      <YourCallBadge slug={q.slug} template={t.yourCall} format={locale} />
       <div className="mt-auto">
-        <InlineCall q={call} copy={copy} locale={locale} />
+        <InlineCall q={call} copy={copy} locale={locale} yourCall={t.yourCall} />
       </div>
     </article>
   );
