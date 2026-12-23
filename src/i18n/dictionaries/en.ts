@@ -95,6 +95,8 @@ const en = {
       closingSoon: "Closing soon",
       howBody: "Tap Yes or No and say how sure you are. When the official answer comes in, your call is scored. Free, no money, no prizes.",
       howMore: "Learn more",
+      seeAll: "See all",
+      sections: { money: "Money and housing", sports: "Hockey and sports", weather: "Weather and science", screen: "Movies, TV and music", policy: "Politics and policy" },
     },
     how: {
       title: "How it works",
