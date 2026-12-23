@@ -6,7 +6,7 @@ import { addressKey, connectionAllowed } from "@/lib/social-voting/link-checks";
 import { linkProvider } from "@/lib/social-voting/link-providers";
 import { idHmac, oldEnough, SOCIAL_CONSENT_VERSION } from "@/lib/social-voting/link-rules";
 import { checkCallback, LINK_COOKIE, linkCookieOptions } from "@/lib/social-voting/pkce";
-import { emailHash, noStore, sameOrigin, signedIn } from "@/lib/supabase/account-server";
+import { contactHash, noStore, sameOrigin, signedIn } from "@/lib/supabase/account-server";
 
 export const runtime = "nodejs";
 
@@ -72,7 +72,7 @@ export async function GET(request: NextRequest) {
   if (outcome.data !== "linked") return done(outcome.data);
 
   // The consent the person ticked before starting, recorded now that the link exists (kind `socialLink`).
-  const hash = emailHash(me.user.email);
+  const hash = contactHash(me.user);
   const open = await me.admin.from("consent_log").select("id").eq("email_hash", hash).eq("kind", "socialLink").is("withdrawn_at", null);
   const recorded = open.error ? open : (open.data ?? []).length > 0 ? open : await me.admin.from("consent_log").insert({ email_hash: hash, kind: "socialLink", version: SOCIAL_CONSENT_VERSION });
   if (recorded.error) {

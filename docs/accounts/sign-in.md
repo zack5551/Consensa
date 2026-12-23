@@ -38,6 +38,11 @@ sign-ups stay closed until this is done** (launch gate in `docs/security/README.
 
 No code change: Supabase sends the same templates through SES. Cost is about US$0.10 per 1,000 emails.
 
+## 2b. Sign-in by text and with Google (built, off)
+
+See [phone-and-google.md](phone-and-google.md): a code by text through AWS in Montréal, and "Continue with Google"
+for existing accounts. Both are behind switches that default to off.
+
 ## 3. Passkeys: Face ID, fingerprint, phone PIN (prepared, off)
 
 Built into Supabase Auth (still marked experimental; our supabase-js is new enough). **Wait for cansensus.ca:** a

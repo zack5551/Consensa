@@ -14,7 +14,7 @@ export async function GET() {
   if (error) return NextResponse.json({ error: "unavailable" }, { status: 503, headers: noStore });
   const rows = (data ?? []) as ConsentRow[];
   return NextResponse.json(
-    { signedIn: true, email: me.user.email, consents: consentState(rows), termsCurrent: termsCurrent(rows, TERMS_VERSION), termsVersion: TERMS_VERSION },
+    { signedIn: true, email: me.user.contact, consents: consentState(rows), termsCurrent: termsCurrent(rows, TERMS_VERSION), termsVersion: TERMS_VERSION },
     { headers: noStore },
   );
 }

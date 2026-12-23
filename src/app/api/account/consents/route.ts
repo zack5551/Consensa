@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { consentChangeSchema } from "@/lib/account";
 import { rateLimiter } from "@/lib/rate-limit";
-import { emailHash, noStore, sameOrigin, signedIn } from "@/lib/supabase/account-server";
+import { contactHash, noStore, sameOrigin, signedIn } from "@/lib/supabase/account-server";
 import { CONSENT_VERSION } from "@/lib/supabase/config";
 
 const allowChange = rateLimiter({ limit: 20, windowMs: 60_000 });
@@ -19,7 +19,7 @@ export async function POST(request: NextRequest) {
   if (!parsed.success) return NextResponse.json({ error: "invalid" }, { status: 400, headers: noStore });
 
   const { kind, on } = parsed.data;
-  const hash = emailHash(me.user.email);
+  const hash = contactHash(me.user);
   const open = await me.admin.from("consent_log").select("id").eq("email_hash", hash).eq("kind", kind).is("withdrawn_at", null);
   if (open.error) return NextResponse.json({ error: "unavailable" }, { status: 503, headers: noStore });
   const isOn = (open.data ?? []).length > 0;

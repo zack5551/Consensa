@@ -6,7 +6,7 @@ import { serverSupabase } from "@/lib/supabase/server";
 /**
  * The email link lands here: swap the one-time code for a session cookie, then go to a page inside the app (or to the
  * Terms first when they changed, see `landingAfterSignIn`). The 6-digit code in the same email goes through
- * /api/auth/verify-code instead.
+ * /api/auth/verify-code instead. "Continue with Google" (when it's on) comes back here too, with the same `code`.
  */
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = request.nextUrl;
@@ -16,6 +16,11 @@ export async function GET(request: NextRequest) {
   // "other-device": the link was opened in a browser that didn't ask for it (a phone's mail app often uses its own),
   // so the one-time verifier cookie isn't there. Opening the link used up its code too, so the page asks for a new one.
   let reason = "expired";
+  // Google sends the person back with an error instead of a code when Supabase won't sign them in. With public sign-up
+  // off, a Google address that has no CANsensus account yet comes back as signup_disabled: they sign up first.
+  // Only for the Google button (it adds via=google): an expired email link also comes back with an error.
+  const oauthError = searchParams.get("via") === "google" ? (searchParams.get("error_code") ?? searchParams.get("error")) : null;
+  if (oauthError) reason = oauthError === "signup_disabled" || /signup/i.test(searchParams.get("error_description") ?? "") ? "google-no-account" : "google-failed";
   if (supabase && code) {
     const { error } = await supabase.auth.exchangeCodeForSession(code);
     if (!error) return NextResponse.redirect(new URL(await landingAfterSignIn(supabase, next), origin));

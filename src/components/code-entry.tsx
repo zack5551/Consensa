@@ -14,9 +14,10 @@ export function codeDigits(value: string): string {
  * "Or enter the code": the sign-in email carries a short code beside the link. Typing it signs the person in on the
  * device they're already on, which matters on phones, where a mail app often opens the link in its own browser.
  * `landing` is where to go after (already checked). `autoComplete="one-time-code"` lets phones offer the code from the
- * email. Shown only when accounts are on, since the preview sends no email.
+ * email. Shown only when accounts are on, since the preview sends no email. With `phone` instead of `email`, it checks
+ * the code from the text (the caller passes the text's wording in `t`).
  */
-export function CodeEntry({ t, email, landing }: { t: Dictionary["signIn"]["code"]; email: string; landing: string }) {
+export function CodeEntry({ t, email, phone, landing }: { t: Dictionary["signIn"]["code"]; landing: string } & ({ email: string; phone?: undefined } | { phone: string; email?: undefined })) {
   const [code, setCode] = useState("");
   const [problem, setProblem] = useState<"short" | "wrong" | "slow" | "failed" | null>(null);
   const [failedCode, setFailedCode] = useState<string | null>(null);
@@ -34,7 +35,7 @@ export function CodeEntry({ t, email, landing }: { t: Dictionary["signIn"]["code
     setBusy(true);
     setProblem(null);
     try {
-      const res = await fetch("/api/auth/verify-code", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, code, next: landing }) });
+      const res = await fetch("/api/auth/verify-code", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...(phone ? { phone } : { email }), code, next: landing }) });
       const body = (await res.json().catch(() => null)) as { ok?: boolean; to?: string; error?: string } | null;
       if (res.ok && body?.ok && typeof body.to === "string" && body.to.startsWith("/") && !body.to.startsWith("//")) {
         setDone(true);
@@ -55,7 +56,7 @@ export function CodeEntry({ t, email, landing }: { t: Dictionary["signIn"]["code
     setBusy(false);
   }
 
-  const inbox = inboxFor(email);
+  const inbox = email ? inboxFor(email) : null;
   const message = problem === "short" || problem === "wrong" ? t[problem] : problem === "slow" ? t.slow : problem === "failed" ? `${t.failed} ${fill(t.errorCode, { code: failedCode ?? "unknown" })}` : null;
 
   return (

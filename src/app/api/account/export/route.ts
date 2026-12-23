@@ -27,7 +27,7 @@ export async function GET() {
   const now = new Date();
   const body = {
     exportedAt: now.toISOString(),
-    account: { email: me.user.email, createdAt: me.user.createdAt },
+    account: { email: me.user.email, phone: me.user.phone ? `+${me.user.phone}` : null, createdAt: me.user.createdAt },
     profile: profile.data,
     calls: calls.data ?? [],
     consents: consents.data ?? [],

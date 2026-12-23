@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { acceptTermsSchema, termsCurrent, type ConsentRow } from "@/lib/account";
 import { rateLimiter } from "@/lib/rate-limit";
-import { emailHash, noStore, sameOrigin, signedIn } from "@/lib/supabase/account-server";
+import { contactHash, noStore, sameOrigin, signedIn } from "@/lib/supabase/account-server";
 import { TERMS_VERSION } from "@/lib/supabase/config";
 
 const allowAccept = rateLimiter({ limit: 5, windowMs: 60_000 });
@@ -18,7 +18,7 @@ export async function POST(request: NextRequest) {
   const parsed = acceptTermsSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success || parsed.data.version !== TERMS_VERSION) return NextResponse.json({ error: "invalid" }, { status: 400, headers: noStore });
 
-  const hash = emailHash(me.user.email);
+  const hash = contactHash(me.user);
   const rows = await me.admin.from("consent_log").select("kind, version, given_at, withdrawn_at").eq("email_hash", hash).eq("kind", "terms");
   if (rows.error) return NextResponse.json({ error: "unavailable" }, { status: 503, headers: noStore });
   if (!termsCurrent((rows.data ?? []) as ConsentRow[], TERMS_VERSION)) {

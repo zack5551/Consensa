@@ -18,7 +18,7 @@ export async function GET() {
     // supabase-js reports most failures as `error` rather than throwing. No session cookie is a plain "signed out";
     // any other error (an outage, say) is unknown, the same as a throw.
     if (error && !data.user && error.name !== "AuthSessionMissingError") throw error;
-    return NextResponse.json({ signedIn: Boolean(data.user?.email) }, { headers: noStore });
+    return NextResponse.json({ signedIn: Boolean(data.user?.email || data.user?.phone) }, { headers: noStore });
   } catch {
     // Unknown, not "signed out": the page then leaves the answer open instead of guessing.
     return NextResponse.json({ error: "unavailable" }, { status: 503, headers: noStore });

@@ -21,8 +21,15 @@ const read = (f: string) => readFileSync(f, "utf8");
 const routes = files(join(root, "src", "app", "api"), /^route\.ts$/);
 const source = files(join(root, "src"), /\.(ts|tsx)$/);
 
-/** The engine endpoint is called by GitHub Actions or Vercel Cron with a bearer secret, not by a browser. */
-const machineRoutes = ["src/app/api/engine/cycle/route.ts"];
+/**
+ * Called by machines, not browsers, so they prove who's calling with a secret instead of the Origin: the engine endpoint
+ * (GitHub Actions or Vercel Cron, bearer secret compared in constant time) and Supabase's Send SMS hook (a Standard
+ * Webhooks signature, checked in constant time by verifyWebhook).
+ */
+const machineRoutes: Record<string, RegExp> = {
+  "src/app/api/engine/cycle/route.ts": /timingSafeEqual/,
+  "src/app/api/auth/sms-hook/route.ts": /verifyWebhook\(/,
+};
 
 describe("API routes", () => {
   it("finds the routes", () => {
@@ -35,9 +42,10 @@ describe("API routes", () => {
     const writes = /export async function (POST|PUT|PATCH|DELETE)\b/.test(code);
     if (!writes) continue;
 
-    if (machineRoutes.includes(name)) {
-      it(`${name} compares its secret in constant time`, () => {
-        expect(code, "engine endpoint must use timingSafeEqual").toMatch(/timingSafeEqual/);
+    const machine = machineRoutes[name];
+    if (machine) {
+      it(`${name} checks its caller's secret in constant time`, () => {
+        expect(code, "a machine endpoint must check its secret (timingSafeEqual or verifyWebhook)").toMatch(machine);
       });
       continue;
     }
