@@ -12,7 +12,9 @@ import { isPolicy, questionSchema } from "@/lib/question";
 /** The starter questions for the three topics that had none (2026-12-23). */
 const STARTERS = {
   "cost-of-living": ["canada-inflation-2-5pct-dec-2026", "canada-grocery-inflation-1-5pct-dec-2026", "canada-gasoline-10pct-dec-2026", "canada-shelter-costs-1-5pct-dec-2026"],
-  tech: ["bill-c36-second-reading-mar-2027", "sovereign-ai-compute-projects-named-mar-2027", "openai-toronto-office-open-jun-2027"],
+  tech: ["sovereign-ai-compute-projects-named-mar-2027", "openai-toronto-office-open-jun-2027"],
+  // Bill C-36 moved from Tech & AI to Politics & policy (LEX, 2026-12-23): a bill in Parliament is policy, never sponsored.
+  policy: ["bill-c36-second-reading-mar-2027"],
   "canada-world": ["canada-us-tariff-agreement-jan-2027", "canadian-car-trips-from-us-dec-2026", "asean-canada-trade-agreement-signed-jun-2027", "us-section-338-duty-canada-lifted-mar-2027"],
 } as const;
 

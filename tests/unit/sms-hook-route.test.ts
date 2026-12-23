@@ -68,10 +68,16 @@ describe("POST /api/auth/sms-hook", () => {
     expect(sendText).toHaveBeenCalledTimes(3);
   });
 
-  it("caps texts across the whole site at 50 a day, after each number's own limit", async () => {
-    for (let i = 0; i < 50; i++) expect((await post(hook(`1514555${String(1000 + i)}`))).status).toBe(200);
+  it("keeps 30 texts a day for new numbers and 20 for existing accounts, so one side can't use up the other's", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    for (let i = 0; i < 30; i++) expect((await post(hook(`1514555${String(1000 + i)}`))).status).toBe(200);
     expect((await post(hook("15145559999"))).status).toBe(429);
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("sms daily cap reached"));
+    const confirmed = (phone: string) => ({ ...hook(phone), user: { ...hook(phone).user, phone_confirmed_at: "2026-12-01T00:00:00Z" } });
+    for (let i = 0; i < 20; i++) expect((await post(confirmed(`1438555${String(1000 + i)}`))).status).toBe(200);
+    expect((await post(confirmed("14385559999"))).status).toBe(429);
     expect(sendText).toHaveBeenCalledTimes(50);
+    warn.mockRestore();
   });
 
   it("is off without its secret, and reports a failed send without the number", async () => {
