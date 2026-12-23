@@ -38,3 +38,15 @@ describe("GET /api/auth/callback", () => {
     expect((await get("code=abc&next=/fr/q/x?utm_source=a")).headers.get("location")).toBe("https://cansensus.test/fr/sign-in?link=expired");
   });
 });
+
+describe("GET /api/auth/callback after Google", () => {
+  it("sends a Google address with no account to sign-in, with a way to sign up", async () => {
+    const res = await get("via=google&next=/fr/q/x&error=access_denied&error_code=signup_disabled&error_description=Signups+not+allowed");
+    expect(res.headers.get("location")).toBe("https://cansensus.test/fr/sign-in?link=google-no-account&next=/fr/q/x");
+  });
+
+  it("names any other Google failure, and leaves email-link errors as expired", async () => {
+    expect((await get("via=google&error=server_error")).headers.get("location")).toBe("https://cansensus.test/en/sign-in?link=google-failed&next=/en/today");
+    expect((await get("error=access_denied&error_code=otp_expired")).headers.get("location")).toBe("https://cansensus.test/en/sign-in?link=expired&next=/en/today");
+  });
+});

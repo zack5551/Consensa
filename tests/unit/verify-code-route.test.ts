@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const { verifyOtp, consentRows } = vi.hoisted(() => ({
   verifyOtp: vi.fn(async (): Promise<{ error: null | { code?: string; status?: number } }> => ({ error: null })),
@@ -78,5 +78,28 @@ describe("codeDigits", () => {
     expect(codeDigits(" 123-456 ")).toBe("123456");
     expect(codeDigits("12345678901234")).toBe("1234567890");
     expect(codeDigits("abc")).toBe("");
+  });
+});
+
+describe("POST /api/auth/verify-code with a phone", () => {
+  beforeEach(() => {
+    verifyOtp.mockReset().mockResolvedValue({ error: null });
+    vi.resetModules();
+  });
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("checks the code from the text when phone sign-in is on", async () => {
+    vi.stubEnv("NEXT_PUBLIC_SIGNIN_PHONE", "1");
+    const res = await post({ phone: "514 555 1234", code: "123456" });
+    expect(res.status).toBe(200);
+    expect(verifyOtp).toHaveBeenCalledWith({ phone: "+15145551234", token: "123456", type: "sms" });
+  });
+
+  it("refuses a phone while phone sign-in is off, and an email and phone together", async () => {
+    expect((await post({ phone: "514 555 1234", code: "123456" })).status).toBe(400);
+    vi.stubEnv("NEXT_PUBLIC_SIGNIN_PHONE", "1");
+    expect((await post({ phone: "514 555 1234", email: "a@example.com", code: "123456" })).status).toBe(400);
+    expect((await post({ phone: "212 555 1234", code: "123456" })).status).toBe(400);
+    expect(verifyOtp).not.toHaveBeenCalled();
   });
 });

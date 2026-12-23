@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const { botCheck, signInWithOtp, resend, createUser } = vi.hoisted(() => ({
   resend: vi.fn(async (): Promise<{ error: null | { code?: string; status?: number } }> => ({ error: null })),
@@ -149,6 +149,42 @@ describe("POST /api/auth/sign-up", () => {
   it("creates nothing when the bot check fails", async () => {
     botCheck.mockResolvedValue("fail");
     await post({ email: "a@example.com", data, altcha: "bad" });
+    expect(createUser).not.toHaveBeenCalled();
+  });
+});
+
+describe("POST /api/auth/sign-up with a phone", () => {
+  beforeEach(() => {
+    vi.stubEnv("NEXT_PUBLIC_SIGNIN_PHONE", "1");
+    botCheck.mockReset().mockResolvedValue("skipped");
+    signInWithOtp.mockReset().mockResolvedValue({ error: null });
+    resend.mockReset().mockResolvedValue({ error: null });
+    createUser.mockReset().mockResolvedValue({ error: null });
+    vi.resetModules();
+  });
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("makes the account with the phone, marketing always off, and texts the confirm code", async () => {
+    const res = await post({ phone: "514 555 1234", data: { ...data, marketing: true }, altcha: "x" });
+    expect(res.status).toBe(200);
+    expect(createUser).toHaveBeenCalledWith({ phone: "+15145551234", phone_confirm: false, user_metadata: { ...data, marketing: false } });
+    expect(resend).toHaveBeenCalledWith({ type: "sms", phone: "+15145551234" });
+  });
+
+  it("texts a sign-in code when the number already has an account", async () => {
+    createUser.mockResolvedValue({ error: { code: "phone_exists", status: 422 } });
+    expect((await post({ phone: "514 555 1234", data })).status).toBe(200);
+    expect(signInWithOtp).toHaveBeenCalledWith({ phone: "+15145551234", options: { shouldCreateUser: false, channel: "sms" } });
+  });
+
+  it("refuses a phone while it's off, a foreign number, both contacts, and a failed bot check", async () => {
+    expect((await post({ phone: "212 555 1234", data })).status).toBe(400);
+    expect((await post({ phone: "514 555 1234", email: "a@example.com", data })).status).toBe(400);
+    botCheck.mockResolvedValue("fail");
+    expect((await post({ phone: "514 555 1234", data })).status).toBe(403);
+    vi.stubEnv("NEXT_PUBLIC_SIGNIN_PHONE", "");
+    vi.resetModules();
+    expect((await post({ phone: "514 555 1234", data })).status).toBe(400);
     expect(createUser).not.toHaveBeenCalled();
   });
 });

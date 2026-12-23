@@ -1,0 +1,67 @@
+import { NextResponse, type NextRequest } from "next/server";
+import { z } from "zod";
+import { getDictionary } from "@/i18n/get-dictionary";
+import { canadianPhone } from "@/lib/phone";
+import { rateLimiter } from "@/lib/rate-limit";
+import { sendText, smsConfigured } from "@/lib/server/aws-sms";
+import { logErrorCode } from "@/lib/server/error-code-log";
+import { verifyWebhook } from "@/lib/server/webhook-signature";
+import { siteUrl } from "@/lib/site-url";
+import { emailHash, noStore } from "@/lib/supabase/account-server";
+import { fill } from "@/lib/text";
+
+/**
+ * Supabase Auth's "Send SMS hook": Supabase makes the code, signs this request, and we send the text from Montréal
+ * through AWS (`sendText`), so phone numbers and codes never pass through a US texting company. Off twice over: it
+ * does nothing until Supabase is pointed at it (Authentication → Hooks) and the AWS keys and hook secret are set.
+ *
+ * Env: SEND_SMS_HOOK_SECRET (the "v1,whsec_…" secret Supabase shows for the hook, Vercel type Secret).
+ */
+export const dynamic = "force-dynamic";
+
+const payloadSchema = z.object({
+  user: z.object({ phone: z.string().max(20), user_metadata: z.object({ locale: z.string().max(5).optional() }).passthrough().optional() }).passthrough(),
+  sms: z.object({ otp: z.string().regex(/^\d{4,10}$/) }).passthrough(),
+});
+
+/**
+ * Texts cost money, so a number gets at most 3 a quarter hour and 6 a day from this server instance, whatever
+ * Supabase's own limits say. Keyed by a hash of the number, never the number.
+ */
+const allowShort = rateLimiter({ limit: 3, windowMs: 15 * 60_000 });
+const allowDay = rateLimiter({ limit: 6, windowMs: 24 * 60 * 60_000 });
+
+/** Supabase reads `error.message` from a non-2xx answer and shows the person a generic failure. */
+const fail = (status: number, message: string) => NextResponse.json({ error: { http_code: status, message } }, { status, headers: noStore });
+
+export async function POST(request: NextRequest) {
+  const secret = process.env.SEND_SMS_HOOK_SECRET;
+  if (!secret || !smsConfigured()) return fail(503, "texting is off");
+  const body = await request.text();
+  if (body.length > 20_000 || !verifyWebhook(secret, request.headers, body)) return fail(401, "bad signature");
+  const parsed = payloadSchema.safeParse(parseJson(body));
+  if (!parsed.success) return fail(400, "bad payload");
+  const to = canadianPhone(parsed.data.user.phone);
+  // Only Canadian numbers: the form checks too, and AWS blocks other countries, but a hook call is the last place it can stop for free.
+  if (!to) return fail(400, "canadian numbers only");
+  const key = emailHash(`tel:${to}`);
+  if (!allowShort(key) || !allowDay(key)) return fail(429, "too many texts");
+
+  const locale = parsed.data.user.user_metadata?.locale === "fr" ? "fr" : "en";
+  const host = new URL(siteUrl()).host;
+  const text = fill(getDictionary(locale).signIn.phone.sms, { code: parsed.data.sms.otp, host });
+  const sent = await sendText(to, text);
+  if (!sent.ok) {
+    logErrorCode("sms send failed", sent.code);
+    return fail(502, "text not sent");
+  }
+  return NextResponse.json({}, { headers: noStore });
+}
+
+function parseJson(text: string): unknown {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return null;
+  }
+}

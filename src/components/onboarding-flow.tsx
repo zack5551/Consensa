@@ -11,6 +11,8 @@ import type { Dictionary } from "@/i18n/dictionaries/en";
 import { setBotWidgetStrings, solveBotCheck } from "@/lib/bot-check-client";
 import { CONSENT_VERSION, DISCLAIMER_VERSION, type SignupMetadata } from "@/lib/supabase/config";
 import { accountsEnabled } from "@/lib/supabase/env";
+import { canadianPhone, formatPhone } from "@/lib/phone";
+import { phoneSignInOn } from "@/lib/sign-in-options";
 import { emailSchema, isAdult, PROFILE_STORAGE_KEY, regionChoices, stepNumber, steps, todayInToronto, type RegionChoice, type Step } from "@/lib/onboarding";
 import type { Category } from "@/lib/question";
 import { landingPath } from "@/lib/return-path";
@@ -25,6 +27,8 @@ type Props = {
   regionNames: Dictionary["province"]["names"];
   /** The "enter the code from the email" strings, shared with sign-in. */
   codeT: Dictionary["signIn"]["code"];
+  /** The same for a code by text (used only when phone sign-in is on). */
+  phoneCodeT: Pick<Dictionary["signIn"]["phone"], "codeLabel" | "codeHint" | "codeShort" | "codeWrong">;
   /** The page to come back to (already checked with returnPath on the page), e.g. the question someone was on. */
   next?: string | null;
 };
@@ -35,7 +39,10 @@ type StoredProfile = {
   adult: true;
   region: RegionChoice;
   topics: Category[];
+  /** Empty when they signed up with a phone instead. */
   email: string;
+  /** E.164, only for a phone sign-up (when phone sign-in is on). */
+  phone?: string;
   consents: { terms: true; disclaimer?: { version: string; agreed?: true; readToEnd?: true }; dataLicensing: boolean; analytics: boolean; marketing: boolean; at: string };
 };
 
@@ -66,7 +73,7 @@ function readDraft(): Draft {
  * last step emails a link that finishes creating the account. With `next`, the link and the last step bring
  * people back to that page (the question they were on) instead of today.
  */
-export function OnboardingFlow({ locale, t, regionNames, codeT, next = null }: Props) {
+export function OnboardingFlow({ locale, t, regionNames, codeT, phoneCodeT, next = null }: Props) {
   const [step, setStep] = useState<Step>("age");
   const [blocked, setBlocked] = useState(false);
   const [draft, setDraft] = useState<Draft>({ region: null });
@@ -118,7 +125,7 @@ export function OnboardingFlow({ locale, t, regionNames, codeT, next = null }: P
       setSending(true);
       setBotWidgetStrings(locale, t.botWidget);
       return solveBotCheck()
-        .then((altcha) => fetch("/api/auth/sign-up", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: profile.email, data, altcha, ...(next ? { next } : {}) }) }))
+        .then((altcha) => fetch("/api/auth/sign-up", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...(profile.phone ? { phone: profile.phone } : { email: profile.email }), data, altcha, ...(next ? { next } : {}) }) }))
         .then(async (res) => {
           const body = res.ok ? null : ((await res.json().catch(() => null)) as { error?: string } | null);
           setLinkFailed(res.ok ? null : (body?.error ?? `http_${res.status}`).replace(/\s/g, "_"));
@@ -245,13 +252,14 @@ export function OnboardingFlow({ locale, t, regionNames, codeT, next = null }: P
           locale={locale}
           headingRef={heading}
           back={backButton}
-          onDone={(email, consents) => {
+          onDone={(contact, consents) => {
             const profile: StoredProfile = {
               locale,
               adult: true,
               region: draft.region ?? "none",
               topics: [],
-              email,
+              email: "email" in contact ? contact.email : "",
+              ...("phone" in contact ? { phone: contact.phone } : {}),
               consents: { terms: true, disclaimer: { version: DISCLAIMER_VERSION, agreed: true }, ...consents, at: new Date().toISOString() },
             };
             try {
@@ -276,7 +284,7 @@ export function OnboardingFlow({ locale, t, regionNames, codeT, next = null }: P
         "Make your first call" belong to the preview only; with accounts on, the code lands people back where they were.
       */}
       {step === "done" && saved && accountsEnabled && (
-        <Panel headingRef={heading} title={t.check.title} body={fill(t.check.body, { email: saved.email })}>
+        <Panel headingRef={heading} title={saved.phone ? t.check.phoneTitle : t.check.title} body={saved.phone ? fill(t.check.phoneBody, { phone: formatPhone(saved.phone) }) : fill(t.check.body, { email: saved.email })}>
           {linkFailed === "disposable" ? (
             // A throwaway address was refused before any account was made: back to the email step to use another one.
             <div className="grid gap-3">
@@ -297,12 +305,16 @@ export function OnboardingFlow({ locale, t, regionNames, codeT, next = null }: P
               </button>
             </div>
           ) : (
-            <CodeEntry t={codeT} email={saved.email} landing={landingPath(locale, next)} />
+            saved.phone ? (
+              <CodeEntry t={{ ...codeT, label: phoneCodeT.codeLabel, hint: phoneCodeT.codeHint, short: phoneCodeT.codeShort, wrong: phoneCodeT.codeWrong }} phone={saved.phone} landing={landingPath(locale, next)} />
+            ) : (
+              <CodeEntry t={codeT} email={saved.email} landing={landingPath(locale, next)} />
+            )
           )}
-          <MailHelp t={t} sending={sending} sentAt={sentAt} resent={resent} failed={Boolean(linkFailed)} onResend={() => void sendCode(saved).then((ok) => setResent(ok))} />
+          <MailHelp t={t} byText={Boolean(saved.phone)} sending={sending} sentAt={sentAt} resent={resent} failed={Boolean(linkFailed)} onResend={() => void sendCode(saved).then((ok) => setResent(ok))} />
           {linkFailed !== "disposable" && (
           <button type="button" onClick={() => go("account")} className="inline-flex min-h-11 items-center justify-self-start rounded-control px-3 text-body-sm font-semibold text-link underline underline-offset-2 hover:bg-sunken">
-            {t.check.wrongEmail}
+            {saved.phone ? t.check.wrongPhone : t.check.wrongEmail}
           </button>
           )}
         </Panel>
@@ -336,6 +348,7 @@ const RESEND_WAIT_MS = 60_000;
 
 function MailHelp({
   t,
+  byText,
   sending,
   sentAt,
   resent,
@@ -343,6 +356,8 @@ function MailHelp({
   onResend,
 }: {
   t: Dictionary["onboarding"];
+  /** A code by text: no spam folder to check. */
+  byText: boolean;
   sending: boolean;
   sentAt: number;
   resent: boolean;
@@ -357,7 +372,7 @@ function MailHelp({
   const wait = sentAt ? Math.max(0, Math.ceil((sentAt + RESEND_WAIT_MS - now) / 1000)) : 0;
   return (
     <div className="grid gap-3 border-t border-line pt-5">
-      {!failed && <p className="m-0 text-body-sm text-ink-2">{t.check.spam}</p>}
+      {!failed && !byText && <p className="m-0 text-body-sm text-ink-2">{t.check.spam}</p>}
       {!failed && (
         <button type="button" disabled={sending || wait > 0} onClick={onResend} className="min-h-11 justify-self-start rounded-control border border-line px-4 py-2 text-body-sm font-semibold tabular hover:bg-sunken disabled:cursor-not-allowed disabled:opacity-60">
           {wait > 0 ? fill(t.check.resendIn, { seconds: wait }) : t.check.resend}
@@ -460,31 +475,39 @@ function AccountStep({
 }: {
   t: Dictionary["onboarding"];
   /** What they entered before, when they come back from "Wrong email? Change it": nothing to tick or read again. */
-  initial: { email: string; consents: { dataLicensing: boolean; analytics: boolean; marketing: boolean } } | null;
+  initial: { email: string; phone?: string; consents: { dataLicensing: boolean; analytics: boolean; marketing: boolean } } | null;
   locale: Locale;
   headingRef: React.RefObject<HTMLHeadingElement | null>;
   back: ReactNode;
-  onDone: (email: string, consents: { dataLicensing: boolean; analytics: boolean; marketing: boolean }) => void;
+  onDone: (contact: { email: string } | { phone: string }, consents: { dataLicensing: boolean; analytics: boolean; marketing: boolean }) => void;
 }) {
+  // Phone first when it's on (zack, 2026-12-23), with email one tap away. Off: email only, as before.
+  const [byPhone, setByPhone] = useState(phoneSignInOn && (initial ? Boolean(initial.phone) : true));
+  const [phone, setPhone] = useState(initial?.phone ? formatPhone(initial.phone) : "");
   const [email, setEmail] = useState(initial?.email ?? "");
   const [left, setLeft] = useState(false);
   const [terms, setTerms] = useState(Boolean(initial));
   const [dataLicensing, setDataLicensing] = useState(initial?.consents.dataLicensing ?? false);
   const [analytics, setAnalytics] = useState(initial?.consents.analytics ?? false);
   const [marketing, setMarketing] = useState(initial?.consents.marketing ?? false);
-  const [errors, setErrors] = useState<{ email?: boolean; terms?: boolean }>({});
+  const [errors, setErrors] = useState<{ email?: boolean; phone?: boolean; terms?: boolean }>({});
+  const phoneRef = useRef<HTMLInputElement>(null);
   const emailRef = useRef<HTMLInputElement>(null);
   const termsRef = useRef<HTMLInputElement>(null);
   const ids = useId();
 
   function submit(e: FormEvent) {
     e.preventDefault();
-    const emailOk = emailSchema.safeParse(email.trim()).success;
-    const next = { email: !emailOk, terms: !terms };
+    const e164 = byPhone ? canadianPhone(phone) : null;
+    const emailOk = !byPhone && emailSchema.safeParse(email.trim()).success;
+    const next = { email: !byPhone && !emailOk, phone: byPhone && !e164, terms: !terms };
     setErrors(next);
     if (next.email) return emailRef.current?.focus();
+    if (next.phone) return phoneRef.current?.focus();
     if (next.terms) return termsRef.current?.focus();
-    onDone(email.trim(), { dataLicensing, analytics, marketing });
+    // Marketing is email only (CASL), so a phone account never has it.
+    if (e164) onDone({ phone: e164 }, { dataLicensing, analytics, marketing: false });
+    else onDone({ email: email.trim() }, { dataLicensing, analytics, marketing });
   }
 
   const linkClass = "font-semibold text-link underline underline-offset-2";
@@ -495,8 +518,42 @@ function AccountStep({
   };
 
   return (
-    <Panel headingRef={headingRef} title={t.account.title} body={t.account.body}>
+    <Panel headingRef={headingRef} title={t.account.title} body={byPhone ? t.account.phoneBody : t.account.body}>
       <form onSubmit={submit} noValidate className="grid gap-6">
+        {byPhone ? (
+        <div className="grid gap-2">
+          <label htmlFor={`${ids}-phone`} className="text-body font-semibold">
+            {t.account.phone}
+          </label>
+          <div className="flex items-stretch gap-2">
+            <span className="inline-flex h-12 items-center rounded-control border border-line bg-sunken px-3 text-body font-semibold text-ink-2 tabular" aria-hidden="true">
+              +1
+            </span>
+            <input
+              ref={phoneRef}
+              id={`${ids}-phone`}
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel-national"
+              maxLength={20}
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              aria-invalid={errors.phone || undefined}
+              aria-describedby={`${ids}-phone-hint${errors.phone ? ` ${ids}-phone-err` : ""}`}
+              className="h-12 w-full rounded-control border border-control bg-surface px-3 text-body text-ink tabular aria-[invalid]:border-[var(--cn-danger)]"
+            />
+          </div>
+          <p id={`${ids}-phone-hint`} className="m-0 text-caption text-ink-2">
+            {t.account.phoneHint}
+          </p>
+          {errors.phone && (
+            <p id={`${ids}-phone-err`} className="m-0 text-body-sm font-semibold text-[var(--cn-danger)]">
+              {t.account.phoneInvalid}
+            </p>
+          )}
+          <SwitchContact label={t.account.useEmail} onSwitch={() => { setByPhone(false); setErrors({}); }} />
+        </div>
+        ) : (
         <div className="grid gap-2">
           <label htmlFor={`${ids}-email`} className="text-body font-semibold">
             {t.account.email}
@@ -523,7 +580,9 @@ function AccountStep({
             </p>
           )}
           <EmailSuggestion email={email} show={left} t={t.account} onUse={setEmail} />
+          {phoneSignInOn && <SwitchContact label={t.account.usePhone} onSwitch={() => { setByPhone(true); setErrors({}); }} />}
         </div>
+        )}
 
         {/*
           One required tick for the Terms and the disclaimer (Sean and LEX, 2026-12-22): the disclaimer is part of the
@@ -567,9 +626,11 @@ function AccountStep({
           <Consent id={`${ids}-stats`} checked={analytics} onChange={setAnalytics} tag={t.account.optional}>
             {t.account.analytics}
           </Consent>
-          <Consent id={`${ids}-mkt`} checked={marketing} onChange={setMarketing} tag={t.account.optional}>
-            {t.account.marketing}
-          </Consent>
+          {!byPhone && (
+            <Consent id={`${ids}-mkt`} checked={marketing} onChange={setMarketing} tag={t.account.optional}>
+              {t.account.marketing}
+            </Consent>
+          )}
         </fieldset>
 
         <Actions back={back}>
@@ -618,5 +679,13 @@ function Consent({
         {tag && <span className="text-caption text-ink-2">{tag}</span>}
       </label>
     </div>
+  );
+}
+
+function SwitchContact({ label, onSwitch }: { label: string; onSwitch: () => void }) {
+  return (
+    <button type="button" onClick={onSwitch} className="inline-flex min-h-11 items-center justify-self-start rounded-control px-1 text-body-sm font-semibold text-link underline underline-offset-2 hover:bg-sunken">
+      {label}
+    </button>
   );
 }

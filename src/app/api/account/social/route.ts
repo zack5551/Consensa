@@ -5,7 +5,7 @@ import { socialEnv } from "@/lib/social-voting/env";
 import { idHmac } from "@/lib/social-voting/link-rules";
 import { linkProvider } from "@/lib/social-voting/link-providers";
 import { platforms, platformSchema } from "@/lib/social-voting/types";
-import { emailHash, noStore, sameOrigin, signedIn } from "@/lib/supabase/account-server";
+import { contactHash, noStore, sameOrigin, signedIn } from "@/lib/supabase/account-server";
 
 const allowUnlink = rateLimiter({ limit: 10, windowMs: 60_000 });
 const off = () => NextResponse.json({ error: "not found" }, { status: 404, headers: noStore });
@@ -56,7 +56,7 @@ export async function DELETE(request: NextRequest) {
   }
   const left = await me.admin.from("social_links").select("platform", { count: "exact", head: true }).eq("user_id", me.user.id);
   if (!left.error && (left.count ?? 0) === 0) {
-    await me.admin.from("consent_log").update({ withdrawn_at: new Date().toISOString() }).eq("email_hash", emailHash(me.user.email)).eq("kind", "socialLink").is("withdrawn_at", null);
+    await me.admin.from("consent_log").update({ withdrawn_at: new Date().toISOString() }).eq("email_hash", contactHash(me.user)).eq("kind", "socialLink").is("withdrawn_at", null);
   }
   return NextResponse.json({ ok: true }, { headers: noStore });
 }
