@@ -1,19 +1,19 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { canadianPhone } from "@/lib/phone";
-import { rateLimiter } from "@/lib/rate-limit";
 import { verifyBotCheck } from "@/lib/server/bot-check";
 import { logErrorCode } from "@/lib/server/error-code-log";
 import { callerIp } from "@/lib/server/proxy-check";
+import { allowAll, sharedLimiter } from "@/lib/server/shared-limit";
 import { phoneSignInEnabled } from "@/lib/sign-in-options";
 import { emailHash, noStore, sameOrigin } from "@/lib/supabase/account-server";
 import { serverSupabase } from "@/lib/supabase/server";
 
 const bodySchema = z.object({ phone: z.string().max(40), altcha: z.string().max(4096).nullable().optional() }).strict();
 
-/** Each text costs money: 5 asks a quarter hour per caller, 3 per number (by hash, never the number). */
-const allowCaller = rateLimiter({ limit: 5, windowMs: 15 * 60_000 });
-const allowNumber = rateLimiter({ limit: 3, windowMs: 15 * 60_000 });
+/** Each text costs money: 5 asks a quarter hour per caller, 3 per number (by hash, never the number), counted in the database. */
+const allowCaller = sharedLimiter({ bucket: "phone-code:caller", limit: 5, windowMs: 15 * 60_000 });
+const allowNumber = sharedLimiter({ bucket: "phone-code:number", limit: 3, windowMs: 15 * 60_000 });
 
 /**
  * "Text me a code" for someone who already has an account. It goes through the server, not straight from the browser
@@ -28,7 +28,7 @@ export async function POST(request: NextRequest) {
   const phone = parsed.success ? canadianPhone(parsed.data.phone) : null;
   if (!parsed.success || !phone) return NextResponse.json({ error: "invalid phone" }, { status: 400, headers: noStore });
   const caller = callerIp(request.headers, Boolean(process.env.VERCEL)) ?? "unknown";
-  if (!allowCaller(caller) || !allowNumber(emailHash(`tel:${phone}`))) return slowDown();
+  if (!(await allowAll([[allowCaller, caller], [allowNumber, emailHash(`tel:${phone}`)]]))) return slowDown();
 
   const supabase = await serverSupabase();
   if (!supabase) return NextResponse.json({ error: "accounts off" }, { status: 404, headers: noStore });

@@ -56,7 +56,7 @@ describe("API routes", () => {
 
     if (!name.endsWith("auth/sign-out/route.ts")) {
       it(`${name} is rate-limited and validates its body (rules 8 and 9)`, () => {
-        expect(code, "a write route needs a rateLimiter").toMatch(/rateLimiter\(/);
+        expect(code, "a write route needs a rateLimiter or sharedLimiter").toMatch(/rateLimiter\(|sharedLimiter\(/);
         expect(code, "a write route needs a Zod safeParse").toMatch(/safeParse\(/);
       });
     }

@@ -1,6 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
-import { rateLimiter } from "@/lib/rate-limit";
 import { logErrorCode } from "@/lib/server/error-code-log";
 import { verifyBotCheck } from "@/lib/server/bot-check";
 import { noStore, sameOrigin } from "@/lib/supabase/account-server";
@@ -9,6 +8,7 @@ import { landingPath } from "@/lib/return-path";
 import { serverSupabase } from "@/lib/supabase/server";
 import { adminSupabase } from "@/lib/supabase/admin";
 import { callerIp } from "@/lib/server/proxy-check";
+import { sharedLimiter } from "@/lib/server/shared-limit";
 import { isDisposableEmail } from "@/lib/server/disposable-email";
 import { canadianPhone } from "@/lib/phone";
 import { phoneSignInEnabled } from "@/lib/sign-in-options";
@@ -16,10 +16,10 @@ import { emailHash } from "@/lib/supabase/account-server";
 
 const bodySchema = z.object({ email: z.string().trim().email().max(254).optional(), phone: z.string().max(40).optional(), data: signupMetadataSchema, altcha: z.string().max(4096).nullable().optional(), next: z.string().max(MAX_NEXT_LENGTH).optional() }).strict();
 
-/** At most 10 sign-up attempts a minute per caller on this server instance. The address is only a key in memory: never logged or stored. */
-const allowSignUp = rateLimiter({ limit: 10, windowMs: 60_000 });
+/** At most 10 sign-up attempts a minute per caller, counted in the database. The address is never logged or stored: the counter holds only a hash. */
+const allowSignUp = sharedLimiter({ bucket: "sign-up:caller", limit: 10, windowMs: 60_000 });
 /** Texts cost money: at most 3 sign-up texts a quarter hour per number (by hash, never the number). */
-const allowNumber = rateLimiter({ limit: 3, windowMs: 15 * 60_000 });
+const allowNumber = sharedLimiter({ bucket: "sign-up:number", limit: 3, windowMs: 15 * 60_000 });
 
 /**
  * Sign-up goes through here so the bot check is verified on the server before Supabase creates the account (the
@@ -33,7 +33,7 @@ function linkOrigin(request: NextRequest): string {
 
 export async function POST(request: NextRequest) {
   if (!sameOrigin(request)) return NextResponse.json({ error: "forbidden" }, { status: 403, headers: noStore });
-  if (!allowSignUp(callerIp(request.headers, Boolean(process.env.VERCEL)) ?? "unknown")) return NextResponse.json({ error: "slow down" }, { status: 429, headers: { ...noStore, "Retry-After": "60" } });
+  if (!(await allowSignUp(callerIp(request.headers, Boolean(process.env.VERCEL)) ?? "unknown"))) return NextResponse.json({ error: "slow down" }, { status: 429, headers: { ...noStore, "Retry-After": "60" } });
   const parsed = bodySchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "invalid" }, { status: 400, headers: noStore });
   if (parsed.data.phone !== undefined) return phoneSignUp(request, parsed.data.phone, parsed.data);
@@ -89,7 +89,7 @@ async function phoneSignUp(request: NextRequest, raw: string, body: z.infer<type
   if (!phoneSignInEnabled() || body.email !== undefined) return NextResponse.json({ error: "invalid" }, { status: 400, headers: noStore });
   const phone = canadianPhone(raw);
   if (!phone) return NextResponse.json({ error: "invalid phone" }, { status: 400, headers: noStore });
-  if (!allowNumber(emailHash(`tel:${phone}`))) return slowDown();
+  if (!(await allowNumber(emailHash(`tel:${phone}`)))) return slowDown();
   const supabase = await serverSupabase();
   const admin = adminSupabase();
   if (!supabase || !admin) return NextResponse.json({ error: "accounts off" }, { status: 404, headers: noStore });

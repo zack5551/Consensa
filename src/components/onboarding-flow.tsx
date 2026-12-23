@@ -545,6 +545,7 @@ function AccountStep({
           </div>
           <p id={`${ids}-phone-hint`} className="m-0 text-caption text-ink-2">
             {t.account.phoneHint}
+            <span className="block">{t.account.phoneRates}</span>
           </p>
           {errors.phone && (
             <p id={`${ids}-phone-err`} className="m-0 text-body-sm font-semibold text-[var(--cn-danger)]">

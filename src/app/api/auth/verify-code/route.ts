@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
-import { rateLimiter } from "@/lib/rate-limit";
+import { allowAll, sharedLimiter } from "@/lib/server/shared-limit";
 import { landingAfterSignIn } from "@/lib/server/after-sign-in";
 import { logErrorCode } from "@/lib/server/error-code-log";
 import { callerIp } from "@/lib/server/proxy-check";
@@ -38,12 +38,12 @@ function contactOf(body: z.infer<typeof codeSchema>): Contact | null {
 }
 
 /**
- * Wrong guesses are capped twice over, in this server instance's memory: per caller, and per address (by hash only,
+ * Wrong guesses are capped twice over, in a database counter every server shares: per caller, and per address (by hash only,
  * never the address itself), so a code can't be guessed by spreading tries. Supabase Auth also limits verify calls,
  * and a code expires after 15 minutes either way.
  */
-const allowCaller = rateLimiter({ limit: 10, windowMs: 60_000 });
-const allowAddress = rateLimiter({ limit: 5, windowMs: 15 * 60_000 });
+const allowCaller = sharedLimiter({ bucket: "verify-code:caller", limit: 10, windowMs: 60_000 });
+const allowAddress = sharedLimiter({ bucket: "verify-code:contact", limit: 5, windowMs: 15 * 60_000 });
 
 /**
  * The 6-digit code from the sign-in email, or from the text when phone sign-in is on. It signs the person in on the device they're already using, which the
@@ -59,7 +59,7 @@ export async function POST(request: NextRequest) {
   const { code } = parsed.data;
   const caller = callerIp(request.headers, Boolean(process.env.VERCEL)) ?? "unknown";
   const key = emailHash("email" in contact ? contact.email : `tel:${contact.phone}`);
-  if (!allowCaller(caller) || !allowAddress(key)) return NextResponse.json({ error: "slow down" }, { status: 429, headers: { ...noStore, "Retry-After": "60" } });
+  if (!(await allowAll([[allowCaller, caller], [allowAddress, key]]))) return NextResponse.json({ error: "slow down" }, { status: 429, headers: { ...noStore, "Retry-After": "60" } });
 
   const supabase = await serverSupabase();
   if (!supabase) return NextResponse.json({ error: "accounts off" }, { status: 404, headers: noStore });

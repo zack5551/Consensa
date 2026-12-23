@@ -117,3 +117,15 @@ describe("show more", () => {
     }
   });
 });
+
+describe("day move privacy floor (AEGIS, 2026-12-23)", () => {
+  const moved = sampleQuestions.find((q) => toBoardRow(q, SAMPLE_NOW).day !== 0);
+  it("keeps a day's move on a crowd of 50 calls or more", () => {
+    expect(moved).toBeDefined();
+  });
+  it("hides it while a live crowd is under 50 calls or empty, so it can't give away one person's call", () => {
+    if (!moved) return;
+    expect(toBoardRow({ ...moved, fewCalls: true }, SAMPLE_NOW).day).toBe(0);
+    expect(toBoardRow({ ...moved, noCrowd: true }, SAMPLE_NOW).day).toBe(0);
+  });
+});
