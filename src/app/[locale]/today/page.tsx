@@ -108,11 +108,12 @@ export default async function TodayPage({ params }: { params: Promise<{ locale: 
         {hasCrowd(lead) ? (
           <>
             <div className="grid gap-3">
-              <p className="m-0 flex items-baseline gap-3">
-                <span className="font-display text-stat font-extrabold tabular text-side-a-text">{pct(leadYes)}</span>
-                <span className="grid text-body-sm text-ink-2">
-                  <span className="font-bold text-canada">{t.question.canadaSays}</span>
-                  {t.question.chance}
+              {/* Label on top, then the number and "chance" on one baseline, all flush left (as on the front page). */}
+              <p className="m-0 grid gap-1">
+                <span className="text-body-sm font-bold text-canada">{t.question.canadaSays}</span>
+                <span className="flex items-baseline gap-2">
+                  <span className="font-display text-stat font-extrabold leading-none tracking-tight text-side-a-text">{pct(leadYes)}</span>
+                  <span className="text-body text-ink-2">{t.question.chance}</span>
                 </span>
               </p>
               <CrowdBar yes={leadYes} yesLabel={`${t.question.yes} ${pct(leadYes)}`} noLabel={`${t.question.no} ${pct(100 - leadYes)}`} />

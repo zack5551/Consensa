@@ -1,22 +1,61 @@
-<!-- Supabase → Authentication → Emails → "Confirm signup". Paste everything below this line into the Message body.
-     Subject: {{ if eq .Data.locale "fr" }}Votre code pour terminer votre compte CANsensus : {{ .Token }}{{ else }}Your code to finish your CANsensus account: {{ .Token }}{{ end }}
-     No images, web fonts or tracking: nothing in this email calls another server. -->
-<div style="font-family:Inter,Arial,Helvetica,sans-serif;max-width:480px;margin:0 auto;padding:24px;color:#14171f;line-height:1.5">
 {{ if eq .Data.locale "fr" }}
-  <p style="font-size:20px;font-weight:700;margin:0 0 16px">Terminez la création de votre compte</p>
-  <p style="margin:0 0 8px">Entrez ce code sur l’écran où vous avez créé votre compte :</p>
-  <p style="font-size:32px;font-weight:800;letter-spacing:6px;margin:0 0 24px">{{ .Token }}</p>
-  <p style="margin:0 0 24px">Ou touchez ce lien : <a href="{{ .ConfirmationURL }}">terminer mon compte CANsensus</a></p>
-  <p style="margin:0 0 8px;color:#4a5160;font-size:14px">L’un ou l’autre fonctionne une seule fois, pendant 15 minutes. Si vous n’avez rien demandé, ignorez ce courriel : aucun compte n’est créé sans ce code.</p>
-  <p style="margin:24px 0 0;color:#4a5160;font-size:12px">En vous connectant, vous acceptez nos <a href="{{ .SiteURL }}/fr/terms">conditions d’utilisation</a> et notre <a href="{{ .SiteURL }}/fr/disclaimer">avis de non-responsabilité</a>. CANsensus est gratuit, sans argent ni prix, et ses résultats ne sont ni un sondage scientifique ni un conseil.</p>
-  <p style="margin:24px 0 0;color:#4a5160;font-size:12px">CANsensus · Gratuit · Sans argent · Sans prix à gagner · 18 ans et plus</p>
+<div style="display:none;max-height:0;overflow:hidden;opacity:0">Votre code CANsensus : {{ .Token }}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F2F0ED;padding:24px 12px">
+<tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#FEFCF9;border:1px solid #E4E2E0;border-top:4px solid #C8102E;border-radius:16px">
+<tr><td style="padding:28px 28px 8px;font-family:Inter,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
+<p style="margin:0 0 28px;font-size:22px;font-weight:800;letter-spacing:-0.3px;color:#14213D">CANsensus</p>
+<h1 style="margin:0 0 8px;font-size:24px;line-height:1.25;font-weight:800;color:#14213D">Terminez votre compte</h1>
+<p style="margin:0 0 20px;font-size:16px;line-height:1.5;color:#4D5972">Entrez ce code sur l’écran où vous avez créé votre compte :</p>
+</td></tr>
+<tr><td style="padding:0 28px;font-family:Inter,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F2F0ED;border:1px solid #CCCAC7;border-radius:12px">
+<tr><td align="center" style="padding:20px 8px 8px;font-family:Menlo,Consolas,'Courier New',monospace;font-size:40px;line-height:1;font-weight:700;letter-spacing:10px;color:#14213D">{{ .Token }}</td></tr>
+<tr><td align="center" style="padding:0 8px 16px;font-size:13px;color:#4D5972;font-family:Inter,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">Fonctionne une seule fois, pendant 15 minutes.</td></tr>
+</table>
+</td></tr>
+<tr><td style="padding:24px 28px 0;font-family:Inter,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
+<p style="margin:0 0 10px;font-size:14px;color:#4D5972">Ou touchez ce bouton sur cet appareil :</p>
+<a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#14213D;color:#FEFCF9;text-decoration:none;font-size:16px;font-weight:700;padding:12px 22px;border-radius:10px">Terminer mon compte</a>
+</td></tr>
+<tr><td style="padding:24px 28px 28px;font-family:Inter,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
+<p style="margin:0 0 12px;font-size:13px;line-height:1.5;color:#5F6B85">Vous n’avez rien demandé? Ignorez ce courriel. Aucun compte n’est créé sans ce code.</p>
+<p style="margin:0;font-size:12px;line-height:1.5;color:#5F6B85">En vous connectant, vous acceptez nos <a href="{{ .SiteURL }}/fr/terms" style="color:#015F58">conditions d’utilisation</a> et notre <a href="{{ .SiteURL }}/fr/disclaimer" style="color:#015F58">avis de non-responsabilité</a>. CANsensus est gratuit, sans argent ni prix, et ses résultats ne sont ni un sondage scientifique ni un conseil.</p>
+</td></tr>
+</table>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px">
+<tr><td align="center" style="padding:16px 8px 0;font-size:12px;line-height:1.6;color:#5F6B85;font-family:Inter,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">Ce que le Canada prévoit, province par province.<br>Gratuit · Sans argent · Sans prix à gagner · 18 ans et plus</td></tr>
+</table>
+</td></tr>
+</table>
 {{ else }}
-  <p style="font-size:20px;font-weight:700;margin:0 0 16px">Finish creating your account</p>
-  <p style="margin:0 0 8px">Enter this code on the screen where you made your account:</p>
-  <p style="font-size:32px;font-weight:800;letter-spacing:6px;margin:0 0 24px">{{ .Token }}</p>
-  <p style="margin:0 0 24px">Or tap this link: <a href="{{ .ConfirmationURL }}">finish my CANsensus account</a></p>
-  <p style="margin:0 0 8px;color:#4a5160;font-size:14px">Either one works once, for 15 minutes. If you didn’t ask for this, ignore this email: no account is made without this code.</p>
-  <p style="margin:24px 0 0;color:#4a5160;font-size:12px">Signing in means you agree to our <a href="{{ .SiteURL }}/en/terms">terms of use</a> and <a href="{{ .SiteURL }}/en/disclaimer">disclaimer</a>. CANsensus is free, with no money or prizes, and its results aren’t a scientific poll or advice.</p>
-  <p style="margin:24px 0 0;color:#4a5160;font-size:12px">CANsensus · Free · No money · No prizes · 18+</p>
+<div style="display:none;max-height:0;overflow:hidden;opacity:0">Your CANsensus code: {{ .Token }}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F2F0ED;padding:24px 12px">
+<tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;background:#FEFCF9;border:1px solid #E4E2E0;border-top:4px solid #C8102E;border-radius:16px">
+<tr><td style="padding:28px 28px 8px;font-family:Inter,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
+<p style="margin:0 0 28px;font-size:22px;font-weight:800;letter-spacing:-0.3px;color:#14213D">CANsensus</p>
+<h1 style="margin:0 0 8px;font-size:24px;line-height:1.25;font-weight:800;color:#14213D">Finish your account</h1>
+<p style="margin:0 0 20px;font-size:16px;line-height:1.5;color:#4D5972">Enter this code on the screen where you made your account:</p>
+</td></tr>
+<tr><td style="padding:0 28px;font-family:Inter,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F2F0ED;border:1px solid #CCCAC7;border-radius:12px">
+<tr><td align="center" style="padding:20px 8px 8px;font-family:Menlo,Consolas,'Courier New',monospace;font-size:40px;line-height:1;font-weight:700;letter-spacing:10px;color:#14213D">{{ .Token }}</td></tr>
+<tr><td align="center" style="padding:0 8px 16px;font-size:13px;color:#4D5972;font-family:Inter,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">Works once, for 15 minutes.</td></tr>
+</table>
+</td></tr>
+<tr><td style="padding:24px 28px 0;font-family:Inter,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
+<p style="margin:0 0 10px;font-size:14px;color:#4D5972">Or tap this button on this device:</p>
+<a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#14213D;color:#FEFCF9;text-decoration:none;font-size:16px;font-weight:700;padding:12px 22px;border-radius:10px">Finish my account</a>
+</td></tr>
+<tr><td style="padding:24px 28px 28px;font-family:Inter,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
+<p style="margin:0 0 12px;font-size:13px;line-height:1.5;color:#5F6B85">Didn’t ask for this? Ignore this email. No account is made without this code.</p>
+<p style="margin:0;font-size:12px;line-height:1.5;color:#5F6B85">Signing in means you agree to our <a href="{{ .SiteURL }}/en/terms" style="color:#015F58">terms of use</a> and <a href="{{ .SiteURL }}/en/disclaimer" style="color:#015F58">disclaimer</a>. CANsensus is free, with no money or prizes, and its results aren’t a scientific poll or advice.</p>
+</td></tr>
+</table>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px">
+<tr><td align="center" style="padding:16px 8px 0;font-size:12px;line-height:1.6;color:#5F6B85;font-family:Inter,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">Where Canada lands, province by province.<br>Free · No money · No prizes · 18+</td></tr>
+</table>
+</td></tr>
+</table>
 {{ end }}
-</div>

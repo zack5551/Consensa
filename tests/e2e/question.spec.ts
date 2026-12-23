@@ -98,7 +98,8 @@ test("the panel asks like a poll: two answers first, then how sure, then Canada'
   const no = page.getByRole("button", { name: "No", exact: true });
   await expect(yes).toHaveAttribute("aria-pressed", "false");
   await expect(no).toHaveAttribute("aria-pressed", "false");
-  await expect(page.getByRole("slider")).toHaveCount(0);
+  // The slider shows from the start but stays off until an answer is chosen (zack, 2026-12-23).
+  await expect(page.getByRole("slider")).toBeDisabled();
   await expect(page.getByRole("button", { name: "Save my call" })).toHaveCount(0);
   await expect(page.getByText("18,420 calls · Closes Dec 9").locator("visible=true")).toBeVisible();
 
@@ -115,11 +116,11 @@ test("the panel asks like a poll: two answers first, then how sure, then Canada'
   await page.getByRole("button", { name: "Save my call" }).click();
   expect(await storedCall(page, "boc-cut-dec-2026")).toBe("75");
   const bars = page.getByTestId("result-bars").locator("visible=true");
-  await expect(bars).toContainText("Canada says 38% chance of yes, the average of 18,420 calls. Your answer: Yes.");
+  await expect(bars).toContainText("CANsensus says 38% chance of yes, the average of 18,420 calls. Your answer: Yes.");
   await expect(bars).toContainText("Yes✓");
   await expect(bars).toContainText("38%");
   await expect(bars).toContainText("62%");
-  await expect(page.getByText("Canada says · Average of 18,420 calls · Closes Dec 9").locator("visible=true")).toBeVisible();
+  await expect(page.getByText("CANsensus says · Average of 18,420 calls · Closes Dec 9").locator("visible=true")).toBeVisible();
   await expect(page.getByRole("status").filter({ hasText: "Call saved" })).toContainText("Call saved: Yes, 75% chance. Canada leans the other way: 38% chance of yes.");
   // Accounts are off locally, so there is no sign-up line.
   await expect(page.getByRole("link", { name: "Create a free account" })).toHaveCount(0);
@@ -165,8 +166,8 @@ test("the poll flow in French: Non à 80 % enregistre 20", async ({ page }) => {
   await page.getByRole("button", { name: "Enregistrer ma prévision" }).click();
   expect(await storedCall(page, "boc-cut-dec-2026")).toBe("20");
   const bars = page.getByTestId("result-bars").locator("visible=true");
-  await expect(bars).toContainText("Selon le Canada\u00A0: 38\u00A0% de chances que ce soit oui, la moyenne de 18\u00A0420\u00A0prévisions. Votre réponse\u00A0: Non.");
-  await expect(page.getByText("Selon le Canada · Moyenne de 18\u00A0420\u00A0prévisions · Fermeture le 9 déc.").locator("visible=true")).toBeVisible();
+  await expect(bars).toContainText("Selon CANsensus\u00A0: 38\u00A0% de chances que ce soit oui, la moyenne de 18\u00A0420\u00A0prévisions. Votre réponse\u00A0: Non.");
+  await expect(page.getByText("Selon CANsensus · Moyenne de 18\u00A0420\u00A0prévisions · Fermeture le 9 déc.").locator("visible=true")).toBeVisible();
   await expect(page.getByRole("status").filter({ hasText: "Prévision enregistrée" })).toContainText("Prévision enregistrée\u00A0: Non, 80\u00A0% de chances. Votre certitude est 18\u00A0points au-dessus de celle du Canada.");
   await expect(page.getByRole("button", { name: "Modifier ma prévision" })).toBeVisible();
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
@@ -309,8 +310,8 @@ test("the social block shows its label and the poll line, apart from Canada says
   // A sample row has no real post behind it, so it carries no link.
   await expect(block.getByRole("link")).toHaveCount(0);
   // Outside the Canada says section, never inside it.
-  await expect(page.getByRole("region", { name: "Canada says" }).getByTestId("social-polls")).toHaveCount(0);
-  await expect(page.getByRole("region", { name: "Canada says" }).getByText(/1,240/)).toHaveCount(0);
+  await expect(page.getByRole("region", { name: "CANsensus says" }).getByTestId("social-polls")).toHaveCount(0);
+  await expect(page.getByRole("region", { name: "CANsensus says" }).getByText(/1,240/)).toHaveCount(0);
 
   await page.goto("/fr/q/boc-cut-dec-2026");
   const bloc = page.getByTestId("social-polls").locator("visible=true");
@@ -338,7 +339,7 @@ test("each platform's logo opens our post, with its own result and bar beside it
   }
   // Canada says beside the X poll: the Canada-only number and the open one, each labelled.
   const compare = block.getByTestId("social-compare");
-  await expect(compare).toContainText("Canada says");
+  await expect(compare).toContainText("CANsensus says");
   await expect(compare).toContainText("54% chance");
   await expect(compare).toContainText("Canada-checked calls");
   await expect(compare).toContainText("X poll");
@@ -352,12 +353,12 @@ test("each platform's logo opens our post, with its own result and bar beside it
   await expect(items.nth(3)).toContainText("Facebook reactions and comments, Nov 20: 61% yes (👍 or ✅ yes, 😮 or ❌ no) · 1,550 people");
   await expect(block.getByText("Not verified. May include people outside Canada and under 18.")).toBeVisible();
   // Never inside Canada says.
-  await expect(page.getByRole("region", { name: "Canada says" }).getByText(/3,492/)).toHaveCount(0);
+  await expect(page.getByRole("region", { name: "CANsensus says" }).getByText(/3,492/)).toHaveCount(0);
 
   await page.goto("/fr/q/canadiens-leafs-nov-21-2026");
   const bloc = page.getByTestId("social-polls").locator("visible=true");
   await expect(bloc.getByRole("link", { name: "Ouvrir notre publication sur Instagram (nouvel onglet)" })).toBeVisible();
-  await expect(bloc.getByTestId("social-compare")).toContainText("Selon le Canada");
+  await expect(bloc.getByTestId("social-compare")).toContainText("Selon CANsensus");
   await expect(bloc.getByTestId("social-compare")).toContainText("Tout le monde peut voter");
   await expect(bloc.getByTestId("social-compare")).toContainText("Prévisions vérifiées au Canada");
   await expect(bloc.getByText("Commentaires Instagram, 20 nov.\u00A0: 60\u00A0% de OUI · 3\u00A0492\u00A0commentaires")).toBeVisible();
