@@ -404,6 +404,11 @@ const fr = {
       copied: "Copié. Collez-le où vous voulez.",
       help: "Vert : même côté que le Canada. Violet : l’autre côté. Blanc : pas encore de chiffre. Vos pourcentages restent privés.",
     },
+    closingSoonTitle: "Ferment bientôt",
+    closingSoonSub: "Faites ces prévisions avant la fermeture.",
+    topicsTitle: "Dans tous les sujets",
+    topicsSub: "Une question par sujet, pour qu’il y en ait pour tous les goûts.",
+    answerLabel: "Répondre {side}\u00a0: {question}",
     seeBoard: "Voir toutes les questions dans le Tableau",
   },
   states: {

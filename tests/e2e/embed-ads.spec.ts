@@ -23,9 +23,10 @@ test("the embed can be framed by publishers; the app can't", async ({ request })
   expect(app.headers()["x-frame-options"]).toBe("DENY");
 });
 
-test("today's five shows one labelled ad slot; question pages show none", async ({ page }) => {
+test("today's five and question pages show no ad slot", async ({ page }) => {
+  // The in-list slot on Today came out with the new layout (zack, 2026-12-23): the page keeps to its questions.
   await page.goto("/en/today");
-  await expect(page.getByRole("complementary", { name: "Advertisement" })).toHaveCount(1);
+  await expect(page.locator("[data-ad-slot]")).toHaveCount(0);
   await page.goto("/en/q/boc-cut-dec-2026");
   await expect(page.locator("[data-ad-slot]")).toHaveCount(0);
 });

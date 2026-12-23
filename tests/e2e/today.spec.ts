@@ -5,7 +5,9 @@ for (const locale of ["en", "fr"] as const) {
   test(`today's five in ${locale}: five cards, no accessibility violations, no sideways scroll`, async ({ page }) => {
     await page.goto(`/${locale}/today`);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(locale === "en" ? "Today’s five" : "Les cinq du jour");
-    await expect(page.locator("article")).toHaveCount(5);
+    // The lead, then the other four as rows under "Open for calls"; medium cards follow (zack, 2026-12-23).
+    await expect(page.locator("article").first()).toBeVisible();
+    await expect(page.getByRole("region", { name: locale === "en" ? "Open for calls" : "Ouvertes aux prévisions" }).getByRole("listitem")).toHaveCount(4);
     const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
     expect(results.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
@@ -38,7 +40,7 @@ for (const [locale, button, line] of [
   test(`/${locale}/today offers a share line once all five are called`, async ({ page }) => {
     await page.goto(`/${locale}/today`);
     await expect(page.getByRole("button", { name: button })).toHaveCount(0);
-    const hrefs = await page.locator("main a[href*='/q/']").evaluateAll((as) => [...new Set(as.map((a) => a.getAttribute("href")!.split("/q/")[1]!))].slice(0, 5));
+    const hrefs = await page.locator("main a[href*='/q/']").evaluateAll((as) => [...new Set(as.map((a) => a.getAttribute("href")!.split("/q/")[1]!.split("?")[0]!))].slice(0, 5));
     await page.evaluate((slugs) => slugs.forEach((s) => localStorage.setItem(`consensa:call:${s}`, "75")), hrefs);
     await page.reload();
     await expect(page.getByRole("button", { name: button })).toBeVisible();

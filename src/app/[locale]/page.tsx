@@ -10,6 +10,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CrowdBar, NoCrowdBar } from "@/components/crowd-bar";
 import { QuestionCard } from "@/components/question-card";
+import { OpenForCalls } from "@/components/open-for-calls";
 import { ProvinceSplit } from "@/components/province-split";
 import { ScreenView } from "@/components/screen-view";
 import { SinceLastVisit } from "@/components/since-last-visit";
@@ -86,8 +87,8 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
       />
 
       {/* Hero: the promise on the left, the proof (the day's lead question) on the right. */}
-      <section aria-labelledby="hero-title" className="grid items-start gap-10 pt-2 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-16 lg:pt-10">
-        <div className="grid gap-6 lg:pt-6">
+      <section aria-labelledby="hero-title" className="grid grid-cols-1 items-start gap-10 pt-2 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-16 lg:pt-10">
+        <div className="grid min-w-0 grid-cols-1 gap-6 lg:pt-6">
           <h1 id="hero-title" className="m-0 font-display text-display-sm font-extrabold tracking-tight text-balance sm:text-display">
             {l.title}
           </h1>
@@ -101,25 +102,9 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
             </Link>
           </div>
           {/* Open for calls: real questions right under the rule, so the front page leads with questions (zack, 2026-12-23). */}
-          {trending.length > 0 && (
-            <div className="grid gap-2 border-t border-line pt-4">
-              <h2 className="m-0 text-body-sm font-bold text-canada">{l.trending.open}</h2>
-              <ul className="m-0 grid list-none rounded-card border border-line bg-surface p-0 px-4 shadow-card">
-                {trending.map((q) => (
-                  <li key={q.slug} className="relative flex items-center justify-between gap-4 border-b border-line py-3 last:border-b-0">
-                    <Link href={href(`/q/${q.slug}`)} className="text-body font-semibold text-ink text-balance after:absolute after:inset-0 hover:underline focus-visible:underline active:opacity-70">
-                      {q.question[locale]}
-                    </Link>
-                    {hasCrowd(q) ? (
-                      <span className="shrink-0 font-display text-title-sm font-extrabold text-side-a-text">{pct(crowdNow(q))}</span>
-                    ) : (
-                      <span className="shrink-0 text-caption font-semibold text-ink-2">{t.question.firstCallShort}</span>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
+          <div className="border-t border-line pt-4">
+            <OpenForCalls questions={trending} locale={locale} title={l.trending.open} chance={t.question.chance} href={(slug) => href(`/q/${slug}`)} />
+          </div>
           {/* The disclaimer, one plain link from the home page (Sean, 2026-12-22: a link, not a pop-up). */}
           <p className="m-0 text-caption text-ink-2">
             {t.legal.crowdForecast} {t.legal.noValue}{" "}
@@ -208,7 +193,7 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
           {stats.map(([value, label]) => (
             <div key={label} className="grid content-start gap-1 rounded-card border border-line bg-surface shadow-card p-4">
               <dt className="order-2 text-balance text-body-sm text-ink-2">{label}</dt>
-              <dd className="order-1 m-0 font-display text-headline font-extrabold tabular lg:text-display">{value}</dd>
+              <dd className="order-1 m-0 font-display text-headline font-extrabold tabular lg:text-display-sm">{value}</dd>
             </div>
           ))}
         </dl>
