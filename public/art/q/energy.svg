@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">
+<defs><pattern id="dots" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1" fill="#14213D" opacity=".09"/></pattern><pattern id="dotsL" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1" fill="#FEFCF9" opacity=".12"/></pattern></defs>
+<rect width="800" height="500" fill="#14213D"/><rect width="800" height="500" fill="url(#dotsL)"/><rect y="440" width="800" height="60" fill="#24345A"/>
+<g transform="translate(400 300) scale(1.12) translate(-400 -300)"><ellipse cx="400" cy="446" rx="280" ry="14" fill="#2C3E66"/>
+<circle cx="160" cy="140" r="44" fill="#D9A55B" opacity=".7"/>
+<g stroke="#0B1630" stroke-width="4" stroke-linejoin="round"><ellipse cx="560" cy="300" rx="110" ry="24" fill="#E1F2F0"/><rect x="450" y="300" width="220" height="130" fill="#FEFCF9"/><ellipse cx="560" cy="430" rx="110" ry="24" fill="#FEFCF9"/><ellipse cx="560" cy="300" rx="110" ry="24" fill="#E1F2F0"/></g>
+<rect x="450" y="350" width="220" height="16" fill="#0F766E"/>
+<g stroke="#0B1630" stroke-width="4" stroke-linejoin="round"><ellipse cx="390" cy="340" rx="60" ry="14" fill="#E1F2F0"/><rect x="330" y="340" width="120" height="90" fill="#FEFCF9"/><ellipse cx="390" cy="340" rx="60" ry="14" fill="#E1F2F0"/></g><rect x="330" y="375" width="120" height="12" fill="#6D4AA8"/>
+<rect x="80" y="380" width="260" height="30" rx="15" fill="#6D4AA8"/><rect x="120" y="370" width="16" height="50" fill="#D9A55B" stroke="#0B1630" stroke-width="4" stroke-linejoin="round"/><rect x="250" y="370" width="16" height="50" fill="#D9A55B" stroke="#0B1630" stroke-width="4" stroke-linejoin="round"/>
+<path d="M600 276 V230 M600 230 h40" stroke="#0B1630" stroke-width="6" fill="none"/></g>
+</svg>

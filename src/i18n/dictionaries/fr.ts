@@ -129,6 +129,7 @@ const fr = {
     spark: "Deux dernières semaines",
     openCount: "{n} ouvertes",
     openCountOne: "1 ouverte",
+    seeOnBoard: "Voir toutes les questions de ce sujet dans le Tableau, y compris celles qui ont une réponse",
     calls: "{n} prévisions",
     mostCalled: "La plus populaire",
     openNow: "Ouverte maintenant",

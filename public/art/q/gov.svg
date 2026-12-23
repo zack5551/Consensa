@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">
+<defs><pattern id="dots" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1" fill="#14213D" opacity=".09"/></pattern><pattern id="dotsL" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1" fill="#FEFCF9" opacity=".12"/></pattern></defs>
+<rect width="800" height="500" fill="#14213D"/><rect width="800" height="500" fill="url(#dotsL)"/><rect y="440" width="800" height="60" fill="#24345A"/>
+<g transform="translate(400 300) scale(1.12) translate(-400 -300)"><ellipse cx="400" cy="446" rx="280" ry="14" fill="#2C3E66"/>
+<path d="M210 200 L400 110 L590 200Z" fill="#E1F2F0" stroke="#0B1630" stroke-width="4" stroke-linejoin="round"/><rect x="220" y="200" width="360" height="26" fill="#FEFCF9" stroke="#0B1630" stroke-width="4" stroke-linejoin="round"/>
+<g fill="#FEFCF9" stroke="#0B1630" stroke-width="4" stroke-linejoin="round"><rect x="245" y="226" width="34" height="170"/><rect x="315" y="226" width="34" height="170"/><rect x="383" y="226" width="34" height="170"/><rect x="451" y="226" width="34" height="170"/><rect x="521" y="226" width="34" height="170"/></g>
+<rect x="200" y="396" width="400" height="22" fill="#6D4AA8" stroke="#0B1630" stroke-width="4" stroke-linejoin="round"/><rect x="180" y="418" width="440" height="24" fill="#583490" stroke="#0B1630" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="400" cy="165" r="18" fill="#D9A55B" stroke="#0B1630" stroke-width="4" stroke-linejoin="round"/>
+<g transform="translate(610 300)"><rect x="0" y="0" width="70" height="90" fill="#FEFCF9" stroke="#0B1630" stroke-width="4" stroke-linejoin="round"/><rect x="10" y="14" width="50" height="6" fill="#14213D"/><rect x="10" y="30" width="40" height="6" fill="#14213D" opacity=".5"/><rect x="10" y="46" width="46" height="6" fill="#14213D" opacity=".5"/></g></g>
+</svg>
