@@ -65,7 +65,7 @@ export default async function TodayPage({ params }: { params: Promise<{ locale: 
   const now = siteNow();
   const inFive = new Set(five.map((q) => q.slug));
   const others = (await siteQuestions()).filter((q) => !inFive.has(q.slug) && isOpen(questionState(q, now)));
-  const closing = await withLiveCrowd([...others].sort((a, b) => Date.parse(callsCloseAt(a)) - Date.parse(callsCloseAt(b))).slice(0, 3));
+  const closing = await withLiveCrowd([...others].sort((a, b) => Date.parse(callsCloseAt(a)) - Date.parse(callsCloseAt(b))).slice(0, 4));
   const shown = new Set(closing.map((q) => q.slug));
   const byTopic = await withLiveCrowd(
     categories.flatMap((c) => {
@@ -104,13 +104,15 @@ export default async function TodayPage({ params }: { params: Promise<{ locale: 
         t={t.today.shareFive}
       />
 
+      <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-12">
+      <div className="grid min-w-0 content-start">
       {/* Today's five, one at a time: the same flip-through as the front page (arrows, dots, swipe), in its look. */}
-      <FlipRow variant="lead" pictureAspect="aspect-[16/10] md:aspect-[21/9] lg:aspect-[16/5]" labels={{ label: t.today.title, previous: t.landing.front.previous, next: t.landing.front.next, itemOf: t.landing.front.itemOf }}>
+      <FlipRow variant="lead" pictureAspect="aspect-[16/10] md:aspect-[21/9]" labels={{ label: t.today.title, previous: t.landing.front.previous, next: t.landing.front.next, itemOf: t.landing.front.itemOf }}>
         {five.map((q, i) => {
           const state = questionState(q, now);
           return (
             <article key={q.slug} aria-labelledby={`lead-q-${i}`} className="grid gap-5">
-              <FrontPhoto photo={photoFor(q)} locale={locale} category={q.category} aspect="aspect-[16/10] md:aspect-[21/9] lg:aspect-[16/5]" sizes="(min-width: 1024px) 1000px, 100vw" priority={i === 0} />
+              <FrontPhoto photo={photoFor(q)} locale={locale} category={q.category} aspect="aspect-[16/10] md:aspect-[21/9]" sizes="(min-width: 1024px) 760px, 100vw" priority={i === 0} />
               <div className="grid max-w-3xl min-w-0 content-start gap-4">
                 <CardMeta topic={t.board.categories[q.category]} pin={fill(t.landing.front.itemOf, { n: String(i + 1), total: String(five.length) })} closes={`${t.question.closes} ${formatShortDate(callsCloseAt(q), locale)}`} />
                 <h2 id={`lead-q-${i}`} className="m-0 font-headline text-headline font-semibold tracking-tight text-balance md:text-display-sm">
@@ -145,10 +147,37 @@ export default async function TodayPage({ params }: { params: Promise<{ locale: 
           );
         })}
       </FlipRow>
+      </div>
+
+      {/* The side column (zack, 2026-12-23): news-style headlines beside the big question, divided by hairlines, like the
+          front page. On a phone it sits under the question. */}
+      <aside className="grid content-start gap-8" aria-label={t.landing.front.sideLabel}>
+        {closing.length > 0 && (
+          <section aria-labelledby="closing-title" className="border-t-2 border-ink pt-3">
+            <h2 id="closing-title" className="m-0 font-display text-title-sm font-extrabold">{t.today.closingSoonTitle}</h2>
+            <ol className="m-0 list-none p-0">
+              {closing.map((q, i) => (
+                <li key={q.slug} className="grid grid-cols-[1.75rem_minmax(0,1fr)] gap-2 border-b border-line py-3">
+                  <span className="font-display text-title-sm font-extrabold text-canada tabular" aria-hidden="true">{i + 1}</span>
+                  <div className="grid gap-1">
+                    <CardMeta topic={t.board.categories[q.category]} closes={`${t.question.closes} ${formatShortDate(callsCloseAt(q), locale)}`} />
+                    <Link href={href(q.slug)} className="font-headline text-body font-semibold text-ink hover:underline underline-offset-4">{cardTitle(q, locale)}</Link>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </section>
+        )}
+        <section aria-labelledby="how-title" className="grid gap-2 border-t-2 border-ink pt-3">
+          <h2 id="how-title" className="m-0 font-display text-title-sm font-extrabold">{t.landing.how.title}</h2>
+          <p className="m-0 text-body-sm text-ink-2">{t.landing.front.howBody}</p>
+          <Link href={`/${locale}/methodology`} className="text-body-sm font-bold text-link underline underline-offset-4">{t.landing.front.howMore}</Link>
+        </section>
+      </aside>
+      </div>
 
       {/* Medium cards you can answer right here: first what closes soonest, then one question from each topic. */}
       {[
-        { id: "closing", title: t.today.closingSoonTitle, list: closing },
         { id: "topics", title: t.today.topicsTitle, list: byTopic },
       ].map(
         (block) =>
