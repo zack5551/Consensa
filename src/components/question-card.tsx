@@ -3,7 +3,7 @@ import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/en";
 import { formatEasternTime, formatPercent, formatShortDate, formatCallCount } from "@/lib/format";
 import { fill } from "@/lib/text";
-import { callsCloseAt, crowdNow, hasCrowd, isOpen, scoreBadge, type Question, type QuestionState, isSports } from "@/lib/question";
+import { callsCloseAt, cardTitle, crowdNow, hasCrowd, isOpen, scoreBadge, type Question, type QuestionState, isSports } from "@/lib/question";
 import { CrowdBar, NoCrowdBar } from "./crowd-bar";
 import { StateBadge } from "./state-badge";
 import { YourCallBadge } from "./your-call-badge";
@@ -46,13 +46,13 @@ export function QuestionCard({ q, locale, t, states, state = "open", href, lead 
           <span className={`rounded-full px-2 py-0.5 ${scoreBadge(q) === "poll" ? "bg-side-b-soft text-side-b-text" : "bg-sunken"}`}>{t[scoreBadge(q)]}</span>
         )}
       </div>
-      <Title className={`m-0 font-display font-bold leading-snug text-balance ${lead ? "text-headline" : "text-title-sm"}`}>
+      <Title className={`m-0 font-headline font-semibold leading-snug text-balance ${lead ? "text-headline" : "text-title-sm"}`}>
         {href ? (
           <Link href={href} className="after:absolute after:inset-0 after:rounded-card hover:underline focus-visible:underline">
-            {q.question[locale]}
+            {cardTitle(q, locale)}
           </Link>
         ) : (
-          q.question[locale]
+          cardTitle(q, locale)
         )}
       </Title>
       {hasCrowd(q) ? (

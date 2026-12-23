@@ -517,5 +517,36 @@
       "polymarket",
       "kalshi"
     ]
+  },
+  "headlineTipWords": {
+    "$comment": "AEGIS 2026-12-23: words a short card headline must never use, because they lean toward an answer (AI explains, never tips). Matched on whole words after accents are folded. Read by src/lib/headline.ts.",
+    "words": [
+      "should",
+      "likely",
+      "unlikely",
+      "expected",
+      "surely",
+      "favoured",
+      "favored",
+      "favourite",
+      "favorite",
+      "probably",
+      "finally",
+      "shock",
+      "shocking",
+      "stunning",
+      "devrait",
+      "devraient",
+      "probable",
+      "probablement",
+      "prevu",
+      "prevue",
+      "favori",
+      "favorite",
+      "favoris",
+      "enfin",
+      "choc",
+      "surement"
+    ]
   }
 }

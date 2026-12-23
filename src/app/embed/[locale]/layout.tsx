@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { isLocale, locales } from "@/i18n/config";
-import { inter, manrope } from "@/styles/fonts";
+import { inter, manrope, newsreader } from "@/styles/fonts";
 import "@/styles/globals.css";
 
 // No `dynamicParams = false` here: Next applies it to every page below this layout, so a question, event or embed
@@ -17,7 +17,7 @@ export default async function EmbedLayout({ children, params }: { children: Reac
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   return (
-    <html lang={`${locale}-CA`} className={`${manrope.variable} ${inter.variable}`}>
+    <html lang={`${locale}-CA`} className={`${manrope.variable} ${inter.variable} ${newsreader.variable}`}>
       <body className="bg-transparent p-2">{children}</body>
     </html>
   );

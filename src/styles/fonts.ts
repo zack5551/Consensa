@@ -26,3 +26,17 @@ export const inter = localFont({
   display: "swap",
   fallback: ["system-ui", "-apple-system", "Segoe UI", "Roboto", "Arial", "sans-serif"],
 });
+
+/**
+ * Newsreader (Production Type, OFL), for question headlines only (zack, 2026-12-23: the newsroom look, option B).
+ * Everything else stays Manrope and Inter. `font-headline` in globals.css.
+ */
+export const newsreader = localFont({
+  src: [
+    { path: "../../brand/fonts/newsreader-latin-500-normal.woff2", weight: "500", style: "normal" },
+    { path: "../../brand/fonts/newsreader-latin-600-normal.woff2", weight: "600", style: "normal" },
+  ],
+  variable: "--font-newsreader",
+  display: "swap",
+  fallback: ["Georgia", "Times New Roman", "serif"],
+});

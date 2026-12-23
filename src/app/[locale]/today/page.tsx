@@ -32,7 +32,7 @@ import { recentCallCounts, withLiveCrowd } from "@/lib/live";
 import { isLocale, type Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { formatDayHeading, formatEasternTime, formatPercent, formatShortDate, formatCallCount } from "@/lib/format";
-import { callsCloseAt, categories, crowdChange, crowdNow, hasCrowd, isOpen, questionState, scoreBadge } from "@/lib/question";
+import { callsCloseAt, cardTitle, categories, crowdChange, crowdNow, hasCrowd, isOpen, questionState, scoreBadge } from "@/lib/question";
 import { provinceSummary } from "@/lib/province-summary";
 import { fill } from "@/lib/text";
 
@@ -121,9 +121,9 @@ export default async function TodayPage({ params }: { params: Promise<{ locale: 
             <span className="basis-full sm:basis-auto">{t.question[scoreBadge(lead)]}</span>
           </span>
         </p>
-        <h2 id="lead-q" className="m-0 font-display text-title font-bold text-balance sm:text-headline">
+        <h2 id="lead-q" className="m-0 font-headline text-headline font-semibold text-balance sm:text-display-sm">
           <Link href={href(lead.slug)} className="after:absolute after:inset-0 after:rounded-card hover:underline focus-visible:underline">
-            {lead.question[locale]}
+            {cardTitle(lead, locale)}
           </Link>
         </h2>
         {hasCrowd(lead) ? (

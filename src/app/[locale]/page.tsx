@@ -1,10 +1,11 @@
 /*
- * Screen: landing (home, /en and /fr), a newsroom front page with photos (homepage Option A, zack 2026-12-23).
+ * Screen: landing (home, /en and /fr), a newsroom front page (homepage Option A, zack 2026-12-23; newsroom type, B).
  * One message: what Canada is calling today, led by the question in the news.
  * One action: answer the lead question (Yes or No), or make today's five calls.
- * Order, like a news site's front page: date masthead and topic nav, the lead question with its photo and news line,
- * three related questions, then "More questions" with photos; a numbered "Closing soon" rail and a small "How it works"
- * box on the side. Every count starts at zero on the live site ("No calls yet. Yours could be the first.").
+ * Order, like a news site's front page: date masthead and topic nav, the lead question with its picture (a photo, or
+ * our own topic artwork) and news line, three related questions, then "More questions" with pictures; a numbered "Closing soon" rail and a small "How it works"
+ * box on the side. Questions show their short headline in the news face (Newsreader); every card has the same
+ * "TOPIC · Closes date" line (zack, 2026-12-23). Every count starts at zero on the live site ("No calls yet. Yours could be the first.").
  * Returning visitors whose calls got an answer since they were last here get the call sheet, at most once a day.
  */
 import type { Metadata } from "next";
@@ -14,6 +15,7 @@ import { notFound } from "next/navigation";
 import { AnswerCard } from "@/components/answer-card";
 import { InlineCall } from "@/components/inline-call";
 import { inlineCallCopy, inlineCallQuestion } from "@/components/inline-call-props";
+import { CardMeta } from "@/components/card-meta";
 import { FrontPhoto } from "@/components/front-photo";
 import { NewsLine } from "@/components/news-line";
 import { ProvinceSplit } from "@/components/province-split";
@@ -29,7 +31,7 @@ import { recentCallCounts, withLiveCrowd } from "@/lib/live";
 import { isLocale, type Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { formatDayHeading, formatPercent, formatShortDate } from "@/lib/format";
-import { callsCloseAt, categories, crowdNow, hasCrowd, isOpen, provinces, questionState, type Question } from "@/lib/question";
+import { callsCloseAt, cardTitle, categories, crowdNow, hasCrowd, isOpen, questionState, type Question } from "@/lib/question";
 import { provinceSummary } from "@/lib/province-summary";
 import { fill } from "@/lib/text";
 
@@ -69,7 +71,11 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
     if (related.length < 3 && q.category !== lead.category && !related.some((r) => r.category === q.category)) related.push(q);
   }
   for (const q of [...others].sort(byCalls)) if (related.length < 3 && !related.includes(q)) related.push(q);
-  const more = others.filter((q) => !related.includes(q)).sort(byCalls).slice(0, 3);
+  // More questions: three more topics again, away from the lead's and each other's, then topped up from any topic.
+  const more: Question[] = [];
+  const rest = others.filter((q) => !related.includes(q)).sort(byCalls);
+  for (const q of rest) if (more.length < 3 && q.category !== lead.category && !more.some((m) => m.category === q.category)) more.push(q);
+  for (const q of rest) if (more.length < 3 && !more.includes(q)) more.push(q);
   const closing = others
     .filter((q) => !related.includes(q) && !more.includes(q))
     .sort((a, b) => Date.parse(callsCloseAt(a)) - Date.parse(callsCloseAt(b)))
@@ -77,7 +83,7 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
   // A topic shows in the nav only once it has open questions, so nobody lands on an empty page (coordinator, 2026-12-23).
   const topics = categories.filter((c) => open.some((q) => q.category === c));
 
-  const kicker = "m-0 text-caption font-bold uppercase tracking-widest";
+  const closes = (q: Question) => `${t.question.closes} ${formatShortDate(callsCloseAt(q), locale)}`;
   const sectionTitle = "m-0 font-display text-title font-extrabold tracking-tight text-balance";
   const status = (q: Question) => fill(t.call.chance, { value: pct(crowdNow(q)) });
   const copy = inlineCallCopy(t);
@@ -102,17 +108,18 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
       <CallSheetAuto {...callSheetProps(all, locale, now)} />
 
       {/* Masthead: the promise and today's date, then the topics, like a news site's section bar. */}
-      <div className="grid gap-4 border-b border-line pb-3">
+      <div className="grid gap-3 border-b border-line pb-1">
         <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
           <div className="grid gap-1">
-            <h1 className="m-0 font-display text-title font-extrabold tracking-tight text-balance sm:text-headline">{l.title}</h1>
+            {/* Quiet, like a paper's dateline: the lead question is the one big thing on the page. */}
             <p className="m-0 text-body-sm text-ink-2 first-letter:uppercase">{formatDayHeading(now.toISOString(), locale, "America/Toronto")}</p>
+            <h1 className="m-0 font-display text-body-lg font-bold">{l.title}</h1>
           </div>
           <Link href={href("/today")} className="inline-block rounded-full bg-ink px-5 py-3 text-body-sm font-bold text-paper press not-active:hover:opacity-90">
             {l.primary}
           </Link>
         </div>
-        <nav aria-label={f.topicsLabel}>
+        <nav aria-label={f.topicsLabel} className="border-t-2 border-ink">
           <ul className="scroll-row m-0 flex list-none gap-x-6 gap-y-2 p-0 text-body-sm font-semibold whitespace-nowrap sm:flex-wrap">
             <li>
               <Link href={href("/board")} className="inline-block py-2 text-canada hover:underline underline-offset-4">{f.top}</Link>
@@ -128,40 +135,18 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
 
       <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-12">
         <div className="grid min-w-0 content-start gap-10">
-          {/* The lead: photo, question, the news behind it, the crowd (or an invitation), and Yes / No. */}
-          <article aria-labelledby="lead-q" className="grid grid-cols-1 gap-5 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] md:gap-8">
-            {leadPhoto ? (
-              <FrontPhoto photo={leadPhoto} locale={locale} topic={t.board.categories[lead.category]} aspect="aspect-[16/10] md:aspect-[4/3]" sizes="(min-width: 1024px) 520px, (min-width: 768px) 50vw, 100vw" priority />
-            ) : (
-              // No photo yet: a navy fact panel with how the question gets settled (Option B's panel), so the lead still looks finished.
-              <div className="order-last grid content-between gap-6 rounded-card bg-ink p-6 text-paper sm:p-8 md:order-none md:min-h-80">
-                <div className="grid gap-3">
-                  <p className={`${kicker} opacity-80`}>{f.howSettled}</p>
-                  <p className="m-0 line-clamp-5 font-display text-title-sm font-bold text-pretty sm:text-title">{lead.resolution.rule[locale]}</p>
-                </div>
-                <dl className="m-0 grid grid-cols-3 gap-3">
-                  {([
-                    [formatShortDate(callsCloseAt(lead), locale), f.callsClose],
-                    [formatShortDate(lead.resolution.resolvesAt, locale), f.answerDue],
-                    [lead.resolution.source.name[locale], f.whoDecides],
-                  ] as const).map(([value, label]) => (
-                    <div key={label} className="grid min-w-0 content-start gap-1 border-t border-paper/30 pt-3">
-                      <dt className="order-2 text-caption opacity-80">{label}</dt>
-                      <dd className="order-1 m-0 font-display text-body font-extrabold break-words sm:text-title-sm">{value}</dd>
-                    </div>
-                  ))}
-                </dl>
-              </div>
-            )}
-            <div className="grid min-w-0 content-start gap-4">
-              <p className={`${kicker} text-ink-2`}>
-                {t.board.categories[lead.category]}
-                {(lead.news || lead.why) && <span className="text-canada"> · {f.inTheNews}</span>}
-              </p>
-              <h2 id="lead-q" className="m-0 font-display text-title font-extrabold tracking-tight text-balance sm:text-headline">
-                <Link href={href(`/q/${lead.slug}`)} className="hover:underline underline-offset-4">{lead.question[locale]}</Link>
+          {/* The lead: a wide picture, then the headline, the news behind it (or the exact question), the crowd (or an
+              invitation), Yes / No, and one small line on how it's settled. */}
+          <article aria-labelledby="lead-q" className="grid gap-5">
+            <FrontPhoto photo={leadPhoto} locale={locale} category={lead.category} aspect="aspect-[16/10] md:aspect-[21/9]" sizes="(min-width: 1024px) 760px, 100vw" priority />
+            <div className="grid max-w-3xl min-w-0 content-start gap-4">
+              <CardMeta topic={t.board.categories[lead.category]} pin={lead.news || lead.why ? f.inTheNews : undefined} closes={closes(lead)} />
+              <h2 id="lead-q" className="m-0 font-headline text-headline font-semibold tracking-tight text-balance md:text-display-sm">
+                <Link href={href(`/q/${lead.slug}`)} className="hover:underline underline-offset-4">{cardTitle(lead, locale)}</Link>
               </h2>
-              {news(lead, "line-clamp-3", "text-body")}
+              {/* The news line when there is one; otherwise, under a short headline, the exact question it stands for. */}
+              {news(lead, "line-clamp-3", "text-body-lg") ||
+                (lead.headline && <p className="m-0 text-body-lg text-ink-2 text-pretty">{lead.question[locale]}</p>)}
               {hasCrowd(lead) ? (
                 <p className="m-0 flex flex-wrap items-baseline gap-x-2">
                   <span className="font-display text-stat font-extrabold leading-none tracking-tight text-side-a-text">{pct(crowdNow(lead))}</span>
@@ -172,7 +157,12 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
               )}
               {leadOpen && <InlineCall q={call(lead)} copy={copy} locale={locale} size="lg" />}
               <p className="m-0 text-caption text-ink-2">
-                {fill(f.answeredBy, { source: lead.resolution.source.name[locale] })} · {fill(f.closesOn, { date: formatShortDate(callsCloseAt(lead), locale) })}
+                {fill(f.settled, {
+                  source: lead.resolution.source.name[locale],
+                  close: formatShortDate(callsCloseAt(lead), locale),
+                  due: formatShortDate(lead.resolution.resolvesAt, locale),
+                })}{" "}
+                · <Link href={href(`/q/${lead.slug}`)} className="font-semibold text-link underline underline-offset-2">{f.exact}</Link>
               </p>
             </div>
           </article>
@@ -182,9 +172,9 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
             <ul aria-label={f.related} className="m-0 grid list-none grid-cols-1 gap-6 border-t border-line p-0 pt-6 sm:grid-cols-3">
               {related.map((q) => (
                 <li key={q.slug} className="grid min-w-0 content-start gap-2">
-                  <p className={`${kicker} text-ink-2`}>{t.board.categories[q.category]}</p>
-                  <h3 className="m-0 font-display text-title-sm font-bold text-balance">
-                    <Link href={href(`/q/${q.slug}`)} className="hover:underline underline-offset-4">{q.question[locale]}</Link>
+                  <CardMeta topic={t.board.categories[q.category]} closes={closes(q)} />
+                  <h3 className="m-0 font-headline text-title-sm font-semibold text-balance">
+                    <Link href={href(`/q/${q.slug}`)} className="hover:underline underline-offset-4">{cardTitle(q, locale)}</Link>
                   </h3>
                   {news(q, "line-clamp-2")}
                   {hasCrowd(q) && <p className="m-0 text-body-sm font-bold text-side-a-text">{status(q)}</p>}
@@ -193,7 +183,7 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
             </ul>
           )}
 
-          {/* More questions, with photos: answer right from the card. */}
+          {/* More questions, with pictures: answer right from the card. */}
           {more.length > 0 && (
             <section aria-labelledby="more-title" className="grid gap-5 border-t-2 border-ink pt-5">
               <header className="flex flex-wrap items-baseline justify-between gap-3">
@@ -202,11 +192,11 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
               </header>
               <ul className="m-0 grid list-none grid-cols-1 gap-x-8 gap-y-6 p-0 sm:grid-cols-3">
                 {more.map((q) => {
-                  const photo = photoFor(q);
                   return (
-                    // A photo on top once one is picked; the item itself is the same open, ruled one as on Today.
+                    // A picture on top (a photo, or the topic's artwork); the item itself is the same open, ruled one as on Today.
                     <li key={q.slug} className="flex min-w-0 flex-col gap-3">
-                      {photo && <FrontPhoto photo={photo} locale={locale} topic={t.board.categories[q.category]} aspect="aspect-video" sizes="(min-width: 640px) 33vw, 100vw" />}
+                      {/* On a phone the cards go without pictures, so three of them don't fill three screens. */}
+                      <FrontPhoto photo={photoFor(q)} locale={locale} category={q.category} aspect="aspect-[16/10]" sizes="240px" className="hidden sm:block" />
                       <AnswerCard q={q} locale={locale} t={t.question} topic={t.board.categories[q.category]} chance={t.call.chance} call={call(q)} copy={copy} className="flex-1" />
                     </li>
                   );
@@ -221,19 +211,25 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
               Until enough real calls are in, every tile reads "—" and the box invites the first call from each province. */}
           <section aria-labelledby="prov-title" className="grid gap-3 border-t-2 border-ink pt-3">
             <h2 id="prov-title" className="m-0 font-display text-title-sm font-extrabold">{f.provincesTitle}</h2>
-            <p className="m-0 line-clamp-2 text-body-sm font-semibold text-ink">{lead.question[locale]}</p>
+            {hasCrowd(lead) ? (
+            <>
+            <p className="m-0 line-clamp-2 text-body-sm font-semibold text-ink">{cardTitle(lead, locale)}</p>
             <ProvinceSplit
               relative
               values={lead.provinces}
-              title={hasCrowd(lead) ? t.province.title : f.provincesWaiting}
-              summary={hasCrowd(lead) ? provinceSummary(lead, t.province, pct) : `${f.provincesWaiting}. ${f.provincesFirst}`}
-              hidden={hasCrowd(lead) ? lead.hiddenProvinces : provinces}
-              hiddenNote={hasCrowd(lead) ? t.province.hiddenNote : undefined}
+              title={t.province.title}
+              summary={provinceSummary(lead, t.province, pct)}
+              hidden={lead.hiddenProvinces}
+              hiddenNote={t.province.hiddenNote}
               short={t.province.short}
               names={t.province.names}
               format={pct}
             />
-            {!hasCrowd(lead) && <p className="m-0 text-body-sm text-ink-2">{f.provincesFirst}</p>}
+            </>
+            ) : (
+              // Before the first calls, one plain line instead of a grid of empty tiles (no clutter, zack 2026-12-22).
+              <p className="m-0 text-body-sm text-ink-2">{f.provincesWaiting}. {f.provincesFirst}</p>
+            )}
             <Link href={href("/provinces")} className="text-body-sm font-bold text-link underline underline-offset-4">{f.provincesAll}</Link>
           </section>
           {closing.length > 0 && (
@@ -244,8 +240,8 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
                   <li key={q.slug} className="grid grid-cols-[1.75rem_minmax(0,1fr)] gap-2 border-b border-line py-3">
                     <span className="font-display text-title-sm font-extrabold text-canada tabular" aria-hidden="true">{i + 1}</span>
                     <div className="grid gap-1">
-                      <Link href={href(`/q/${q.slug}`)} className="text-body-sm font-semibold text-ink hover:underline underline-offset-4">{q.question[locale]}</Link>
-                      <span className="text-caption text-ink-2">{fill(f.closesOn, { date: formatShortDate(callsCloseAt(q), locale) })}</span>
+                      <CardMeta topic={t.board.categories[q.category]} closes={closes(q)} />
+                      <Link href={href(`/q/${q.slug}`)} className="font-headline text-body font-semibold text-ink hover:underline underline-offset-4">{cardTitle(q, locale)}</Link>
                     </div>
                   </li>
                 ))}

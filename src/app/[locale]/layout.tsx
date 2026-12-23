@@ -13,7 +13,7 @@ import { isLocale, locales } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { schemaOrg } from "@/lib/json-ld";
 import { siteUrl, isPreviewDeployment } from "@/lib/site-url";
-import { inter, manrope } from "@/styles/fonts";
+import { inter, manrope, newsreader } from "@/styles/fonts";
 import "@/styles/globals.css";
 
 
@@ -77,7 +77,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
   });
 
   return (
-    <html lang={`${locale}-CA`} className={`${manrope.variable} ${inter.variable}`} suppressHydrationWarning>
+    <html lang={`${locale}-CA`} className={`${manrope.variable} ${inter.variable} ${newsreader.variable}`} suppressHydrationWarning>
       <head>
         {/* Applies a saved light/dark choice before first paint. Inline, first-party, no network. */}
         <script dangerouslySetInnerHTML={{ __html: themeBootScript }} />

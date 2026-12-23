@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Locale } from "@/i18n/config";
 import { formatPercent } from "@/lib/format";
-import { crowdNow, hasCrowd, type Question } from "@/lib/question";
+import { cardTitle, crowdNow, hasCrowd, type Question } from "@/lib/question";
 import { YourCallBadge } from "./your-call-badge";
 
 type Props = {
@@ -27,8 +27,8 @@ export function OpenForCalls({ questions, locale, title, chance, href, yourCall 
         {questions.map((q) => (
           <li key={q.slug} className="group relative flex items-center justify-between gap-4 border-b border-line py-3">
             <span className="grid min-w-0 justify-items-start gap-1">
-              <Link href={href(q.slug)} className="text-body font-semibold text-ink text-balance after:absolute after:inset-0 hover:underline focus-visible:underline active:opacity-70">
-                {q.question[locale]}
+              <Link href={href(q.slug)} className="font-headline text-body-lg font-semibold text-ink text-balance after:absolute after:inset-0 hover:underline focus-visible:underline active:opacity-70">
+                {cardTitle(q, locale)}
               </Link>
               {yourCall && <YourCallBadge slug={q.slug} template={yourCall} format={locale} />}
             </span>

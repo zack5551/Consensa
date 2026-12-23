@@ -90,6 +90,12 @@ export const questionSchema = z.object({
   slug: z.string().regex(/^[a-z0-9-]+$/),
   category: z.enum(categories),
   question: bilingual,
+  /**
+   * A short headline for cards and lists, at most 60 characters in English and 72 in French (src/lib/headline.ts).
+   * The exact `question` decides the answer and shows on the question page; a headline only says it in fewer words.
+   * It shows only after passing the headline checks in both languages (`withEditorial`), so no headline is a valid state.
+   */
+  headline: bilingual.optional(),
   scored: z.boolean(),
   closesAt: z.iso.datetime(),
   /** When the game or event starts. Required for sports, which are pre-game only: calls close at the earlier of this and `closesAt`. */
@@ -305,4 +311,10 @@ export function crowdRecord(qs: readonly Question[]): { resolved: number; meanBr
     meanBrier: scored.reduce((s, x) => s + x.b, 0) / scored.length,
     rightSide: Math.round((scored.filter((x) => x.right).length / scored.length) * 100),
   };
+}
+
+/** What a card or list shows: the short headline when there is one, otherwise the exact question. */
+export function cardTitle(q: Pick<Question, "question" | "headline">, locale: "en" | "fr"): string {
+  // A number never wraps away from its unit ("20 cm", "5 %", "100 M$").
+  return (q.headline ?? q.question)[locale].replace(/(\d) (?=cm\b|mm\b|km\b|%|M\$|\$)/g, "$1\u00a0");
 }

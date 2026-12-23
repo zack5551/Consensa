@@ -1,4 +1,6 @@
 import { heatOf, spreadByHeat, TODAY_SPREAD } from "@/lib/heat";
+import { editorial, type EditorialNote } from "./editorial";
+import { headlineProblems } from "@/lib/headline";
 import { isOpen, outcomes, questionSchema, questionState, type Question } from "@/lib/question";
 import { sameSubject } from "@/lib/same-subject";
 import { z } from "zod";
@@ -319,9 +321,26 @@ const results = new Map(
     return parsed.success ? [[parsed.data.slug, parsed.data] as const] : [];
   }),
 );
+/** Adds the confirmed result, then the editors' notes (`withEditorial`). Every question the site reads passes here. */
 function withResult(q: Question): Question {
   const r = results.get(q.slug);
-  return r ? { ...q, resolution: { ...q.resolution, result: { outcome: r.outcome, publishedAt: r.publishedAt, disputed: r.disputed } } } : q;
+  return withEditorial(r ? { ...q, resolution: { ...q.resolution, result: { outcome: r.outcome, publishedAt: r.publishedAt, disputed: r.disputed } } } : q);
+}
+
+const sameText = (a: { en: string; fr: string }, b: { en: string; fr: string }) => a.en === b.en && a.fr === b.fr;
+
+/**
+ * The editors' topic and headline for a published question (src/content/editorial.ts). A headline shows only when it
+ * was written for the question exactly as it reads now and passes the headline checks in both languages; otherwise
+ * the cards show the exact question. A headline the engine drafted gets the same checks.
+ */
+export function withEditorial(q: Question, notes: Readonly<Record<string, EditorialNote>> = editorial): Question {
+  const note = notes[q.slug];
+  const category = note?.category ?? q.category;
+  const written = note?.headline && note.question && sameText(note.question, q.question) ? note.headline : q.headline;
+  const headline = written && headlineProblems(written, q.question).length === 0 ? written : undefined;
+  if (category === q.category && headline === q.headline) return q;
+  return { ...q, category, headline };
 }
 /**
  * The hand-written questions. On the live site (real numbers only) their made-up crowds come off, so every number
