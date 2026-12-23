@@ -31,7 +31,7 @@ import { recentCallCounts, withLiveCrowd } from "@/lib/live";
 import { isLocale, type Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { formatDayHeading, formatPercent, formatShortDate } from "@/lib/format";
-import { callsCloseAt, cardTitle, categories, crowdNow, hasCrowd, isOpen, questionState, type Question } from "@/lib/question";
+import { callsCloseAt, cardTitle, keepUnits, categories, crowdNow, hasCrowd, isOpen, questionState, type Question } from "@/lib/question";
 import { provinceSummary } from "@/lib/province-summary";
 import { fill } from "@/lib/text";
 
@@ -146,7 +146,7 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
               </h2>
               {/* The news line when there is one; otherwise, under a short headline, the exact question it stands for. */}
               {news(lead, "line-clamp-3", "text-body-lg") ||
-                (lead.headline && <p className="m-0 text-body-lg text-ink-2 text-pretty">{lead.question[locale]}</p>)}
+                (lead.headline && <p className="m-0 text-body-lg text-ink-2 text-pretty">{keepUnits(lead.question[locale])}</p>)}
               {hasCrowd(lead) ? (
                 <p className="m-0 flex flex-wrap items-baseline gap-x-2">
                   <span className="font-display text-stat font-extrabold leading-none tracking-tight text-side-a-text">{pct(crowdNow(lead))}</span>

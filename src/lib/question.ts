@@ -315,6 +315,10 @@ export function crowdRecord(qs: readonly Question[]): { resolved: number; meanBr
 
 /** What a card or list shows: the short headline when there is one, otherwise the exact question. */
 export function cardTitle(q: Pick<Question, "question" | "headline">, locale: "en" | "fr"): string {
-  // A number never wraps away from its unit ("20 cm", "5 %", "100 M$").
-  return (q.headline ?? q.question)[locale].replace(/(\d) (?=cm\b|mm\b|km\b|%|M\$|\$)/g, "$1\u00a0");
+  return keepUnits((q.headline ?? q.question)[locale]);
+}
+
+/** A number never wraps away from its unit ("20 cm", "5 %", "100 M$"). */
+export function keepUnits(text: string): string {
+  return text.replace(/(\d) (?=cm\b|mm\b|km\b|%|M\$|\$)/g, "$1\u00a0");
 }
