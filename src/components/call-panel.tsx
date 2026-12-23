@@ -15,6 +15,7 @@ import { crowdLeansOtherWay, crowdOnSide, fromProbability, SURE_DEFAULT, SURE_MA
 import { isBotCheckFailed, isOutsideCanada, isTermsOutdated, isVpnRefused, readCall, saveCall, subscribeOutsideCanada } from "@/lib/calls-store";
 import { formatBrier, formatCallCount, formatPercent } from "@/lib/format";
 import { PROFILE_STORAGE_KEY } from "@/lib/onboarding";
+import { MIN_CROWD } from "@/lib/live-crowd";
 import { hasStarted, provinces, type Province, type QuestionOutcome, type QuestionState } from "@/lib/question";
 import { parseRegionCount, regionCallsLine, regionCountUrl } from "@/lib/region-calls";
 import { brierScore, gapToCrowd, versusCrowd } from "@/lib/scoring";
@@ -251,6 +252,14 @@ export function CallPanel({ slug, crowd, locale, t, canadaSays, sides, calls, fe
             {crowdShown && meta.length > 0 ? "\u00A0· " : null}
             {metaLine}
           </p>
+          {/* Too few calls for a number yet (real numbers only): say when Canada's number shows, so the payoff isn't a blank. */}
+          {!crowdShown && (
+            <p className="m-0 rounded-control border border-dashed border-line-strong p-3 text-body-sm text-ink-2">
+              <span className="text-caption font-bold uppercase tracking-wide text-canada">{canadaSays}</span>
+              {"\u00A0· "}
+              {fill(t.waitingCrowd, { n: String(MIN_CROWD) })}
+            </p>
+          )}
           <p role="status" className={`m-0 rounded-control p-3 text-body-sm ${tone[side].soft}`}>
             <strong>{fill(t.saved, { side: sides[side], value: pct(sure) })}</strong>{" "}
             {crowdShown && <>{crowdLeansOtherWay(side, crowd) ? fill(t.otherWay, { yes: pct(crowd) }) : sureGapText(t, sureGap(side, sure, crowd))} </>}

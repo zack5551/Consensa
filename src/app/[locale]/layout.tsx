@@ -5,7 +5,6 @@ import { JsonLd } from "@/components/json-ld";
 import { BRAND_NAME } from "@/lib/brand";
 import { OfflineNotice } from "@/components/shell/offline-notice";
 import { TabBar } from "@/components/shell/primary-nav";
-import { WelcomeBack } from "@/components/welcome-back";
 import { ShellProvider } from "@/components/shell/shell-context";
 import { SiteFooter } from "@/components/shell/site-footer";
 import { SiteHeader } from "@/components/shell/site-header";
@@ -105,7 +104,6 @@ export default async function LocaleLayout({ children, params }: { children: Rea
           navLabel={t.nav.phone}
           labels={t.nav.short}
         />
-        <WelcomeBack locale={locale} t={t.welcomeBack} />
       </body>
     </html>
   );

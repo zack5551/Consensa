@@ -63,10 +63,10 @@ export function returnPath(next: string | null | undefined): string | null {
 }
 
 /** What onboarding sends as user metadata; the database trigger refuses a signup without adult and terms. */
-/** The date of the consent wording people see in onboarding. Bump it when that wording changes (AEGIS rule 6). 2026-12-20: LEX's disclaimer joined the terms box. */
-export const CONSENT_VERSION = "2026-12-20";
+/** The date of the consent wording people see in onboarding. Bump it when that wording changes (AEGIS rule 6). 2026-12-22: one tick for the Terms and the disclaimer. */
+export const CONSENT_VERSION = "2026-12-22";
 
-/** The disclaimer wording people read to the end at sign-up (LEX, 2026-12-20). Bump it when that page changes in a way that matters. */
+/** The disclaimer wording people agree to at sign-up (LEX, 2026-12-20). Bump it when that page changes in a way that matters. */
 export const DISCLAIMER_VERSION = "2026-12-20";
 
 /**
@@ -90,9 +90,13 @@ export const signupMetadataSchema = z.object({
   dataLicensing: z.boolean(),
   analytics: z.boolean(),
   marketing: z.boolean(),
-  // Saved with the account's sign-up record: which disclaimer was read to the end, and when (LEX, 2026-12-20).
+  // Saved with the account's sign-up record: which disclaimer was agreed to, and when (LEX). `agreed` since the one-tick
+  // sign-up (2026-12-22); `readToEnd` from the scroll box before it (2026-12-20), still accepted. One must be true.
   // Optional so a sign-up page that was already open before this shipped still works.
-  disclaimer: z.object({ version: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), readToEnd: z.literal(true), at: z.string().datetime() }).optional(),
+  disclaimer: z
+    .object({ version: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), agreed: z.literal(true).optional(), readToEnd: z.literal(true).optional(), at: z.string().datetime() })
+    .refine((d) => d.agreed === true || d.readToEnd === true)
+    .optional(),
 });
 export type SignupMetadata = z.infer<typeof signupMetadataSchema>;
 
