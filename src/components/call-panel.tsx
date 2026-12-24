@@ -307,14 +307,15 @@ export function CallPanel({ slug, crowd, locale, t, canadaSays, sides, calls, fe
         </div>
       ) : saved && side !== null ? (
         <div className="mt-4 grid gap-3">
-          <ResultBars crowd={crowd} chosen={side} sides={sides} summary={`${crowdShown ? fill(t.resultsCrowd, { label: canadaSays, yes: pct(crowd), n: count }) : `${fill(t.inlineCrowd, { label: canadaSays, yes: pct(crowd) })} · ${voters}.`} ${fill(t.resultsYou, { side: sides[side] })}`} pct={pct} />
-          <p className="m-0 text-caption text-ink-2 tabular">
+          {/* On the question page the crowd's number, bar and voters sit just above, so the panel doesn't say them twice (zack, 2026-12-24). */}
+          {!flat && <ResultBars crowd={crowd} chosen={side} sides={sides} summary={`${crowdShown ? fill(t.resultsCrowd, { label: canadaSays, yes: pct(crowd), n: count }) : `${fill(t.inlineCrowd, { label: canadaSays, yes: pct(crowd) })} · ${voters}.`} ${fill(t.resultsYou, { side: sides[side] })}`} pct={pct} />}
+          {!flat && <p className="m-0 text-caption text-ink-2 tabular">
             <span className="whitespace-nowrap font-bold text-canada">{canadaSays}</span>
             {meta.length > 0 ? "\u00A0· " : null}
             {metaLine}
-          </p>
+          </p>}
           {/* Too few calls for a real average yet: the bars sit at the 50% start, and this says when the number moves. */}
-          {!crowdShown && <p className="m-0 text-body-sm text-ink-2">{fill(t.waitingCrowd, { n: String(MIN_CROWD) })}</p>}
+          {!crowdShown && !flat && <p className="m-0 text-body-sm text-ink-2">{fill(t.waitingCrowd, { n: String(MIN_CROWD) })}</p>}
           <p ref={savedRef} tabIndex={-1} role="status" className={`m-0 rounded-control p-3 text-body-sm outline-none ${tone[side].soft}`}>
             <strong>{fill(t.saved, { side: sides[side], value: pct(sure) })}</strong> {t.final}{" "}
             {crowdShown && <>{crowdLeansOtherWay(side, crowd) ? fill(t.otherWay, { yes: pct(crowd) }) : sureGapText(t, sureGap(side, sure, crowd))} </>}
@@ -345,7 +346,7 @@ export function CallPanel({ slug, crowd, locale, t, canadaSays, sides, calls, fe
         </div>
       ) : (
         <>
-          <p id={`${id}-hint`} className={inline ? "sr-only" : "mt-1 mb-0 text-body-sm text-ink-2"}>
+          <p id={`${id}-hint`} className={inline || flat ? "sr-only" : "mt-1 mb-0 text-body-sm text-ink-2"}>
             {t.hint}
           </p>
           {/* Two big answers of equal weight side by side, like a poll, easy to hit with a thumb. The other side stays one tap away after you choose. */}
@@ -366,7 +367,7 @@ export function CallPanel({ slug, crowd, locale, t, canadaSays, sides, calls, fe
 
           {side === null ? (
             <>
-              {meta.length > 0 && <p className="mt-3 mb-0 text-caption text-ink-2 tabular">{metaLine}</p>}
+              {!flat && meta.length > 0 && <p className="mt-3 mb-0 text-caption text-ink-2 tabular">{metaLine}</p>}
               {/* The slider shows from the start (zack, 2026-12-23), so the whole call is clear before a tap. It wakes up once Yes or No is chosen. */}
               <label htmlFor={`${id}-slider`} className="mt-5 block text-body font-semibold">
                 {t.howSure}

@@ -246,7 +246,7 @@ export default async function QuestionPage({ params }: { params: Params }) {
   return (
     // Keyboard order is Back, then Yes/No, at every width. On desktop the call panel comes right after Back in the
     // DOM and the grid places it in the right column; on a phone it is hidden there and shown below the crowd's number.
-    <article className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_360px] lg:grid-rows-[auto_1fr] lg:items-start">
+    <article className="grid gap-4 lg:gap-8 lg:grid-cols-[minmax(0,1fr)_360px] lg:grid-rows-[auto_1fr] lg:items-start">
       <JsonLd data={breadcrumb} />
       <ScreenView locale={locale} screen="question" slug={q.slug} state={state} />
       <Link href={`/${locale}`} className="justify-self-start text-body-sm font-semibold text-ink-2 hover:text-ink lg:col-start-1 lg:row-start-1">
@@ -258,15 +258,32 @@ export default async function QuestionPage({ params }: { params: Params }) {
         {social}
       </aside>
 
-      <div className="grid min-w-0 gap-8 lg:col-start-1 lg:row-start-2">
-        <header className="grid gap-4">
-          <FrontPhoto photo={photoFor(q)} locale={locale} category={q.category} aspect="aspect-[16/10] md:aspect-[21/9]" sizes="(min-width: 1024px) 760px, 100vw" priority />
-          {/* The same line as every card: TOPIC · Closes Mar 28. A settled question names its state there instead of a close date. */}
-          <CardMeta
-            topic={t.board.categories[q.category]}
-            pin={[state === "open" ? "" : t.states[state], scoreBadge(q) === "scored" ? "" : t.question[scoreBadge(q)]].filter(Boolean).join(" · ") || undefined}
-            closes={settled ? undefined : closes}
-          />
+      <div className="grid min-w-0 gap-6 lg:gap-8 lg:col-start-1 lg:row-start-2">
+        <header className="grid gap-3">
+          {/* A short strip on a phone, so Yes and No are on the first screen without scrolling (zack, 2026-12-24).
+              A game question has no picture at all (LEX: no team or league imagery). */}
+          {!q.game && (
+            <FrontPhoto photo={photoFor(q)} locale={locale} category={q.category} aspect="aspect-[4/1] md:aspect-[21/9]" sizes="(min-width: 1024px) 760px, 100vw" priority />
+          )}
+          {/* The same line as every card (TOPIC · Closes Mar 28), plus the state once it isn't simply open and whether it counts toward your record. */}
+          <p className="m-0 flex flex-wrap items-baseline gap-x-1.5 gap-y-1 text-caption text-ink-2">
+            <span className="font-semibold uppercase tracking-widest">{t.board.categories[q.category]}</span>
+            {state !== "open" && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span className="font-semibold uppercase tracking-widest text-canada">{t.states[state]}</span>
+              </>
+            )}
+            {/* "Counts toward your record" is the usual case, so a phone leaves it out to keep Yes and No on the first screen; a poll or an unscored question always says so. */}
+            <span aria-hidden="true" className={scoreBadge(q) === "scored" ? "hidden sm:inline" : ""}>·</span>
+            <span className={`uppercase tracking-wide ${scoreBadge(q) === "scored" ? "hidden sm:inline" : ""}`}>{t.question[scoreBadge(q)]}</span>
+            {!settled && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span className="whitespace-nowrap">{closes}</span>
+              </>
+            )}
+          </p>
           <AskedByLabel label={askedBy} className="text-body-sm" />
           <h1 className="m-0 font-headline text-headline font-semibold leading-tight tracking-tight text-balance md:text-display-sm">{q.question[locale]}</h1>
           {/* The news behind it, like a newsroom's dek: our own words, then the outlet and date as a link. */}
@@ -310,8 +327,8 @@ export default async function QuestionPage({ params }: { params: Params }) {
           {showNumber && <p className="m-0 flex flex-wrap items-center gap-x-2 gap-y-1 text-body-sm text-ink-2">
             <span className={`size-2 rounded-full ${settled ? "bg-ink-3" : "bg-canada"}`} aria-hidden="true" />
             <span className="tabular">{formatVoters(q, locale, t.question)}</span>
-            <span aria-hidden="true" className="hidden sm:inline">·</span>
-            <span className="basis-full sm:basis-auto">{crowd ? t.question.canadaSource : fill(t.question.startsAt, { start: pct(50), n: String(MIN_CROWD) })}</span>
+            <span aria-hidden="true">·</span>
+            <span>{crowd ? t.question.canadaSource : fill(t.question.startsAt, { start: pct(50), n: String(MIN_CROWD) })}</span>
             {move && moveText && crowd && (
               <>
                 <span aria-hidden="true" className="hidden sm:inline">
@@ -331,7 +348,7 @@ export default async function QuestionPage({ params }: { params: Params }) {
           {verdictText && <p className="m-0 max-w-[62ch] border-t border-line pt-3 text-body font-semibold">{verdictText}</p>}
         </section>
 
-        <div className="grid gap-8 lg:hidden">
+        <div className="grid gap-6 lg:hidden">
           {panel}
           {social}
         </div>
