@@ -7,7 +7,7 @@ describe("analytics", () => {
   it("sends valid events to the transport", () => {
     const sent: TrackedEvent[] = [];
     setAnalyticsTransport((e) => sent.push(e));
-    track("call_made", { locale: "fr", slug: "boc-cut-dec-2026", value: 40, gapToCrowd: 2, scored: true, changed: false });
+    track("call_made", { locale: "fr", slug: "boc-cut-dec-2026", value: 40, gapToCrowd: 2, scored: true });
     expect(sent).toHaveLength(1);
     expect(sent[0]?.name).toBe("call_made");
   });
@@ -16,7 +16,7 @@ describe("analytics", () => {
     const sent: TrackedEvent[] = [];
     setAnalyticsTransport((e) => sent.push(e));
     // a call is 1–99, so this is dropped
-    track("call_made", { locale: "en", slug: "x", value: 120, gapToCrowd: 0, scored: true, changed: false });
+    track("call_made", { locale: "en", slug: "x", value: 120, gapToCrowd: 0, scored: true });
     expect(sent).toHaveLength(0);
   });
 

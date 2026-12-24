@@ -12,6 +12,7 @@ import { pageAlternates } from "@/lib/alternates";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AnswerCard } from "@/components/answer-card";
+import { CrowdHeadline } from "@/components/crowd-line";
 import { InlineCall } from "@/components/inline-call";
 import { inlineCallCopy, inlineCallQuestion } from "@/components/inline-call-props";
 import { FlipRow } from "@/components/flip-row";
@@ -133,14 +134,7 @@ export default async function TodayPage({ params }: { params: Promise<{ locale: 
                   <Link href={href(q.slug)} className="hover:underline underline-offset-4">{cardTitle(q, locale)}</Link>
                 </h2>
                 {q.headline && <p className="m-0 text-body-lg text-ink-2 text-pretty">{keepUnits(q.question[locale])}</p>}
-                {hasCrowd(q) ? (
-                  <p className="m-0 flex flex-wrap items-baseline gap-x-2">
-                    <span className="font-display text-stat font-extrabold leading-none tracking-tight text-side-a-text">{pct(crowdNow(q))}</span>
-                    <span className="text-body font-semibold text-ink-2">{t.question.chance} · {t.question.canadaSays}</span>
-                  </p>
-                ) : (
-                  <p className="m-0 text-body font-semibold text-ink">{t.landing.front.noCalls}</p>
-                )}
+                <CrowdHeadline q={q} locale={locale} chance={t.question.chance} canadaSays={t.question.canadaSays} words={t.question} />
                 {hasCrowd(q) && (
                   <ProvinceSplit
                     relative

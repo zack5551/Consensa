@@ -31,7 +31,7 @@ import { siteNow } from "@/lib/clock";
 import { liveSocialPolls, withLiveCrowd, withLiveQuestion } from "@/lib/live";
 import { isLocale, locales, type Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
-import { formatEasternTime, formatLongDate, formatPercent, formatShortDate, formatCallCount } from "@/lib/format";
+import { formatEasternTime, formatLongDate, formatPercent, formatShortDate, formatVoters } from "@/lib/format";
 import { callsCloseAt, crowdNow, crowdVerdict, hasCrowd, eventStart, isOpen, nextUp, questionState, resolutionTitle, scoreBadge, sourceUrl, topicRecord, weekMove, isSports } from "@/lib/question";
 import { largestSwing } from "@/lib/swing";
 import { provinceSummary } from "@/lib/province-summary";
@@ -84,7 +84,7 @@ export default async function QuestionPage({ params }: { params: Params }) {
   const t = getDictionary(locale);
   const state = questionState(q, siteNow());
   const yes = crowdNow(q);
-  // Real numbers only: before MIN_CROWD real calls there is no number, chart or split to show, only the invitation.
+  // Real numbers only: before MIN_CROWD real calls there is no chart, split or comparison; the number sits at the 50% start.
   const crowd = hasCrowd(q);
   const pct = (v: number) => formatPercent(v, locale);
   const first = q.history[0] ?? yes;
@@ -100,6 +100,9 @@ export default async function QuestionPage({ params }: { params: Params }) {
   // A cancelled question has no answer: the result row says so, and nothing reads as yes or no.
   const answer = result ? (result.outcome === "cancelled" ? t.resolution.noAnswer : result.outcome === "yes" ? t.question.yes : t.question.no) : "";
   const settled = state === "resolved" || state === "disputed" || state === "closed" || state === "cancelled";
+  // The number, ring, bar and voter count are always there on a question still taking calls (zack, 2026-12-24): a new
+  // question reads 50% and "0 voters". A settled question with no real crowd says so instead.
+  const showNumber = crowd || !settled;
   const start = eventStart(q);
   // How the crowd moved this week, beside the count. Open questions only: a settled number no longer moves.
   const move = settled ? null : weekMove(q);
@@ -291,14 +294,14 @@ export default async function QuestionPage({ params }: { params: Params }) {
           className={`grid gap-4 rounded-card p-5 sm:p-6 ${settled ? "bg-sunken" : "border border-line bg-surface shadow-card"}`}
         >
           <div className="flex items-center gap-4 sm:gap-6">
-          {crowd && <CrowdRing yes={yes} />}
+          {showNumber && <CrowdRing yes={yes} />}
           <p className="m-0 grid min-w-0 flex-1 gap-1">
             <span className="text-caption">
               <span className="font-bold text-canada">{settled ? t.question.canadaSaid : t.question.canadaSays}</span>
               <span className="text-ink-2"> · {t.question.canadaSource}</span>
             </span>
             <span className="flex flex-wrap items-baseline gap-x-3">
-              {crowd ? (
+              {showNumber ? (
                 <>
                   <span className="font-display text-display-lg font-extrabold leading-none tracking-tight text-side-a-text">{pct(yes)}</span>
                   <span className="text-body-lg text-ink-2">{t.question.chance}</span>
@@ -313,13 +316,12 @@ export default async function QuestionPage({ params }: { params: Params }) {
             </span>
           </p>
           </div>
-          {/* No calls yet: no empty bar, which read as a broken gap (zack, 2026-12-23). The headline stands alone. */}
-          {crowd && <CrowdBar yes={yes} yesLabel={`${t.question.yes} ${pct(yes)}`} noLabel={`${t.question.no} ${pct(100 - yes)}`} />}
+          {showNumber && <CrowdBar yes={yes} yesLabel={`${t.question.yes} ${pct(yes)}`} noLabel={`${t.question.no} ${pct(100 - yes)}`} />}
           {/* On a phone the week's move takes its own line, so the separator never hangs at a line end. */}
-          {crowd && <p className="m-0 flex flex-wrap items-center gap-x-2 gap-y-1 text-body-sm text-ink-2">
+          {showNumber && <p className="m-0 flex flex-wrap items-center gap-x-2 gap-y-1 text-body-sm text-ink-2">
             <span className={`size-2 rounded-full ${settled ? "bg-ink-3" : "bg-canada"}`} aria-hidden="true" />
             <span>
-              {formatCallCount(q, locale)} {t.question.forecasters}
+              {formatVoters(q, locale, t.question)}
             </span>
             {move && moveText && (
               <>
@@ -448,13 +450,7 @@ export default async function QuestionPage({ params }: { params: Params }) {
                   <Link href={`/${locale}/q/${o.slug}`} className="flex min-h-11 items-baseline justify-between gap-4 py-3 text-body hover:text-link">
                     <span className="min-w-0 font-semibold">{o.question[locale]}</span>
                     <span className="shrink-0 text-body-sm text-ink-2 tabular">
-                      {hasCrowd(o) ? (
-                        <>
-                          {t.question.canadaSays} <span className="font-bold text-side-a-text">{pct(crowdNow(o))}</span>
-                        </>
-                      ) : (
-                        t.question.firstCallShort
-                      )}
+                      {t.question.canadaSays} <span className="font-bold text-side-a-text">{pct(crowdNow(o))}</span>
                     </span>
                   </Link>
                 </li>

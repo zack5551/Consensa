@@ -3,7 +3,8 @@ import { sampleQuestions } from "@/content/sample-questions";
 import { toBoardRow, topMovers } from "@/lib/board";
 import { buildLandingStats } from "@/lib/landing-stats";
 import { applyLive, withoutSample } from "@/lib/live-crowd";
-import { crowdBrier, crowdRecord, hasCrowd } from "@/lib/question";
+import { crowdBrier, crowdNow, crowdRecord, hasCrowd } from "@/lib/question";
+import { formatVoters } from "@/lib/format";
 import { realNumbersOnly } from "@/lib/real-numbers";
 
 // Real numbers only (zack, 2026-12-19): the live site never shows a made-up crowd number.
@@ -22,7 +23,10 @@ describe("real numbers only", () => {
     const q = withoutSample(base);
     expect(hasCrowd(q)).toBe(false);
     expect(q.forecasters).toBe(0);
-    expect(q.fewCalls).toBe(true);
+    // "0 voters", exactly (zack, 2026-12-24), and the number starts at 50%.
+    expect(q.fewCalls).toBeUndefined();
+    expect(crowdNow(q)).toBe(50);
+    expect(formatVoters(q, "en", { voters: "{n} voters", votersOne: "1 voter" })).toBe("0 voters");
     expect(q.languages).toBeUndefined();
     expect(q.why).toBeUndefined();
     expect(q.events).toEqual([]);

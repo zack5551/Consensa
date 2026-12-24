@@ -361,7 +361,7 @@ export function liveQuestionsFrom(rows: readonly unknown[], taken: ReadonlySet<s
     // A twin of a question already on the site (same subject, same month) stays off the board.
     const en = parsed.data.question.en;
     if ([...shown, ...kept].some((s) => sameSubject(en, s.question.en))) continue;
-    // Engine questions start with no crowd; on the live site that is said plainly instead of an even 50%.
+    // Engine questions start with no crowd: on the live site they read 50% and "0 voters" until real calls come in.
     kept.push(realNumbersOnly() && parsed.data.forecasters === 0 && !parsed.data.fewCalls ? withoutSample(withResult(parsed.data)) : withResult(parsed.data));
   }
   return kept;

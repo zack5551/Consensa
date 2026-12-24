@@ -13,8 +13,17 @@ describe("summarize", () => {
     ]);
     expect(live.get("a-q")).toMatchObject({ n: 5, mean: 48 });
   });
-  it(`shows nothing until ${MIN_CROWD} people have called, so one call can't be read off the page`, () => {
-    expect(summarize([{ slug: "a-q", region: null, locale: "en", n: MIN_CROWD - 1, total: 300 }]).size).toBe(0);
+  it(`keeps the 50% start until ${MIN_CROWD} people have called, so one call can't be read off the page`, () => {
+    const small = summarize([{ slug: "a-q", region: "QC", locale: "en", n: MIN_CROWD - 1, total: 300 }]).get("a-q");
+    expect(small).toEqual({ n: MIN_CROWD - 1, mean: 50, small: true });
+    expect(summarize([{ slug: "a-q", region: null, locale: "en", n: 0, total: 0 }]).size).toBe(0);
+  });
+  it("a few calls keep the question at 50% with no crowd, and the count reads <50 (AEGIS)", () => {
+    const base = sampleQuestions[0]!;
+    const start = applyLive({ ...base, forecasters: 0, history: [50, 50], noCrowd: true as const }, { n: 3, mean: 50, small: true });
+    expect(start.noCrowd).toBe(true);
+    expect(crowdNow(start)).toBe(50);
+    expect(formatCallCount(start, "en")).toBe("<50");
   });
 });
 

@@ -7,7 +7,7 @@ import { askedByLabel } from "@/lib/asked-by";
 import { AskedByLabel } from "@/components/asked-by-label";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { CrowdBar, NoCrowdBar } from "@/components/crowd-bar";
+import { CrowdBar } from "@/components/crowd-bar";
 import { ProvinceSplit } from "@/components/province-split";
 import { SportsNotice } from "@/components/sports-notice";
 import { Wordmark } from "@/components/wordmark";
@@ -18,7 +18,7 @@ import { withLiveQuestion } from "@/lib/live";
 import { isLocale, locales, type Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { crowdLine } from "@/lib/disclaimer";
-import { formatPercent, formatCallCount } from "@/lib/format";
+import { formatPercent, formatVoters } from "@/lib/format";
 import { crowdNow, hasCrowd, isOpen, questionState, isSports } from "@/lib/question";
 import { provinceSummary } from "@/lib/province-summary";
 
@@ -61,31 +61,32 @@ export default async function EmbedPage({ params }: { params: Params }) {
       <AskedByLabel label={q.askedBy && askedByLabel(q.askedBy, t.question.askedBy)} />
       <h1 className="m-0 font-display text-title-sm font-bold leading-snug text-balance">{q.question[locale]}</h1>
       {state === "cancelled" && <p className="m-0 text-body-sm text-ink-2">{t.share.cardCancelled}</p>}
-      {hasCrowd(q) ? (
+      {/* The number and bar are always there on an open question (zack, 2026-12-24): 50% and "0 voters" to start. */}
+      {(open || hasCrowd(q)) && (
         <>
-      <p className="m-0 flex flex-wrap items-baseline gap-x-2">
-        <span className="text-body-sm font-bold text-canada">{open ? t.question.canadaSays : t.question.canadaSaid}</span>
-        <span className="font-display text-headline font-semibold tabular text-side-a-text">{pct(yes)}</span>
-        <span className="text-body-sm text-ink-2">{t.question.chance}</span>
-      </p>
-      <CrowdBar yes={yes} yesLabel={`${t.question.yes} ${pct(yes)}`} noLabel={`${t.question.no} ${pct(100 - yes)}`} />
-      <ProvinceSplit
-        values={q.provinces}
-        title={t.province.title}
-        summary={provinceSummary(q, t.province, pct)}
-        hidden={q.hiddenProvinces}
-        hiddenNote={t.province.hiddenNote}
-        short={t.province.short}
-        names={t.province.names}
-        format={pct}
-      />
+          <p className="m-0 flex flex-wrap items-baseline gap-x-2">
+            <span className="text-body-sm font-bold text-canada">{open ? t.question.canadaSays : t.question.canadaSaid}</span>
+            <span className="font-display text-headline font-semibold tabular text-side-a-text">{pct(yes)}</span>
+            <span className="text-body-sm text-ink-2">{t.question.chance}</span>
+          </p>
+          <CrowdBar yes={yes} yesLabel={`${t.question.yes} ${pct(yes)}`} noLabel={`${t.question.no} ${pct(100 - yes)}`} />
         </>
-      ) : (
-        <NoCrowdBar label={open ? t.question.firstCall : t.question.noCrowd} />
+      )}
+      {hasCrowd(q) && (
+        <ProvinceSplit
+          values={q.provinces}
+          title={t.province.title}
+          summary={provinceSummary(q, t.province, pct)}
+          hidden={q.hiddenProvinces}
+          hiddenNote={t.province.hiddenNote}
+          short={t.province.short}
+          names={t.province.names}
+          format={pct}
+        />
       )}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-caption text-ink-2">
-          {hasCrowd(q) && q.forecasters > 0 ? `${formatCallCount(q, locale)} ${t.question.forecasters}` : null}
+          {open || hasCrowd(q) ? formatVoters(q, locale, t.question) : null}
         </span>
         <a href={href} target="_blank" rel="noopener" className="rounded-full bg-ink px-3 py-2 text-body-sm font-bold text-paper hover:opacity-90 press">
           {open ? t.embed.cta : t.embed.closed} ↗

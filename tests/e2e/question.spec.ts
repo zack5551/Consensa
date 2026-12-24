@@ -101,7 +101,7 @@ test("the panel asks like a poll: two answers first, then how sure, then Canada'
   // The slider shows from the start but stays off until an answer is chosen (zack, 2026-12-23).
   await expect(page.getByRole("slider")).toBeDisabled();
   await expect(page.getByRole("button", { name: "Save my call" })).toHaveCount(0);
-  await expect(page.getByText("18,420 calls · Closes Dec 9").locator("visible=true")).toBeVisible();
+  await expect(page.getByText("18,420 voters · Closes Dec 9").locator("visible=true")).toBeVisible();
 
   await yes.click();
   await expect(yes).toHaveAttribute("aria-pressed", "true");
@@ -121,7 +121,7 @@ test("the panel asks like a poll: two answers first, then how sure, then Canada'
   await expect(bars).toContainText("38%");
   await expect(bars).toContainText("62%");
   await expect(page.getByText("CANsensus says · Average of 18,420 calls · Closes Dec 9").locator("visible=true")).toBeVisible();
-  await expect(page.getByRole("status").filter({ hasText: "Call saved" })).toContainText("Call saved: Yes, 75% chance. Canada leans the other way: 38% chance of yes.");
+  await expect(page.getByRole("status").filter({ hasText: "Call saved" })).toContainText("Call saved: Yes, 75% chance. Calls are final. Canada leans the other way: 38% chance of yes.");
   // Accounts are off locally, so there is no sign-up line.
   await expect(page.getByRole("link", { name: "Create a free account" })).toHaveCount(0);
   const results = await new AxeBuilder({ page }).withTags(tags).analyze();
@@ -135,25 +135,28 @@ test("No at 80% sure is stored as a 20% chance of yes", async ({ page }) => {
   await expect(page.getByRole("slider")).toHaveAttribute("aria-valuetext", "No, 80% chance");
   await page.getByRole("button", { name: "Save my call" }).click();
   expect(await storedCall(page, "boc-cut-dec-2026")).toBe("20");
-  await expect(page.getByRole("status").filter({ hasText: "Call saved" })).toContainText("Call saved: No, 80% chance. You’re 18 points more sure than Canada.");
+  await expect(page.getByRole("status").filter({ hasText: "Call saved" })).toContainText("Call saved: No, 80% chance. Calls are final. You’re 18 points more sure than Canada.");
   await expect(page.getByTestId("result-bars").locator("visible=true")).toContainText("No✓");
 });
 
-test("a call stored earlier opens on the results, and Change my call goes back to how sure", async ({ page }) => {
+test("a saved call is final: it opens on the results with no way to change it", async ({ page }) => {
   await page.goto("/en/q/boc-cut-dec-2026");
   await page.evaluate((key) => window.localStorage.setItem(key, "30"), callKey("boc-cut-dec-2026"));
   await page.reload();
   await expect(page.getByTestId("result-bars").locator("visible=true")).toContainText("Your answer: No.");
-  await expect(page.getByRole("status").filter({ hasText: "Call saved" })).toContainText("Call saved: No, 70% chance.");
-  await page.getByRole("button", { name: "Change my call" }).click();
-  await expect(page.getByRole("button", { name: "No", exact: true })).toHaveAttribute("aria-pressed", "true");
-  await expect(page.getByRole("slider")).toHaveValue("70");
-  await expect(page.getByRole("slider")).toBeFocused();
-  // The other answer is one tap away, and how sure carries over.
+  await expect(page.getByRole("status").filter({ hasText: "Call saved" })).toContainText("Call saved: No, 70% chance. Calls are final.");
+  await expect(page.getByRole("button", { name: /change/i })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Save my call" })).toHaveCount(0);
+  await expect(page.getByRole("slider")).toHaveCount(0);
+  expect(await storedCall(page, "boc-cut-dec-2026")).toBe("30");
+});
+
+test("before saving, the panel says a call can't be changed, and saving moves focus to the saved line", async ({ page }) => {
+  await page.goto("/en/q/boc-cut-dec-2026");
   await page.getByRole("button", { name: "Yes", exact: true }).click();
+  await expect(page.getByText("Once you save, your call can’t be changed.")).toBeVisible();
   await page.getByRole("button", { name: "Save my call" }).click();
-  expect(await storedCall(page, "boc-cut-dec-2026")).toBe("70");
-  await expect(page.getByRole("button", { name: "Change my call" })).toBeFocused();
+  await expect(page.getByRole("status").filter({ hasText: "Call saved" })).toBeFocused();
 });
 
 test("the poll flow in French: Non à 80 % enregistre 20", async ({ page }) => {
@@ -168,15 +171,15 @@ test("the poll flow in French: Non à 80 % enregistre 20", async ({ page }) => {
   const bars = page.getByTestId("result-bars").locator("visible=true");
   await expect(bars).toContainText("Selon CANsensus\u00A0: 38\u00A0% de chances que ce soit oui, la moyenne de 18\u00A0420\u00A0prévisions. Votre réponse\u00A0: Non.");
   await expect(page.getByText("Selon CANsensus · Moyenne de 18\u00A0420\u00A0prévisions · Fermeture le 9 déc.").locator("visible=true")).toBeVisible();
-  await expect(page.getByRole("status").filter({ hasText: "Prévision enregistrée" })).toContainText("Prévision enregistrée\u00A0: Non, 80\u00A0% de chances. Votre certitude est 18\u00A0points au-dessus de celle du Canada.");
-  await expect(page.getByRole("button", { name: "Modifier ma prévision" })).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: "Prévision enregistrée" })).toContainText("Prévision enregistrée\u00A0: Non, 80\u00A0% de chances. Les prévisions sont finales. Votre certitude est 18\u00A0points au-dessus de celle du Canada.");
+  await expect(page.getByRole("button", { name: "Modifier ma prévision" })).toHaveCount(0);
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(overflow).toBeLessThanOrEqual(0);
 });
 
 test("a sports question says when calls close, in Eastern time, under the answers", async ({ page }) => {
   await page.goto("/en/q/leafs-playoffs-2027");
-  await expect(page.getByText(/22,980 calls\s· Closes Apr 15, 7:00 p\.m\. ET/).locator("visible=true")).toBeVisible();
+  await expect(page.getByText(/22,980 voters\s· Closes Apr 15, 7:00 p\.m\. ET/).locator("visible=true")).toBeVisible();
 });
 
 test("a closing-soon question still takes a call", async ({ page }) => {

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Locale } from "@/i18n/config";
 import { formatPercent } from "@/lib/format";
-import { cardTitle, crowdNow, hasCrowd, type Question } from "@/lib/question";
+import { cardTitle, crowdNow, type Question } from "@/lib/question";
 import { YourCallBadge } from "./your-call-badge";
 
 type Props = {
@@ -33,12 +33,10 @@ export function OpenForCalls({ questions, locale, title, chance, href, yourCall 
               {yourCall && <YourCallBadge slug={q.slug} template={yourCall} format={locale} />}
             </span>
             <span className="flex shrink-0 items-center gap-3">
-              {hasCrowd(q) ? (
-                <span className="flex flex-col items-end whitespace-nowrap sm:flex-row sm:items-baseline sm:gap-1">
-                  <span className="font-display text-title-sm font-extrabold text-side-a-text">{formatPercent(crowdNow(q), locale)}</span>
-                  <span className="text-caption text-ink-2">{chance}</span>
-                </span>
-              ) : null}
+              <span className="flex flex-col items-end whitespace-nowrap sm:flex-row sm:items-baseline sm:gap-1">
+                <span className="font-display text-title-sm font-extrabold text-side-a-text">{formatPercent(crowdNow(q), locale)}</span>
+                <span className="text-caption text-ink-2">{chance}</span>
+              </span>
               {/* The whole row opens the question; the arrow says so. */}
               <span className="text-title-sm text-ink-3 transition-transform duration-[var(--cn-duration-fast)] group-hover:translate-x-0.5 group-hover:text-ink" aria-hidden="true">→</span>
             </span>
