@@ -28,7 +28,7 @@ export const eventSchemas = {
   app_opened: z.object({ locale, screen, source: z.enum(acquisitionSources), daysSinceFirstOpen: z.number().int().nonnegative() }),
   screen_viewed: z.object({ locale, screen }),
   question_viewed: z.object({ locale, slug: z.string(), state: z.string(), from: z.enum(["today", "board", "direct", "share"]) }),
-  call_made: z.object({ locale, slug: z.string(), value: z.number().int().min(1).max(99), gapToCrowd: z.number().int(), scored: z.boolean(), changed: z.boolean() }),
+  call_made: z.object({ locale, slug: z.string(), value: z.number().int().min(1).max(99), gapToCrowd: z.number().int(), scored: z.boolean() }),
   today_completed: z.object({ locale, calls: z.number().int().nonnegative() }),
   board_filtered: z.object({ locale, filter: z.string(), topic: z.string() }),
   leaderboard_viewed: z.object({ locale, tab: z.enum(["province", "canada", "friends"]) }),

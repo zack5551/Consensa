@@ -7,7 +7,7 @@ import type { Metadata } from "next";
 import { pageAlternates } from "@/lib/alternates";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CrowdBar, NoCrowdBar } from "@/components/crowd-bar";
+import { CrowdBar } from "@/components/crowd-bar";
 import { ScreenView } from "@/components/screen-view";
 import { Icon } from "@/components/shell/icons";
 import { siteQuestions } from "@/lib/site-questions";
@@ -70,11 +70,7 @@ export default async function BrowsePage({ params }: { params: Promise<{ locale:
               <div className="grid gap-2">
                 <p className="m-0 text-caption font-semibold uppercase tracking-wide text-ink-2">{hasCrowd(lead) ? t.browse.mostCalled : t.browse.openNow}</p>
                 <p className="m-0 font-display text-body font-bold leading-snug text-balance">{lead.question[locale]}</p>
-                {hasCrowd(lead) ? (
-                  <CrowdBar yes={crowdNow(lead)} yesLabel={`${t.question.yes} ${pct(crowdNow(lead))}`} noLabel={`${t.question.no} ${pct(100 - crowdNow(lead))}`} />
-                ) : (
-                  <NoCrowdBar label={t.question.firstCall} />
-                )}
+                <CrowdBar yes={crowdNow(lead)} yesLabel={`${t.question.yes} ${pct(crowdNow(lead))}`} noLabel={`${t.question.no} ${pct(100 - crowdNow(lead))}`} />
               </div>
             ) : (
               <p className="m-0 text-body-sm text-ink-2">{t.browse.noneOpen}</p>

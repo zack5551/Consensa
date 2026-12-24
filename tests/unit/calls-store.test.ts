@@ -73,3 +73,19 @@ describe("pushCall", () => {
     expect(sent.map((s) => s.slug).sort()).toEqual(["q-a", "q-b"]);
   });
 });
+
+describe("saveCall", () => {
+  beforeEach(() => {
+    vi.stubGlobal("fetch", fetchMock);
+    vi.stubGlobal("window", { dispatchEvent: () => true, addEventListener: () => {}, removeEventListener: () => {} });
+    vi.resetModules();
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("a call is final: a second save on the same question is ignored (zack, 2026-12-24)", async () => {
+    const { readCall, saveCall } = await import("@/lib/calls-store");
+    expect(saveCall("q-final", 70)).toBe(true);
+    expect(saveCall("q-final", 20)).toBe(false);
+    expect(readCall("q-final")).toBe(70);
+  });
+});

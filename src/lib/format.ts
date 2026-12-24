@@ -1,4 +1,5 @@
 import { intlLocale, type Locale } from "@/i18n/config";
+import { fill } from "@/lib/text";
 
 /** "38%" in English, "38 %" (non-breaking space) in French. Input is 0–100. */
 export function formatPercent(value: number, locale: Locale): string {
@@ -71,6 +72,14 @@ export function formatDayHeading(iso: string, locale: Locale, timeZone = "UTC"):
 /** A question's call count as shown: "<50" while a live crowd is under 50 calls (see `publishedCallCount`), else the number. */
 export function formatCallCount(q: { forecasters: number; fewCalls?: true }, locale: Locale): string {
   return q.fewCalls ? (locale === "fr" ? "<\u00a050" : "<50") : formatCount(q.forecasters, locale);
+}
+
+/**
+ * "0 voters", "<50 voters", "120 voters" (zack, 2026-12-24: the count is always there). A live count is exact only at
+ * zero; from 1 to 49 it reads "<50", then rounds down to 10s (AEGIS hold). Sample questions keep their exact counts.
+ */
+export function formatVoters(q: { forecasters: number; fewCalls?: true }, locale: Locale, t: { voters: string; votersOne: string }): string {
+  return !q.fewCalls && q.forecasters === 1 ? t.votersOne : fill(t.voters, { n: formatCallCount(q, locale) });
 }
 
 

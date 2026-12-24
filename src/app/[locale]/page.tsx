@@ -15,6 +15,7 @@ import { pageAlternates } from "@/lib/alternates";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AnswerCard } from "@/components/answer-card";
+import { CrowdHeadline, CrowdLine } from "@/components/crowd-line";
 import { InlineCall } from "@/components/inline-call";
 import { inlineCallCopy, inlineCallQuestion } from "@/components/inline-call-props";
 import { CardMeta } from "@/components/card-meta";
@@ -36,7 +37,7 @@ import { recentCallCounts, withLiveCrowd } from "@/lib/live";
 import { isLocale, type Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { formatDayHeading, formatPercent, formatShortDate } from "@/lib/format";
-import { callsCloseAt, cardTitle, keepUnits, categories, crowdNow, hasCrowd, isOpen, questionState, type Question } from "@/lib/question";
+import { callsCloseAt, cardTitle, keepUnits, categories, hasCrowd, isOpen, questionState, type Question } from "@/lib/question";
 import { provinceSummary } from "@/lib/province-summary";
 import { fill } from "@/lib/text";
 
@@ -116,7 +117,6 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
 
   const closes = (q: Question) => `${t.question.closes} ${formatShortDate(callsCloseAt(q), locale)}`;
   const sectionTitle = "m-0 font-display text-title font-extrabold tracking-tight text-balance";
-  const status = (q: Question) => fill(t.call.chance, { value: pct(crowdNow(q)) });
   const copy = inlineCallCopy(t);
   const call = (q: Question) => inlineCallQuestion(q, questionState(q, now), locale, t);
   // The news line (our own words, outlet, link and date), or the editor's "why it moved" note when there is no news line.
@@ -178,14 +178,7 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
                 {/* The news line when there is one; otherwise, under a short headline, the exact question it stands for. */}
                 {news(lead, "line-clamp-3", "text-body-lg") ||
                   (lead.headline && <p className="m-0 text-body-lg text-ink-2 text-pretty">{keepUnits(lead.question[locale])}</p>)}
-                {hasCrowd(lead) ? (
-                  <p className="m-0 flex flex-wrap items-baseline gap-x-2">
-                    <span className="font-display text-stat font-extrabold leading-none tracking-tight text-side-a-text">{pct(crowdNow(lead))}</span>
-                    <span className="text-body font-semibold text-ink-2">{t.question.chance} · {t.question.canadaSays}</span>
-                  </p>
-                ) : (
-                  <p className="m-0 text-body font-semibold text-ink">{f.noCalls}</p>
-                )}
+                <CrowdHeadline q={lead} locale={locale} chance={t.question.chance} canadaSays={t.question.canadaSays} words={t.question} />
                 {isOpen(questionState(lead, now)) && <InlineCall q={call(lead)} copy={copy} locale={locale} size="lg" />}
                 <p className="m-0 text-caption text-ink-2">
                   {fill(f.settled, {
@@ -215,7 +208,7 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
                     <Link href={href(`/q/${q.slug}`)} className="hover:underline underline-offset-4">{cardTitle(q, locale)}</Link>
                   </h3>
                   {news(q, "line-clamp-2")}
-                  {hasCrowd(q) && <p className="m-0 text-body-sm font-bold text-side-a-text">{status(q)}</p>}
+                  <CrowdLine q={q} locale={locale} chance={t.call.chance} words={t.question} />
                 </div>
               ))}
             </FlipRow>
@@ -320,7 +313,7 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
               <Link href={href(`/q/${top!.slug}`)} className="hover:underline underline-offset-4">{cardTitle(top!, locale)}</Link>
             </h3>
             {news(top!, "line-clamp-2", "text-body")}
-            {hasCrowd(top!) ? <p className="m-0 text-body-sm font-bold text-side-a-text">{status(top!)}</p> : <p className="m-0 text-body-sm font-semibold text-ink-2">{f.noCalls}</p>}
+            <CrowdLine q={top!} locale={locale} chance={t.call.chance} words={t.question} />
             {isOpen(questionState(top!, now)) && <InlineCall q={call(top!)} copy={copy} locale={locale} />}
           </article>
         );

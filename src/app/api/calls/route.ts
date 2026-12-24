@@ -33,8 +33,10 @@ export async function GET() {
 }
 
 /**
- * Save or change your call. The server checks the session, the question and that it is still taking calls, then
- * writes with the secret key: the browser has no write rights on `calls` at all. One row per person per question.
+ * Save your call. The server checks the session, the question and that it is still taking calls, then writes with
+ * the secret key: the browser has no write rights on `calls` at all. One row per person per question, and a call is
+ * final (zack, 2026-12-24): a second call on the same question is refused with 409 "already called", and the
+ * database refuses any change to a saved call's probability whatever the app sends (20261224000000_calls_final.sql).
  */
 export async function POST(request: NextRequest) {
   // Same-origin only: a form on another site can't make calls for a signed-in visitor.
@@ -97,7 +99,9 @@ export async function POST(request: NextRequest) {
   // written only when the flag is on.
   const social = socialVotingOn();
   const userId = auth.user.id;
-  const { error } = await admin.from("calls").upsert({ user_id: userId, slug: q.slug, probability: parsed.data.probability, ...(social ? { source: "web" } : {}) }, { onConflict: "user_id,slug" });
+  // Insert only, never upsert: the unique key (user_id, slug) refuses a second call, so a saved call can't be changed.
+  const { error } = await admin.from("calls").insert({ user_id: userId, slug: q.slug, probability: parsed.data.probability, ...(social ? { source: "web" } : {}) });
+  if (error?.code === "23505" || error?.hint === "final") return NextResponse.json({ error: "already called" }, { status: 409, headers: noStore });
   if (error?.hint === "closed") return NextResponse.json({ error: "closed" }, { status: 409, headers: noStore });
   if (error?.hint === "rate") return NextResponse.json({ error: "slow down" }, { status: 429, headers: { ...noStore, "Retry-After": "2" } });
   if (error) return NextResponse.json({ error: "unavailable" }, { status: 503, headers: noStore });

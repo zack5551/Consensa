@@ -13,6 +13,7 @@ import { pageAlternates } from "@/lib/alternates";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ScreenView } from "@/components/screen-view";
+import { CrowdHeadline, CrowdLine } from "@/components/crowd-line";
 import { SportsNotice } from "@/components/sports-notice";
 import { recentCallCounts } from "@/lib/live";
 import { siteQuestions } from "@/lib/site-questions";
@@ -21,7 +22,7 @@ import { isLocale, locales, type Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { matchesFilter, toBoardRow, type BoardFilter } from "@/lib/board";
 import { formatCount } from "@/lib/format";
-import { callsCloseAt, cardTitle, categories, crowdNow, hasCrowd, isOpen, isSports, keepUnits, questionState, type Category, type Question } from "@/lib/question";
+import { callsCloseAt, cardTitle, categories, isOpen, isSports, keepUnits, questionState, type Category, type Question } from "@/lib/question";
 import { AnswerCard } from "@/components/answer-card";
 import { CardMeta } from "@/components/card-meta";
 import { FlipRow } from "@/components/flip-row";
@@ -32,7 +33,7 @@ import { TopicRow } from "@/components/topic-row";
 import { drawingFor } from "@/content/drawings";
 import { photoFor } from "@/content/photos";
 import { withLiveCrowd } from "@/lib/live";
-import { formatPercent, formatShortDate } from "@/lib/format";
+import { formatShortDate } from "@/lib/format";
 import { fill } from "@/lib/text";
 
 /** Open, closed and settled states follow the real clock, so the page is rebuilt every few minutes. */
@@ -78,7 +79,6 @@ export default async function CategoryPage({ params }: { params: Params }) {
   const now = siteNow();
   const href = (path: string) => `/${locale}${path}`;
   const closes = (q: Question) => `${t.question.closes} ${formatShortDate(callsCloseAt(q), locale)}`;
-  const pct = (v: number) => formatPercent(v, locale);
   const copy = inlineCallCopy(t);
   const call = (q: Question) => inlineCallQuestion(q, questionState(q, now), locale, t);
 
@@ -127,7 +127,7 @@ export default async function CategoryPage({ params }: { params: Params }) {
           <div className="grid min-w-0 gap-1 sm:col-span-2">
             <CardMeta topic={t.board.categories[q.category]} closes={closes(q)} />
             <Link href={href(`/q/${q.slug}`)} className="font-headline text-title-sm font-semibold text-ink text-balance hover:underline underline-offset-4">{cardTitle(q, locale)}</Link>
-            {hasCrowd(q) && <p className="m-0 text-body-sm font-bold text-side-a-text">{fill(t.call.chance, { value: pct(crowdNow(q)) })}</p>}
+            <CrowdLine q={q} locale={locale} chance={t.call.chance} words={t.question} />
           </div>
           <InlineCall q={call(q)} copy={copy} locale={locale} yourCall={t.question.yourCall} />
         </li>
@@ -158,14 +158,7 @@ export default async function CategoryPage({ params }: { params: Params }) {
                   <Link href={href(`/q/${q.slug}`)} className="hover:underline underline-offset-4">{cardTitle(q, locale)}</Link>
                 </h2>
                 {q.headline && <p className="m-0 text-body text-ink-2 text-pretty">{keepUnits(q.question[locale])}</p>}
-                {hasCrowd(q) ? (
-                  <p className="m-0 flex flex-wrap items-baseline gap-x-2">
-                    <span className="font-display text-stat font-extrabold leading-none tracking-tight text-side-a-text">{pct(crowdNow(q))}</span>
-                    <span className="text-body font-semibold text-ink-2">{t.question.chance} · {t.question.canadaSays}</span>
-                  </p>
-                ) : (
-                  <p className="m-0 text-body font-semibold text-ink">{f.noCalls}</p>
-                )}
+                <CrowdHeadline q={q} locale={locale} chance={t.question.chance} canadaSays={t.question.canadaSays} words={t.question} />
                 <InlineCall q={call(q)} copy={copy} locale={locale} size="lg" yourCall={t.question.yourCall} />
               </div>
               {leadPictured.has(q.slug) && <FrontPhoto photo={photoFor(q)} drawing={drawingFor(q.slug)} locale={locale} category={q.category} aspect="aspect-[16/10]" sizes="(min-width: 1024px) 420px, 100vw" priority={i === 0} className="hidden sm:block" />}

@@ -10,6 +10,9 @@ import { provinces, type Province, type Question } from "@/lib/question";
 
 export const MIN_CROWD = 5;
 
+/** Where every question starts, and stays until MIN_CROWD people have called (zack, 2026-12-24: "that's where the index starts"). */
+export const START_PERCENT = 50;
+
 /**
  * The region row's call count is coarser than the averages (AEGIS hold on #111). With an exact count beside a
  * small region's average, the change from one visit to the next gives away the call that was just made:
@@ -61,6 +64,11 @@ export function parseCrowdRows(data: unknown): CrowdRow[] {
 export type LiveCrowd = {
   n: number;
   mean: number;
+  /**
+   * 1 to MIN_CROWD − 1 calls. `mean` is the 50% starting point, never the real average, and there are no splits, so
+   * the number on the page can't give away anyone's call (zack, 2026-12-24). The page shows "<50 voters".
+   */
+  small?: true;
   /** Region and language averages, each only where at least MIN_CROWD people are behind it. */
   provinces?: Partial<Record<Province, number>>;
   /**
@@ -109,7 +117,11 @@ export function summarize(rows: readonly CrowdRow[]): Map<string, LiveCrowd> {
   }
   const out = new Map<string, LiveCrowd>();
   for (const [slug, a] of acc) {
-    if (a.n < MIN_CROWD) continue;
+    if (a.n < 1) continue;
+    if (a.n < MIN_CROWD) {
+      out.set(slug, { n: a.n, mean: START_PERCENT, small: true });
+      continue;
+    }
     const mine = rows.filter((r) => r.slug === slug);
     const regionCells = cells(mine, (r) => (isProvince(r.region) ? r.region : null));
     const counts = pick(regionCells, "n");
@@ -130,8 +142,9 @@ export function summarize(rows: readonly CrowdRow[]): Map<string, LiveCrowd> {
 /**
  * A question with its made-up crowd taken off (real numbers only, zack 2026-12-19): no count, a flat even history,
  * every region hidden, and none of the sample extras that describe a crowd that never existed (the "why it moved"
- * story, the chart's event marks, sample social polls). Counts read "<50", as for any small live crowd. `noCrowd` tells every page to invite the first calls instead
- * of showing a percent. Real calls replace all of this through `applyLive` once MIN_CROWD people have called.
+ * story, the chart's event marks, sample social polls). The count reads "0 voters" and the number is the 50% start
+ * (zack, 2026-12-24). `noCrowd` says there is no real average yet, so pages leave out the chart, the splits and any
+ * "you vs Canada" comparison. Real calls replace all of this through `applyLive`.
  */
 export function withoutSample<T extends Question>(q: T): T {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars -- dropped on purpose: sample language split and "why it moved"
@@ -139,8 +152,7 @@ export function withoutSample<T extends Question>(q: T): T {
   return {
     ...rest,
     forecasters: 0,
-    fewCalls: true,
-    history: [50, 50],
+    history: [START_PERCENT, START_PERCENT],
     provinces: Object.fromEntries(provinces.map((p) => [p, 50])) as Record<Province, number>,
     hiddenProvinces: [...provinces],
     events: [],
@@ -157,6 +169,9 @@ export function withoutSample<T extends Question>(q: T): T {
  */
 export function applyLive<T extends Question>(q: T, live: LiveCrowd | undefined): T {
   if (!live) return q;
+  // Under MIN_CROWD calls: the number stays at the 50% start and `noCrowd` stays on. The count reads "<50 voters",
+  // like any count under 50 (AEGIS hold): only "0 voters" is exact.
+  if (live.small) return { ...q, forecasters: 0, fewCalls: true } as T;
   const real = live.provinces ?? {};
   const shown = Object.fromEntries(provinces.map((p) => [p, real[p] ?? live.mean])) as Record<Province, number>;
   const hiddenProvinces = provinces.filter((p) => real[p] === undefined);

@@ -13,7 +13,7 @@ import { track } from "@/lib/analytics";
 import { setBotWidgetStrings } from "@/lib/bot-check-client";
 import { crowdLeansOtherWay, crowdOnSide, fromProbability, SURE_DEFAULT, SURE_MAX, SURE_MIN, sureGap, toProbability, type Side } from "@/lib/call-side";
 import { isBotCheckFailed, isOutsideCanada, isTermsOutdated, isVpnRefused, readCall, saveCall, subscribeOutsideCanada } from "@/lib/calls-store";
-import { formatBrier, formatCallCount, formatPercent } from "@/lib/format";
+import { formatBrier, formatCallCount, formatPercent, formatVoters } from "@/lib/format";
 import { PROFILE_STORAGE_KEY } from "@/lib/onboarding";
 import { MIN_CROWD } from "@/lib/live-crowd";
 import { hasStarted, provinces, type Province, type QuestionOutcome, type QuestionState } from "@/lib/question";
@@ -142,9 +142,10 @@ export function CallPanel({ slug, crowd, locale, t, canadaSays, sides, calls, fe
   // The nudge brings people back here after signing up (checked with returnPath: a plain path only).
   const pathname = usePathname();
   const sliderRef = useRef<HTMLInputElement>(null);
-  const changeRef = useRef<HTMLButtonElement>(null);
+  // After saving, focus moves to the saved line, so a keyboard or screen-reader user hears the call is final.
+  const savedRef = useRef<HTMLParagraphElement>(null);
   // Where keyboard focus goes after a step changes, so it never falls back to the top of the page.
-  const focusNext = useRef<"slider" | "change" | null>(null);
+  const focusNext = useRef<"slider" | "saved" | null>(null);
   const pct = (v: number) => formatPercent(v, locale);
   const [started, setStarted] = useState(false);
   const accepting = (state === "open" || state === "closingSoon") && !started;
@@ -216,7 +217,7 @@ export function CallPanel({ slug, crowd, locale, t, canadaSays, sides, calls, fe
 
   useEffect(() => {
     if (focusNext.current === "slider") sliderRef.current?.focus();
-    if (focusNext.current === "change") changeRef.current?.focus();
+    if (focusNext.current === "saved") savedRef.current?.focus();
     focusNext.current = null;
   }, [saved]);
 
@@ -232,19 +233,32 @@ export function CallPanel({ slug, crowd, locale, t, canadaSays, sides, calls, fe
     );
   }
 
+  // A call is final (zack, 2026-12-24): there is no way back to the slider once it is saved, here, on the server or
+  // in the database. A second save (another tab got there first) shows the call already kept.
   function save(chosen: Side) {
     const value = toProbability(chosen, sure);
-    saveCall(slug, value);
-    track("call_made", { locale, slug, value, gapToCrowd: gapToCrowd(value, crowd), scored, changed: stored !== null });
-    setStored(value);
-    focusNext.current = "change";
+    if (saveCall(slug, value)) {
+      track("call_made", { locale, slug, value, gapToCrowd: gapToCrowd(value, crowd), scored });
+      setStored(value);
+    } else {
+      const kept = readCall(slug);
+      if (kept !== null) {
+        const from = fromProbability(kept);
+        setSide(from.side);
+        setSure(from.sure);
+        setStored(kept);
+      }
+    }
+    focusNext.current = "saved";
     setSaved(true);
   }
 
-  // Before a call: "22,980 calls · Closes Dec. 9". Under the results (LEX): "Average of 22,980 calls · Closes Dec. 9", because
-  // Canada's number is the average of the calls, not a count of votes. Without a crowd number to show, only when it closes.
+  // Before a call: "22,980 voters · Closes Dec. 9", and "0 voters" on a new question (zack, 2026-12-24: always there).
+  // Under the results (LEX): "Average of 22,980 calls · Closes Dec. 9", because Canada's number is the average of the
+  // calls, not a count of votes. Under MIN_CROWD calls there is no average yet, so the results keep the voter count.
   const count = formatCallCount({ forecasters: calls, fewCalls }, locale);
-  const meta = [crowdShown ? (saved ? fill(t.averageOf, { n: count }) : calls === 1 && !fewCalls ? t.callsOne : fill(t.calls, { n: count })) : "", closes].filter(Boolean);
+  const voters = formatVoters({ forecasters: calls, fewCalls }, locale, t);
+  const meta = [saved && crowdShown ? fill(t.averageOf, { n: count }) : voters, closes].filter(Boolean);
   // Each part stays on one line with its dot, so a narrow panel breaks between parts and never inside "Closes Apr 15, 7:00 p.m. ET".
   const metaLine = meta.map((part, i) => (
     <Fragment key={part}>
@@ -269,25 +283,15 @@ export function CallPanel({ slug, crowd, locale, t, canadaSays, sides, calls, fe
       )}
 
       {saved && side !== null && inline ? (
-        // On a card, the saved call is one line with a small Change, then one line for Canada's number (coordinator,
+        // On a card, the saved call is one line marked Final, then one line for Canada's number (coordinator,
         // 2026-12-23: no clutter). The question page keeps the full result.
         <div className="grid gap-2">
-          <p role="status" className={`m-0 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 rounded-control px-3 py-2 text-body-sm ${tone[side].soft}`}>
+          <p ref={savedRef} tabIndex={-1} role="status" className={`m-0 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 rounded-control px-3 py-2 text-body-sm outline-none ${tone[side].soft}`}>
             <strong className={tone[side].text}>{fill(t.inlineSaved, { side: sides[side], value: pct(sure) })}</strong>
-            <button
-              ref={changeRef}
-              type="button"
-              onClick={() => {
-                focusNext.current = "slider";
-                setSaved(false);
-              }}
-              className="min-h-6 font-semibold text-link underline underline-offset-2"
-            >
-              {t.inlineChange}
-            </button>
+            <span className="text-caption font-semibold text-ink-2">{t.inlineFinal}</span>
           </p>
           <p className="m-0 text-body-sm text-ink-2 tabular">
-            {crowdShown ? fill(t.inlineCrowd, { label: canadaSays, yes: pct(crowd) }) : fill(t.inlineWaiting, { label: canadaSays, n: String(MIN_CROWD) })}
+            {`${fill(t.inlineCrowd, { label: canadaSays, yes: pct(crowd) })} · ${voters}`}
           </p>
           {signedIn === false && (
             <p className="m-0 text-caption text-ink-2">
@@ -301,22 +305,16 @@ export function CallPanel({ slug, crowd, locale, t, canadaSays, sides, calls, fe
         </div>
       ) : saved && side !== null ? (
         <div className="mt-4 grid gap-3">
-          <ResultBars crowd={crowdShown ? crowd : null} chosen={side} sides={sides} summary={`${crowdShown ? `${fill(t.resultsCrowd, { label: canadaSays, yes: pct(crowd), n: count })} ` : ""}${fill(t.resultsYou, { side: sides[side] })}`} pct={pct} />
+          <ResultBars crowd={crowd} chosen={side} sides={sides} summary={`${crowdShown ? fill(t.resultsCrowd, { label: canadaSays, yes: pct(crowd), n: count }) : `${fill(t.inlineCrowd, { label: canadaSays, yes: pct(crowd) })} · ${voters}.`} ${fill(t.resultsYou, { side: sides[side] })}`} pct={pct} />
           <p className="m-0 text-caption text-ink-2 tabular">
-            {crowdShown && <span className="whitespace-nowrap font-bold text-canada">{canadaSays}</span>}
-            {crowdShown && meta.length > 0 ? "\u00A0· " : null}
+            <span className="whitespace-nowrap font-bold text-canada">{canadaSays}</span>
+            {meta.length > 0 ? "\u00A0· " : null}
             {metaLine}
           </p>
-          {/* Too few calls for a number yet (real numbers only): say when Canada's number shows, so the payoff isn't a blank. */}
-          {!crowdShown && (
-            <p className="m-0 rounded-control border border-dashed border-line-strong p-3 text-body-sm text-ink-2">
-              <span className="text-body-sm font-bold text-canada">{canadaSays}</span>
-              {"\u00A0· "}
-              {fill(t.waitingCrowd, { n: String(MIN_CROWD) })}
-            </p>
-          )}
-          <p role="status" className={`m-0 rounded-control p-3 text-body-sm ${tone[side].soft}`}>
-            <strong>{fill(t.saved, { side: sides[side], value: pct(sure) })}</strong>{" "}
+          {/* Too few calls for a real average yet: the bars sit at the 50% start, and this says when the number moves. */}
+          {!crowdShown && <p className="m-0 text-body-sm text-ink-2">{fill(t.waitingCrowd, { n: String(MIN_CROWD) })}</p>}
+          <p ref={savedRef} tabIndex={-1} role="status" className={`m-0 rounded-control p-3 text-body-sm outline-none ${tone[side].soft}`}>
+            <strong>{fill(t.saved, { side: sides[side], value: pct(sure) })}</strong> {t.final}{" "}
             {crowdShown && <>{crowdLeansOtherWay(side, crowd) ? fill(t.otherWay, { yes: pct(crowd) }) : sureGapText(t, sureGap(side, sure, crowd))} </>}
             {/* A call kept only in this browser is not scored on a record, so the line waits for a signed-in answer. */}
             {scored ? (!accountsEnabled || signedIn === true ? t.scoredWhen : null) : t.pollNote}
@@ -342,17 +340,6 @@ export function CallPanel({ slug, crowd, locale, t, canadaSays, sides, calls, fe
               </span>
             </p>
           ) : null}
-          <button
-            ref={changeRef}
-            type="button"
-            onClick={() => {
-              focusNext.current = "slider";
-              setSaved(false);
-            }}
-            className="min-h-11 justify-self-start rounded-control border border-control px-4 py-2 text-body-sm font-semibold hover:bg-sunken"
-          >
-            {t.change}
-          </button>
         </div>
       ) : (
         <>
@@ -439,6 +426,7 @@ export function CallPanel({ slug, crowd, locale, t, canadaSays, sides, calls, fe
               <button type="button" onClick={() => save(side)} className="mt-4 min-h-12 w-full rounded-full bg-ink px-4 py-3 text-body font-bold text-paper hover:opacity-90 press">
                 {t.save}
               </button>
+              <p className="mt-2 mb-0 text-center text-caption text-ink-2">{t.finalBefore}</p>
               {legal && signedIn !== true && (
                 <p className="mt-2 mb-0 text-caption text-ink-2">
                   <LinkedText

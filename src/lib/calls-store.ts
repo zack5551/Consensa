@@ -34,10 +34,16 @@ export function readCall(slug: string): number | null {
   return memory.get(slug) ?? null;
 }
 
-export function saveCall(slug: string, value: number): void {
+/**
+ * Saves a new call. A call is final (zack, 2026-12-24): once this browser holds a call for the question, a second one
+ * is ignored and false comes back. The server and the database refuse a change too, so this is only the first wall.
+ */
+export function saveCall(slug: string, value: number): boolean {
+  if (readCall(slug) !== null) return false;
   storeCall(slug, value);
   recordCallDay();
   if (accountsEnabled) pushCall(slug, value);
+  return true;
 }
 
 function storeCall(slug: string, value: number): void {

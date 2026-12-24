@@ -1,10 +1,10 @@
 import Link from "next/link";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries/en";
-import { formatEasternTime, formatPercent, formatShortDate, formatCallCount } from "@/lib/format";
+import { formatEasternTime, formatPercent, formatShortDate, formatVoters } from "@/lib/format";
 import { fill } from "@/lib/text";
-import { callsCloseAt, cardTitle, crowdNow, hasCrowd, isOpen, scoreBadge, type Question, type QuestionState, isSports } from "@/lib/question";
-import { CrowdBar, NoCrowdBar } from "./crowd-bar";
+import { callsCloseAt, cardTitle, crowdNow, isOpen, scoreBadge, type Question, type QuestionState, isSports } from "@/lib/question";
+import { CrowdBar } from "./crowd-bar";
 import { StateBadge } from "./state-badge";
 import { YourCallBadge } from "./your-call-badge";
 
@@ -55,22 +55,19 @@ export function QuestionCard({ q, locale, t, states, state = "open", href, lead 
           cardTitle(q, locale)
         )}
       </Title>
-      {hasCrowd(q) ? (
-        <CrowdBar yes={yes} yesLabel={`${t.yes} ${formatPercent(yes, locale)}`} noLabel={`${t.no} ${formatPercent(100 - yes, locale)}`} />
-      ) : compact ? null : (
-        <NoCrowdBar label={open ? t.firstCall : t.noCrowd} />
-      )}
+      {/* Always there (zack, 2026-12-24): a new question's bar sits at the 50% start. */}
+      <CrowdBar yes={yes} yesLabel={`${t.yes} ${formatPercent(yes, locale)}`} noLabel={`${t.no} ${formatPercent(100 - yes, locale)}`} />
       {children}
       {compact ? (
         <div className="flex flex-wrap items-center justify-between gap-2 text-body-sm text-ink-2 empty:hidden">
-          {hasCrowd(q) && <span className="tabular">{`${formatCallCount(q, locale)} ${t.forecasters}`}</span>}
+          <span className="tabular">{formatVoters(q, locale, t)}</span>
           <YourCallBadge slug={q.slug} template={t.yourCall} format={locale} />
         </div>
       ) : (
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="inline-flex items-center gap-2 text-body-sm font-semibold text-ink tabular">
           <span className={`size-2 rounded-full ${open ? "bg-canada" : "bg-ink-3"}`} aria-hidden="true" />
-          {hasCrowd(q) ? `${formatCallCount(q, locale)} ${t.forecasters}` : t.firstCallShort}
+          {formatVoters(q, locale, t)}
         </span>
         <span className="flex items-center gap-2">
           <YourCallBadge slug={q.slug} template={t.yourCall} format={locale} />

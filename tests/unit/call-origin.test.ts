@@ -17,14 +17,14 @@ vi.mock("@/lib/server/shared-limit", () => ({ sharedLimiter: () => async (key: s
 vi.mock("@/lib/rate-limit", () => ({ rateLimiter: () => (key: string) => allow(key) }));
 vi.mock("@/lib/server/bot-check", () => ({ verifyBotCheck: (payload: string | null) => botCheck(payload) }));
 
-const upsert = vi.fn(async (): Promise<{ error: { hint?: string } | null }> => ({ error: null }));
+const upsert = vi.fn(async (): Promise<{ error: { hint?: string; code?: string } | null }> => ({ error: null }));
 const rpc = vi.fn(async () => ({ error: null }));
 const checkProxy = vi.fn(async (): Promise<{ vpn: boolean | "unknown" }> => ({ vpn: false }));
 vi.mock("next/server", async (orig) => ({
   ...(await orig<Record<string, unknown>>()),
   after: (fn: () => unknown) => { void fn(); },
 }));
-vi.mock("@/lib/supabase/admin", () => ({ adminSupabase: () => ({ from: () => ({ upsert }), rpc }) }));
+vi.mock("@/lib/supabase/admin", () => ({ adminSupabase: () => ({ from: () => ({ upsert, insert: upsert }), rpc }) }));
 vi.mock("@/lib/server/proxy-check", () => ({ checkProxy: () => checkProxy() }));
 // The runtime question list reads Supabase through Next's cache; here it's the built-in list.
 vi.mock("@/lib/site-questions", async () => {
@@ -125,6 +125,24 @@ describe("POST /api/calls country gate", () => {
     const res = await post("CA");
     expect(res.status).toBe(200);
     expect(upsert).toHaveBeenCalled();
+  });
+
+  it("a call is final: a second call on the same question is refused with 409 (zack, 2026-12-24)", async () => {
+    // The first write is the close time; the second is the call, which the unique key refuses.
+    upsert.mockResolvedValueOnce({ error: null }).mockResolvedValueOnce({ error: { code: "23505" } });
+    const res = await post();
+    expect(res.status).toBe(409);
+    expect(await res.json()).toEqual({ error: "already called" });
+    // The database's own refusal of a changed call reads the same.
+    upsert.mockResolvedValueOnce({ error: null }).mockResolvedValueOnce({ error: { hint: "final" } });
+    expect((await post()).status).toBe(409);
+  });
+
+  it("writes a call with insert, never upsert, so a saved call can't be overwritten", async () => {
+    const { readFileSync } = await import("node:fs");
+    const route = readFileSync("src/app/api/calls/route.ts", "utf8");
+    expect(route).toMatch(/from\("calls"\)\.insert\(/);
+    expect(route).not.toMatch(/from\("calls"\)\.upsert\(/);
   });
 
   it("counts each accepted call once with the right flag", async () => {
