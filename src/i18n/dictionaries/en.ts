@@ -528,6 +528,7 @@ const en = {
     canadaSays: "CANsensus says",
     canadaSaid: "CANsensus said",
     canadaSource: "from Canadians who made a call",
+    startsAt: "Starts at {start} until {n} people make a call",
     chance: "chance",
     yes: "Yes",
     no: "No",

@@ -1,16 +1,20 @@
 /*
  * Screen: a question.
- * One message: "Canada says 38%" (and how it got there).
+ * One message: "CANsensus says 38%" (and how it got there).
  * One action: make your call (tap Yes or No, say how sure, save). Once it closes, the action becomes "see how your call did".
+ * Look (zack, 2026-12-24: "make sure it matches"): the newsroom style of Home, Today and the topic pages. The topic
+ * picture, a Newsreader headline, the big green number, then sections under thin rules instead of raised cards.
  */
 import type { Metadata } from "next";
 import { notFoundMetadata } from "@/lib/not-found-metadata";
 import { pageAlternates } from "@/lib/alternates";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { FirstCallLabel } from "@/components/first-call-label";
 import { CallPanel, type CalledItShare } from "@/components/call-panel";
-import { CrowdRing } from "@/components/crowd-ring";
+import { CardMeta } from "@/components/card-meta";
+import { FrontPhoto } from "@/components/front-photo";
+import { photoFor } from "@/content/photos";
+import { MIN_CROWD } from "@/lib/live-crowd";
 import { CrowdBar } from "@/components/crowd-bar";
 import { ForecastChart } from "@/components/forecast-chart";
 import { LanguageSplit } from "@/components/language-split";
@@ -18,12 +22,12 @@ import { ProvinceSplit } from "@/components/province-split";
 import { ShareBar } from "@/components/share-bar";
 import { SocialPolls } from "@/components/social-polls";
 import { NewsLine } from "@/components/news-line";
+import { CrowdLine } from "@/components/crowd-line";
 import { JsonLd } from "@/components/json-ld";
 import { BRAND_NAME } from "@/lib/brand";
 import { ScreenView } from "@/components/screen-view";
 import { SourceCredit } from "@/components/source-credit";
 import { SportsNotice } from "@/components/sports-notice";
-import { StateBadge } from "@/components/state-badge";
 import { StateNote } from "@/components/state-note";
 import { sampleQuestions } from "@/content/sample-questions";
 import { siteQuestion, siteQuestions } from "@/lib/site-questions";
@@ -32,7 +36,7 @@ import { liveSocialPolls, withLiveCrowd, withLiveQuestion } from "@/lib/live";
 import { isLocale, locales, type Locale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/get-dictionary";
 import { formatEasternTime, formatLongDate, formatPercent, formatShortDate, formatVoters } from "@/lib/format";
-import { callsCloseAt, crowdNow, crowdVerdict, hasCrowd, eventStart, isOpen, nextUp, questionState, resolutionTitle, scoreBadge, sourceUrl, topicRecord, weekMove, isSports } from "@/lib/question";
+import { cardTitle, callsCloseAt, crowdNow, crowdVerdict, hasCrowd, eventStart, isOpen, nextUp, questionState, resolutionTitle, scoreBadge, sourceUrl, topicRecord, weekMove, isSports } from "@/lib/question";
 import { largestSwing } from "@/lib/swing";
 import { provinceSummary } from "@/lib/province-summary";
 import { askedByLabel } from "@/lib/asked-by";
@@ -195,6 +199,7 @@ export default async function QuestionPage({ params }: { params: Params }) {
       closedOn={formatLongDate(callsCloseAt(q), locale)}
       regions={{ values: q.provinces, hidden: q.hiddenProvinces, names: t.province.names, live: q.hiddenProvinces !== undefined }}
       calledItShare={calledItShare}
+      flat
     />
   );
 
@@ -241,37 +246,31 @@ export default async function QuestionPage({ params }: { params: Params }) {
   return (
     // Keyboard order is Back, then Yes/No, at every width. On desktop the call panel comes right after Back in the
     // DOM and the grid places it in the right column; on a phone it is hidden there and shown below the crowd's number.
-    <article className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:grid-rows-[auto_1fr] lg:items-start">
+    <article className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_360px] lg:grid-rows-[auto_1fr] lg:items-start">
       <JsonLd data={breadcrumb} />
       <ScreenView locale={locale} screen="question" slug={q.slug} state={state} />
       <Link href={`/${locale}`} className="justify-self-start text-body-sm font-semibold text-ink-2 hover:text-ink lg:col-start-1 lg:row-start-1">
         ← {t.question.back}
       </Link>
 
-      <aside className="sticky top-20 hidden gap-6 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:grid">
+      <aside className="sticky top-20 hidden gap-8 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:grid">
         {panel}
         {social}
       </aside>
 
-      <div className="grid min-w-0 gap-6 lg:col-start-1 lg:row-start-2">
-        <header className="grid gap-3">
-          {/* On a phone the close time takes its own line, so no separator is left hanging at a line end. A game's start is in the game line below, not here. */}
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-caption text-ink-2">
-            <StateBadge state={state} label={t.states[state]} />
-            <span className="uppercase tracking-wide">{t.question[scoreBadge(q)]}</span>
-            {!settled && (
-              <>
-                <span aria-hidden="true" className="hidden sm:inline">
-                  ·
-                </span>
-                <span className="basis-full uppercase tracking-wide sm:basis-auto">{closes}</span>
-              </>
-            )}
-          </div>
+      <div className="grid min-w-0 gap-8 lg:col-start-1 lg:row-start-2">
+        <header className="grid gap-4">
+          <FrontPhoto photo={photoFor(q)} locale={locale} category={q.category} aspect="aspect-[16/10] md:aspect-[21/9]" sizes="(min-width: 1024px) 760px, 100vw" priority />
+          {/* The same line as every card: TOPIC · Closes Mar 28. A settled question names its state there instead of a close date. */}
+          <CardMeta
+            topic={t.board.categories[q.category]}
+            pin={[state === "open" ? "" : t.states[state], scoreBadge(q) === "scored" ? "" : t.question[scoreBadge(q)]].filter(Boolean).join(" · ") || undefined}
+            closes={settled ? undefined : closes}
+          />
           <AskedByLabel label={askedBy} className="text-body-sm" />
-          <h1 className="m-0 font-display text-headline font-extrabold leading-tight tracking-tight text-balance">{q.question[locale]}</h1>
+          <h1 className="m-0 font-headline text-headline font-semibold leading-tight tracking-tight text-balance md:text-display-sm">{q.question[locale]}</h1>
           {/* The news behind it, like a newsroom's dek: our own words, then the outlet and date as a link. */}
-          {q.news && <NewsLine news={q.news} locale={locale} t={t.news} className="max-w-[62ch] text-body" />}
+          {q.news && <NewsLine news={q.news} locale={locale} t={t.news} className="max-w-[62ch] text-body-lg" />}
           {/* A game question names its matchup and scheduled start in words only (LEX: no team or league logos, no photos). */}
           {q.game && (
             <p className="m-0 text-body-sm text-ink-2" data-testid="game-line">
@@ -288,42 +287,32 @@ export default async function QuestionPage({ params }: { params: Params }) {
           </StateNote>
         </header>
 
-        {/* The page's one strong move: the crowd's number beside its ring, on a raised card. Settled questions sit on a sunken ground. */}
-        <section
-          aria-label={settled ? t.question.canadaSaid : t.question.canadaSays}
-          className={`grid gap-4 rounded-card p-5 sm:p-6 ${settled ? "bg-sunken" : "border border-line bg-surface shadow-card"}`}
-        >
-          <div className="flex items-center gap-4 sm:gap-6">
-          {showNumber && <CrowdRing yes={yes} />}
-          <p className="m-0 grid min-w-0 flex-1 gap-1">
-            <span className="text-caption">
-              <span className="font-bold text-canada">{settled ? t.question.canadaSaid : t.question.canadaSays}</span>
-              <span className="text-ink-2"> · {t.question.canadaSource}</span>
-            </span>
-            <span className="flex flex-wrap items-baseline gap-x-3">
-              {showNumber ? (
-                <>
-                  <span className="font-display text-display-lg font-extrabold leading-none tracking-tight text-side-a-text">{pct(yes)}</span>
-                  <span className="text-body-lg text-ink-2">{t.question.chance}</span>
-                </>
-              ) : (
-                <span className="font-display text-title font-bold text-balance text-ink">{settled ? t.question.noCrowd : <FirstCallLabel slug={q.slug} label={t.question.firstCall} doneLabel={t.question.firstCallDone} />}</span>
-              )}
-              {/* A cancelled game already says so in the badge, the score line and the note: no pill under its number. */}
-              {result && result.outcome !== "cancelled" && (
-                <span className="ml-auto self-center rounded-full bg-ink px-3 py-1 text-body-sm font-bold text-paper">{fill(t.resolution.answerIs, { answer })}</span>
-              )}
-            </span>
+        {/* The page's one strong move, as on the front page: the big green number, its bar, and who stands behind it. */}
+        <section aria-label={settled ? t.question.canadaSaid : t.question.canadaSays} className="grid gap-3">
+          <p className="m-0 flex flex-wrap items-baseline gap-x-2 gap-y-1">
+            {showNumber ? (
+              <>
+                <span className={`font-display text-display-lg font-extrabold leading-none tracking-tight tabular ${settled ? "text-ink" : "text-side-a-text"}`}>{pct(yes)}</span>
+                <span className="text-body font-semibold text-ink-2">
+                  {t.question.chance} · <span className="text-canada">{settled ? t.question.canadaSaid : t.question.canadaSays}</span>
+                </span>
+              </>
+            ) : (
+              <span className="font-display text-title font-bold text-balance text-ink">{t.question.noCrowd}</span>
+            )}
+            {/* A cancelled game already says so in the state line and the note: no pill beside its number. */}
+            {result && result.outcome !== "cancelled" && (
+              <span className="ml-auto self-center rounded-full bg-ink px-3 py-1 text-body-sm font-bold text-paper">{fill(t.resolution.answerIs, { answer })}</span>
+            )}
           </p>
-          </div>
           {showNumber && <CrowdBar yes={yes} yesLabel={`${t.question.yes} ${pct(yes)}`} noLabel={`${t.question.no} ${pct(100 - yes)}`} />}
-          {/* On a phone the week's move takes its own line, so the separator never hangs at a line end. */}
+          {/* Who the number comes from. Under MIN_CROWD calls nobody's average stands behind it yet, so it says where it starts (zack, 2026-12-24). On a phone the week's move takes its own line. */}
           {showNumber && <p className="m-0 flex flex-wrap items-center gap-x-2 gap-y-1 text-body-sm text-ink-2">
             <span className={`size-2 rounded-full ${settled ? "bg-ink-3" : "bg-canada"}`} aria-hidden="true" />
-            <span>
-              {formatVoters(q, locale, t.question)}
-            </span>
-            {move && moveText && (
+            <span className="tabular">{formatVoters(q, locale, t.question)}</span>
+            <span aria-hidden="true" className="hidden sm:inline">·</span>
+            <span className="basis-full sm:basis-auto">{crowd ? t.question.canadaSource : fill(t.question.startsAt, { start: pct(50), n: String(MIN_CROWD) })}</span>
+            {move && moveText && crowd && (
               <>
                 <span aria-hidden="true" className="hidden sm:inline">
                   ·
@@ -342,14 +331,14 @@ export default async function QuestionPage({ params }: { params: Params }) {
           {verdictText && <p className="m-0 max-w-[62ch] border-t border-line pt-3 text-body font-semibold">{verdictText}</p>}
         </section>
 
-        <div className="grid gap-6 lg:hidden">
+        <div className="grid gap-8 lg:hidden">
           {panel}
           {social}
         </div>
 
-        <ShareBar card t={t.share} text={shareText} url={shareUrl} links={shareLinks(shareText, shareUrl)} />
+        <ShareBar t={t.share} text={shareText} url={shareUrl} links={shareLinks(shareText, shareUrl)} />
 
-        {crowd && <section className="rounded-card border border-line bg-surface p-5 shadow-card sm:p-6">
+        {crowd && <section className="border-t-2 border-ink pt-5">
           <ForecastChart
             history={q.history}
             events={q.events.map((e) => ({ dayIndex: e.dayIndex, label: e.label[locale] }))}
@@ -361,7 +350,7 @@ export default async function QuestionPage({ params }: { params: Params }) {
 
         {/* The crowd, split two ways: ruled columns, not cards. Only once real calls stand behind it. */}
         {crowd && <div className="grid gap-8 md:grid-cols-2">
-          <section className="rounded-card border border-line bg-surface shadow-card p-5">
+          <section className="border-t border-line pt-4">
             <ProvinceSplit
               values={q.provinces}
               title={t.province.title}
@@ -375,7 +364,7 @@ export default async function QuestionPage({ params }: { params: Params }) {
             />
           </section>
           {q.languages && (
-            <section className="rounded-card border border-line bg-surface shadow-card p-5">
+            <section className="border-t border-line pt-4">
               <LanguageSplit
                 en={q.languages.en}
                 fr={q.languages.fr}
@@ -391,8 +380,8 @@ export default async function QuestionPage({ params }: { params: Params }) {
 
         {/* Why it moved: an upright, readable note with its sources as footnotes, not chips. */}
         {q.why && (
-          <section aria-labelledby="why-title" className="grid gap-3 rounded-card border border-line bg-surface shadow-card p-5 sm:p-6">
-            <h2 id="why-title" className="m-0 font-display text-title font-bold tracking-tight text-balance">
+          <section aria-labelledby="why-title" className="grid gap-3 border-t-2 border-ink pt-5">
+            <h2 id="why-title" className="m-0 font-display text-title font-extrabold tracking-tight text-balance">
               {t.why.title}
             </h2>
             <p className="m-0 text-caption font-bold uppercase tracking-wide text-ink-2">{t.why.byline}</p>
@@ -409,8 +398,8 @@ export default async function QuestionPage({ params }: { params: Params }) {
           </section>
         )}
 
-        <section aria-labelledby="res-title" className="grid gap-3 rounded-card border border-line bg-surface shadow-card p-5 sm:p-6">
-          <h2 id="res-title" className="m-0 font-display text-title font-bold tracking-tight text-balance">
+        <section aria-labelledby="res-title" className="grid gap-3 border-t-2 border-ink pt-5">
+          <h2 id="res-title" className="m-0 font-display text-title font-extrabold tracking-tight text-balance">
             {resolutionTitle(state, t.resolution)}
           </h2>
           <p className="m-0 max-w-[65ch] text-body">{q.resolution.rule[locale]}</p>
@@ -440,18 +429,17 @@ export default async function QuestionPage({ params }: { params: Params }) {
 
         {/* The loop goes on: open questions to call next, same topic first. Plain ruled rows, not cards. */}
         {next.length > 0 && (
-          <section aria-labelledby="next-title" className="grid gap-2 rounded-card border border-line bg-surface shadow-card p-5 sm:p-6">
-            <h2 id="next-title" className="m-0 font-display text-title font-bold tracking-tight text-balance">
+          <section aria-labelledby="next-title" className="grid gap-2 border-t-2 border-ink pt-5">
+            <h2 id="next-title" className="m-0 font-display text-title font-extrabold tracking-tight text-balance">
               {t.question.nextUp.title}
             </h2>
             <ul className="m-0 grid list-none p-0">
               {next.map((o) => (
                 <li key={o.slug} className="border-b border-line last:border-b-0">
-                  <Link href={`/${locale}/q/${o.slug}`} className="flex min-h-11 items-baseline justify-between gap-4 py-3 text-body hover:text-link">
-                    <span className="min-w-0 font-semibold">{o.question[locale]}</span>
-                    <span className="shrink-0 text-body-sm text-ink-2 tabular">
-                      {t.question.canadaSays} <span className="font-bold text-side-a-text">{pct(crowdNow(o))}</span>
-                    </span>
+                  <Link href={`/${locale}/q/${o.slug}`} className="group grid min-h-11 gap-1 py-3">
+                    <CardMeta topic={t.board.categories[o.category]} closes={`${t.question.closes} ${formatShortDate(callsCloseAt(o), locale)}`} />
+                    <span className="font-headline text-body-lg font-semibold text-ink text-balance group-hover:underline underline-offset-4">{cardTitle(o, locale)}</span>
+                    <CrowdLine q={o} locale={locale} chance={t.call.chance} words={t.question} />
                   </Link>
                 </li>
               ))}
