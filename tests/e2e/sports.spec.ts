@@ -68,7 +68,10 @@ for (const locale of ["en", "fr"] as const) {
     await expect(page.getByTestId("game-line")).toHaveText(game[locale].line);
     // The call panel is in the DOM twice (phone and desktop copies, one hidden), so look for the copy on screen.
     await expect(page.getByText(game[locale].closes).filter({ visible: true }).first()).toBeVisible();
-    await expect(page.locator("article header").getByText(game[locale].scored, { exact: true })).toBeVisible();
+    // "Counts toward your record" is the usual case: a phone leaves it out of the header so Yes and No fit on the first screen.
+    const scoredLabel = page.locator("article header").getByText(game[locale].scored, { exact: true });
+    if (test.info().project.name === "phone") await expect(scoredLabel).toBeHidden();
+    else await expect(scoredLabel).toBeVisible();
     await expect(page.locator("article img")).toHaveCount(0);
     const results = await new AxeBuilder({ page }).withTags(tags).analyze();
     expect(results.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);

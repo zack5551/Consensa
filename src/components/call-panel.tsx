@@ -60,6 +60,8 @@ type Props = {
    * already chosen and the slider focused. Everything else (saving, scoring, the notes and messages) is the same.
    */
   inline?: boolean;
+  /** On the question page: under a thin rule like the rest of the newsroom look, not on a raised card. */
+  flat?: boolean;
   /** The side tapped on the card. */
   initialSide?: Side;
 };
@@ -115,7 +117,7 @@ function signedInOnce(): Promise<boolean | null> {
  * Once a question closes, the panel shows your call and, after the result, "Called it!" or "Not this time."
  * A cancelled question shows neither and no score: nobody is scored on a game that was not played.
  */
-export function CallPanel({ slug, crowd, locale, t, canadaSays, sides, calls, fewCalls, closes = "", crowdShown = true, state = "open", startsAt, scored = true, outcome, closedOn = "", regions, calledItShare, legal, inline = false, initialSide }: Props) {
+export function CallPanel({ slug, crowd, locale, t, canadaSays, sides, calls, fewCalls, closes = "", crowdShown = true, state = "open", startsAt, scored = true, outcome, closedOn = "", regions, calledItShare, legal, inline = false, initialSide, flat = false }: Props) {
   const [side, setSide] = useState<Side | null>(initialSide ?? null);
   // A Yes or No tapped on the front page arrives as ?call=yes|no: start with that side chosen (still saved only on "Save").
   useEffect(() => {
@@ -223,8 +225,8 @@ export function CallPanel({ slug, crowd, locale, t, canadaSays, sides, calls, fe
 
   if (!accepting) {
     return (
-      <section aria-labelledby={`${id}-title`} className={inline ? "grid" : "rounded-card border border-line bg-surface shadow-card p-5"}>
-        <h2 id={`${id}-title`} className="m-0 font-display text-title font-bold tracking-tight">
+      <section aria-labelledby={`${id}-title`} className={inline ? "grid" : flat ? "border-t-2 border-ink pt-5" : "rounded-card border border-line bg-surface shadow-card p-5"}>
+        <h2 id={`${id}-title`} className="m-0 font-display text-title font-extrabold tracking-tight">
           {t.closedTitle}
         </h2>
         <p className="mt-1 text-body-sm text-ink-2">{fill(t.closedBody, { date: closedOn })}</p>
@@ -271,13 +273,13 @@ export function CallPanel({ slug, crowd, locale, t, canadaSays, sides, calls, fe
   const regionLine = region !== null && regions ? regionCallsLine(t, regions.names[region], regionCount, locale) : null;
 
   return (
-    <section aria-labelledby={`${id}-title`} className={inline ? "grid" : "rounded-card border border-line bg-surface shadow-card p-5"}>
+    <section aria-labelledby={`${id}-title`} className={inline ? "grid" : flat ? "border-t-2 border-ink pt-5" : "rounded-card border border-line bg-surface shadow-card p-5"}>
       {inline ? (
         <p id={`${id}-title`} className="sr-only">
           {t.title}
         </p>
       ) : (
-        <h2 id={`${id}-title`} className="m-0 font-display text-title font-bold tracking-tight">
+        <h2 id={`${id}-title`} className="m-0 font-display text-title font-extrabold tracking-tight">
           {t.title}
         </h2>
       )}
@@ -305,14 +307,15 @@ export function CallPanel({ slug, crowd, locale, t, canadaSays, sides, calls, fe
         </div>
       ) : saved && side !== null ? (
         <div className="mt-4 grid gap-3">
-          <ResultBars crowd={crowd} chosen={side} sides={sides} summary={`${crowdShown ? fill(t.resultsCrowd, { label: canadaSays, yes: pct(crowd), n: count }) : `${fill(t.inlineCrowd, { label: canadaSays, yes: pct(crowd) })} · ${voters}.`} ${fill(t.resultsYou, { side: sides[side] })}`} pct={pct} />
-          <p className="m-0 text-caption text-ink-2 tabular">
+          {/* On the question page the crowd's number, bar and voters sit just above, so the panel doesn't say them twice (zack, 2026-12-24). */}
+          {!flat && <ResultBars crowd={crowd} chosen={side} sides={sides} summary={`${crowdShown ? fill(t.resultsCrowd, { label: canadaSays, yes: pct(crowd), n: count }) : `${fill(t.inlineCrowd, { label: canadaSays, yes: pct(crowd) })} · ${voters}.`} ${fill(t.resultsYou, { side: sides[side] })}`} pct={pct} />}
+          {!flat && <p className="m-0 text-caption text-ink-2 tabular">
             <span className="whitespace-nowrap font-bold text-canada">{canadaSays}</span>
             {meta.length > 0 ? "\u00A0· " : null}
             {metaLine}
-          </p>
+          </p>}
           {/* Too few calls for a real average yet: the bars sit at the 50% start, and this says when the number moves. */}
-          {!crowdShown && <p className="m-0 text-body-sm text-ink-2">{fill(t.waitingCrowd, { n: String(MIN_CROWD) })}</p>}
+          {!crowdShown && !flat && <p className="m-0 text-body-sm text-ink-2">{fill(t.waitingCrowd, { n: String(MIN_CROWD) })}</p>}
           <p ref={savedRef} tabIndex={-1} role="status" className={`m-0 rounded-control p-3 text-body-sm outline-none ${tone[side].soft}`}>
             <strong>{fill(t.saved, { side: sides[side], value: pct(sure) })}</strong> {t.final}{" "}
             {crowdShown && <>{crowdLeansOtherWay(side, crowd) ? fill(t.otherWay, { yes: pct(crowd) }) : sureGapText(t, sureGap(side, sure, crowd))} </>}
@@ -343,7 +346,7 @@ export function CallPanel({ slug, crowd, locale, t, canadaSays, sides, calls, fe
         </div>
       ) : (
         <>
-          <p id={`${id}-hint`} className={inline ? "sr-only" : "mt-1 mb-0 text-body-sm text-ink-2"}>
+          <p id={`${id}-hint`} className={inline || flat ? "sr-only" : "mt-1 mb-0 text-body-sm text-ink-2"}>
             {t.hint}
           </p>
           {/* Two big answers of equal weight side by side, like a poll, easy to hit with a thumb. The other side stays one tap away after you choose. */}
@@ -364,7 +367,7 @@ export function CallPanel({ slug, crowd, locale, t, canadaSays, sides, calls, fe
 
           {side === null ? (
             <>
-              {meta.length > 0 && <p className="mt-3 mb-0 text-caption text-ink-2 tabular">{metaLine}</p>}
+              {!flat && meta.length > 0 && <p className="mt-3 mb-0 text-caption text-ink-2 tabular">{metaLine}</p>}
               {/* The slider shows from the start (zack, 2026-12-23), so the whole call is clear before a tap. It wakes up once Yes or No is chosen. */}
               <label htmlFor={`${id}-slider`} className="mt-5 block text-body font-semibold">
                 {t.howSure}
@@ -556,7 +559,7 @@ function ClosedResult({
           <dt className="text-caption font-bold text-canada">{canadaSays}</dt>
           <dd className="m-0 font-display text-title font-bold tabular">{crowdShown ? pct(crowd) : "—"}</dd>
         </div>
-        <div className="rounded-card border border-line bg-surface shadow-card p-5">
+        <div className="border-t-2 border-line pt-2">
           <dt className="text-caption font-bold text-ink-2">{t.you}</dt>
           <dd className="m-0 font-display text-title font-bold tabular">{stored === null ? "—" : pct(stored)}</dd>
         </div>

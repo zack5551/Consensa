@@ -530,6 +530,7 @@ const fr = {
     canadaSays: "Selon CANsensus",
     canadaSaid: "CANsensus prévoyait",
     canadaSource: "d’après les Canadiens qui ont fait une prévision",
+    startsAt: "Part de {start} jusqu’à {n} prévisions",
     chance: "de chances",
     yes: "Oui",
     no: "Non",
